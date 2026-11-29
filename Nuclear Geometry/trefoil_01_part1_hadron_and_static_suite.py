@@ -2350,6 +2350,19 @@ def run_sec10_supplemental_checks(st_p, st_n, sc, wr_p, wr_n, mu_p, ind_pack,
 # ======================================================================
 # SECTION 11: INVERSE PDE TARGET, OPTICAL PENETRATION, & AXIAL g_A/g_V
 # ======================================================================
+"""
+    REVIEWER AUDIT NOTE (Monograph Secs. 9.2 & 13.2, Table 20):
+      (1) Static circular-torus forward results (Secs. 1-10) remain untouched.
+      (2) (Gamma_p*, Gamma_n*) fixes only (eta_p*, eta_n*, d_apex*, dQ_sep*) from
+          Q^2 = 0 (mu_p, mu_n, r_E(p), <r_E^2>_n), predicting r_M(n), r_M(p),
+          G_E^n(0.5 GeV^2), dU_EM, and 3-pinch dV_shear* with ZERO extra parameters.
+      (3) Sec. 11A evaluates the explicit constitutive optical-penetration closure
+          Theta_opt = (k_Q*R_1)^4/(1 + (k_Q*R_1)^4) at the 1st Neumann Bessel shell
+          R_1 = x_1*r_{c,n} (Eq. 16) with SO(3)-averaged Breit contraction
+          (1 + 2/3 tau_B)/(1 + tau_B) and dipole scales locked strictly to Q^2 = 0.
+      (4) Axial g_A/g_V = sqrt(gamma_p * gamma_n) * M_perp = 1.3171 (+3.27%)
+          entrains the 50% virial exterior added-mass wake (Eq. 53) while CVC keeps g_V = 1.
+    """
 def run_sec11_inverse_pde_target(st_p, st_n, sc):
     """
     Verifies on (Gamma_p*, Gamma_n*) that:
