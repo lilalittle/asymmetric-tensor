@@ -51,6 +51,10 @@ R_TP = HBAR_C / (np.sqrt(3.0) * M_P)
 R_EP = 0.8195
 R2_EP, RE2_N = R_EP ** 2, -0.11699
 MU_P_EMP, MU_N_EMP = +2.79284734, -1.91304273
+# Derived Rung-1/2 De=3 velocity-overlap strength (ZERO free parameters):
+# Monograph Sec. 15.2 & Ref. [24] Box 39 Eq. (176) (F_(1/2)/F_(0) = v_s/c = sqrt(alpha))
+# times Box 15 Eq. (43) / Sec. 40 Step 8 (G'(De=3)/mu_s = 3^2/(1+3^2) = 9/10 at r_e/3)
+# => f_piNN^2/(4*pi) = (9/10)*sqrt(alpha) = 0.07688, G_M = (9/10)*sqrt(alpha)*hbar*c.
 G_M_FIXED = 0.9 * np.sqrt(ALPHA) * HBAR_C
 
 
