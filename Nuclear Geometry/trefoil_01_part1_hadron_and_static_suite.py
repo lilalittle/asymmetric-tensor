@@ -2564,7 +2564,7 @@ def main():
     run_sec10_supplemental_checks(
         st_p, st_n, sc, wr_p, wr_n, mu_p, ind_pack, couplings, del_opt_cat, blocks_8
     )
-
+    run_sec11_inverse_pde_target(st_p, st_n, sc)
     print(f"\n=== V3.2 UNIFIED CONTINUUM SUITE COMPLETE (Elapsed: {time.time() - t0:.2f} s) ===",
           flush=True)
 
