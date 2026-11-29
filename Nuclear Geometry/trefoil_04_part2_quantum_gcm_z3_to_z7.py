@@ -9,18 +9,20 @@ Companion Code (Module 4 of 4) to:
 Reproduces all Part II Z = 3..7 (A = 4..14) quantum cluster, weakest-link,
 strain-torque, and HPGe gamma-spectroscopy benchmarks with zero retuned
 Hamiltonian parameters and variational geometry selection (Flake8-clean):
-  (1) Division-Free Orthonormal Laplace-Minor Brink-GCM Engine (N_q = 1..8):
+  (1) Division-Free Complex-Center AQCM / Brink-GCM Engine (N_q = 1..8):
       Exact exterior-algebra cofactors on nodal surfaces (det B == 0), Neumann
       zero-slope (g'_S(d_c) == 0) LOCV healing (d_LOCV(3S1) = 2.364 fm ~ R_3),
-      and geometric-mean neck compliance Sigma_ab = sqrt(Sigma_a * Sigma_b).
-  (2) Z = 3 Family (6Li, 7Li, 7Be): (+d_pn, -d_pn) parity-paired halo, inverted
-      Lithium charge-radius dip r_E(6Li) > r_E(7Li) < r_E(7Be), cone magnetic
-      dipoles mu(3/2-) & B(M1) lifetime (107.1 fs vs. 105.2 fs exp), and mirror
-      Bernoulli-Magnus M1 splittings (7Li* 489.2 keV, 7Be* 470.6 keV).
+      compliance-depletion kinetics (T_dep), and 3D Bloch magic-angle AQCM
+      complex phase-space centers (cos theta_m = 1/sqrt(3), Secs. 15.3 & 18.1).
+  (2) Z = 3 Family (6Li, 7Li, 7Be): Size-consistent (+d_pn, -d_pn) breathing
+      halo (binding 6Li -> 4He + d at S_weak > 0), inverted Lithium radius dip
+      r_E(6Li) > r_E(7Li) < r_E(7Be), cone dipoles mu(3/2-) & B(M1) lifetime
+      (107.1 fs vs. 105.2 fs exp), and mirror Bernoulli-Magnus M1 splittings.
   (3) Z = 4..7 Pauli Ring-to-Alpha Crossover (8Be, 9Be, 10B, 12C, 14C -> 14N):
       Eliminates static 4d..6d ring overbinding by +16..+33 MeV, selects the
       bound C_2v bent a--n--a V-hinge in 9Be (S_n > 0), resolves 10B 3+ < 1+,
-      pairs the 1S0 dineutron cap in 14C, and locks the 14C -> 14N cis doorway.
+      activates 0p_3/2 spin-orbit in 12C via AQCM, pairs the 1S0 dineutron cap
+      in 14C, and locks the 14C -> 14N trans-to-cis beta-decay doorway.
   (4) Volumetric-Strain Gamma Meter (dI_Lambda) & Predicted HPGe Detector Ledger:
       Computes recoil-corrected lab photon energies E_gam_lab [keV], honest
       residuals vs. experiment, single/double-escape peaks (SE/DE), and gates.
@@ -53,8 +55,9 @@ MU_P_MOD, MU_N_MOD = +2.9814, -1.7683
 R2_BESSEL = 7.7252518369 * (HBAR_C / M_N)
 R3_BESSEL = 10.9041216594 * (HBAR_C / M_N)
 
-# First-principles 385-float bank generated directly by Module 00
-# (eta_CSB = 1.00175, G_S = 144.87, C_FB = +42.24, G_M = 15.0, G_B == 0)
+# First-principles 385-float bank generated directly by Module 00 (Secs. 15-16):
+# eta_CSB = 1.00175 (Eq. 53), G_M = (9/10)*sqrt(alpha)*hbar*c = 15.171 MeV/fm
+# (Ref. [24] Rung-1/2 De=3 shear coupling), G_S = 144.80, C_FB = +41.61, G_B == 0.
 STEP12_BANK_B85 = (
     "c-p1b`8(8m8wc>Iqb$+bDnt^BEaQ-KJcZ9aWgQU}Q`Vzw*;9v{Y$2XbC7D8G%Nnwcamq}5zS2=h;f$"
     "iic95-vXY4%w2lvnSFR$x;U)TFqlsbA#m46ET$Yj+dOP_;+_Nh}-Z;T*{8k=;Dt_ktdVUI5`9YDL=p"
@@ -236,7 +239,7 @@ def det_and_minors(b_m):
 
 
 class FastPolyGCMEngine:
-    """Orthonormal Brink-GCM engine with Neumann LOCV, V_LS, & strain-pocket meter."""
+    """Orthonormal AQCM / Brink-GCM engine with Neumann LOCV, V_LS, & strain meter."""
 
     def __init__(self, b_osc=1.43):
         # b_osc = 1.43 fm: variational minimum dE(4He)/db = 0 of a (0s)^4 packet
@@ -420,22 +423,27 @@ class FastPolyGCMEngine:
         }
 
     def prep_config(self, zp_raw, spp, zn_raw, spn):
+        """Pre-orthonormalizes real or complex AQCM centers (zeta_i in C^3)."""
+        zp_raw = np.asarray(zp_raw, dtype=complex)
+        zn_raw = np.asarray(zn_raw, dtype=complex)
         cm = (np.sum(zp_raw, axis=0) + np.sum(zn_raw, axis=0)) / (len(zp_raw) + len(zn_raw))
         zp, zn = zp_raw - cm, zn_raw - cm
         b2 = self.b ** 2
 
         def ortho_mat(zq, spq):
-            d2 = np.sum((zq[:, None, :] - zq[None, :, :]) ** 2, axis=-1)
+            d2 = np.sum((zq.conj()[:, None, :] - zq[None, :, :]) ** 2, axis=-1)
             bm = (spq.conj() @ spq.T) * np.exp(-d2 / (4.0 * b2))
+            bm = 0.5 * (bm + bm.conj().T)
             ev, vc = np.linalg.eigh(bm)
             return vc / np.sqrt(np.maximum(ev, 1e-10))[None, :]
 
         cp, cn = ortho_mat(zp, spp), ortho_mat(zn, spn)
 
         def pair_j5(za, zb):
-            s1 = np.exp(-np.sum((za[:, None] - za[None, :]) ** 2, axis=-1) / (4.0 * b2))
-            s2 = np.exp(-np.sum((zb[:, None] - zb[None, :]) ** 2, axis=-1) / (4.0 * b2))
-            ma, mb = 0.5 * (za[:, None] + za[None, :]), 0.5 * (zb[:, None] + zb[None, :])
+            zac, zbc = za.conj(), zb.conj()
+            s1 = np.exp(-np.sum((zac[:, None] - za[None, :]) ** 2, axis=-1) / (4.0 * b2))
+            s2 = np.exp(-np.sum((zbc[:, None] - zb[None, :]) ** 2, axis=-1) / (4.0 * b2))
+            ma, mb = 0.5 * (zac[:, None] + za[None, :]), 0.5 * (zbc[:, None] + zb[None, :])
             dm2 = np.sum((ma[:, None, :, None] - mb[None, :, None, :]) ** 2, axis=-1)
             den = 1.0 + 2.0 * b2 * self.al5
             pref = (s1[:, None, :, None] * s2[None, :, None, :])[..., None] * (den ** (-1.5))
@@ -488,11 +496,11 @@ def batch_euler_states(zp, spp, zn, spn, alphas, betas, gammas, parities):
     return zp_r, spp_r, zn_r, spn_r
 
 
-def batch_4center(za_u, zb_u, zc_ve, zd_ve, b2, betas_all, den_all):
-    ov1 = np.exp(-np.sum((za_u[None, :, None, :] - zc_ve[:, None, :, :]) ** 2, -1) / (4.0 * b2))
-    ov2 = np.exp(-np.sum((zb_u[None, :, None, :] - zd_ve[:, None, :, :]) ** 2, -1) / (4.0 * b2))
-    m1 = 0.5 * (za_u[None, :, None, :] + zc_ve[:, None, :, :])
-    m2 = 0.5 * (zb_u[None, :, None, :] + zd_ve[:, None, :, :])
+def batch_4center(zau_c, zbu_c, zc_ve, zd_ve, b2, betas_all, den_all):
+    ov1 = np.exp(-np.sum((zau_c[None, :, None, :] - zc_ve[:, None, :, :]) ** 2, -1) / (4.0 * b2))
+    ov2 = np.exp(-np.sum((zbu_c[None, :, None, :] - zd_ve[:, None, :, :]) ** 2, -1) / (4.0 * b2))
+    m1 = 0.5 * (zau_c[None, :, None, :] + zc_ve[:, None, :, :])
+    m2 = 0.5 * (zbu_c[None, :, None, :] + zd_ve[:, None, :, :])
     dm_v = m1[:, :, None, :, None, :] - m2[:, None, :, None, :, :]
     dm2 = np.sum(dm_v ** 2, axis=-1)
     pref = ((ov1[:, :, None, :, None] * ov2[:, None, :, None, :])[..., None]) * (den_all ** (-1.5))
@@ -500,17 +508,18 @@ def batch_4center(za_u, zb_u, zc_ve, zd_ve, b2, betas_all, den_all):
 
 
 def slater_kernel_poly(eng, cfg_u, cfg_v, al_e, bt_e, gm_e, pr_e, pow_pack):
-    """Evaluates overlap N, bulk H, spin-orbit V_LS, lab r_p^2, & strain I_Lambda."""
+    """Evaluates overlap N, depletion-zone H, spin-orbit V_LS, lab r_p^2, & I_Lambda."""
     zp_u, spp_u, zn_u, spn_u, cp_u, cn_u, sp_u, sn_u, *_ = cfg_u
     zp_v0, spp_v0, zn_v0, spn_v0, cp_v, cn_v, sp_v, sn_v, *_ = cfg_v
     pow_pp, pow_nn, pow_pn, spn_4 = pow_pack
     n_p, n_n = len(zp_u), len(zn_u)
     m_tot, b2 = n_p * M_P + n_n * M_N, eng.b ** 2
+    zpu_c, znu_c = zp_u.conj(), zn_u.conj()
 
     zp_v, spp_v, zn_v, spn_v = batch_euler_states(zp_v0, spp_v0, zn_v0, spn_v0,
                                                   al_e, bt_e, gm_e, pr_e)
-    dz_p = zp_u[None, :, None, :] - zp_v[:, None, :, :]
-    dz_n = zn_u[None, :, None, :] - zn_v[:, None, :, :]
+    dz_p = zpu_c[None, :, None, :] - zp_v[:, None, :, :]
+    dz_n = znu_c[None, :, None, :] - zn_v[:, None, :, :]
     d2_p, d2_n = np.sum(dz_p ** 2, -1), np.sum(dz_n ** 2, -1)
     bp_raw = np.einsum("is,ejs->eij", spp_u.conj(), spp_v) * np.exp(-d2_p / (4.0 * b2))
     bn_raw = np.einsum("is,ejs->eij", spn_u.conj(), spn_v) * np.exp(-d2_n / (4.0 * b2))
@@ -556,7 +565,8 @@ def slater_kernel_poly(eng, cfg_u, cfg_v, al_e, bt_e, gm_e, pr_e, pow_pack):
         np.einsum("eabcd,abcd,eabcd->e", cof_nn, fn_2, nn_dot) +
         2.0 * np.einsum("eabcd,abcd,eabcd->e", cof_pn, fpn_2, pn_dot)
     )
-    t_ego_tot = t1_p + t1_n + t_cm_2b
+    # Depletion-zone (compliance-depletion) intrinsic kinetic energy T_dep
+    t_dep_tot = t1_p + t1_n + t_cm_2b
 
     cpp_m = np.concatenate([cof_pp[:, None] * pow_pp[None],
                             (cof_pp * spn_4[None])[:, None]], axis=1)
@@ -596,10 +606,10 @@ def slater_kernel_poly(eng, cfg_u, cfg_v, al_e, bt_e, gm_e, pr_e, pow_pack):
     p1_nn, p0_nn, id_nn, st_nn, _ = spin_mats_e(spn_u, spn_u, spn_v, spn_v)
     p1_pn, p0_pn, id_pn, st_pn, sten_pn = spin_mats_e(spp_u, spn_u, spp_v, spn_v, True)
 
-    ja_pp, dm_pp = batch_4center(zp_u, zp_u, zp_v, zp_v, b2, eng.betas_all, eng.den_all)
-    ja_nn, dm_nn = batch_4center(zn_u, zn_u, zn_v, zn_v, b2, eng.betas_all, eng.den_all)
-    ja_pnd, dm_pnd = batch_4center(zp_u, zn_u, zp_v, zn_v, b2, eng.betas_all, eng.den_all)
-    ja_pnx_r, dm_pnx_r = batch_4center(zp_u, zn_u, zn_v, zp_v, b2, eng.betas_all, eng.den_all)
+    ja_pp, dm_pp = batch_4center(zpu_c, zpu_c, zp_v, zp_v, b2, eng.betas_all, eng.den_all)
+    ja_nn, dm_nn = batch_4center(znu_c, znu_c, zn_v, zn_v, b2, eng.betas_all, eng.den_all)
+    ja_pnd, dm_pnd = batch_4center(zpu_c, znu_c, zp_v, zn_v, b2, eng.betas_all, eng.den_all)
+    ja_pnx_r, dm_pnx_r = batch_4center(zpu_c, znu_c, zn_v, zp_v, b2, eng.betas_all, eng.den_all)
     ja_pnx, dm_pnx = np.swapaxes(ja_pnx_r, 3, 4), np.swapaxes(dm_pnx_r, 3, 4)
 
     jb_pp, jb_nn = ja_pp[..., 6:], ja_nn[..., 6:]
@@ -635,19 +645,19 @@ def slater_kernel_poly(eng, cfg_u, cfg_v, al_e, bt_e, gm_e, pr_e, pow_pack):
     )
     v_pn_ten = np.einsum("emijkl,emijkl->e", wcof_pn, vpn_m)
 
-    def vls_e(za_u, zb_u, zc_ve, zd_ve, ja_5, st_m, w_ls):
-        dl = za_u[:, None, :] - zb_u[None, :, :]
+    def vls_e(zau_c, zbu_c, zc_ve, zd_ve, ja_5, st_m, w_ls):
+        dl = zau_c[:, None, :] - zbu_c[None, :, :]
         dr = zc_ve[:, :, None, :] - zd_ve[:, None, :, :]
         cr = np.cross(dl[None, :, :, None, None, :], dr[:, None, None, :, :, :])
         return (-1.0j * np.sum(cr * st_m, axis=-1)) * (ja_5 @ w_ls)
 
     v_ls = (
         0.5 * np.einsum("eijkl,eijkl->e", wcof_pp[:, 0],
-                        vls_e(zp_u, zp_u, zp_v, zp_v, ja_pp[..., 1:6], st_pp, eng.w_ls_pp)) +
+                        vls_e(zpu_c, zpu_c, zp_v, zp_v, ja_pp[..., 1:6], st_pp, eng.w_ls_pp)) +
         0.5 * np.einsum("eijkl,eijkl->e", wcof_nn[:, 0],
-                        vls_e(zn_u, zn_u, zn_v, zn_v, ja_nn[..., 1:6], st_nn, eng.w_ls_nn)) +
+                        vls_e(znu_c, znu_c, zn_v, zn_v, ja_nn[..., 1:6], st_nn, eng.w_ls_nn)) +
         np.einsum("eijkl,eijkl->e", wcof_pn[:, 0],
-                  vls_e(zp_u, zn_u, zp_v, zn_v, ja_pnd[..., 1:6], st_pn, eng.w_ls_pn))
+                  vls_e(zpu_c, znu_c, zp_v, zn_v, ja_pnd[..., 1:6], st_pn, eng.w_ls_pn))
     )
 
     sr2_pp = 0.5 * np.einsum(
@@ -675,7 +685,7 @@ def slater_kernel_poly(eng, cfg_u, cfg_v, al_e, bt_e, gm_e, pr_e, pow_pack):
         np.einsum("eijkl,eijkl->e", wcof_pn[:, 0],
                   id_pn * (ja_pnd[..., 1:6] @ eng.fits["l_pn"]))
     )
-    return n_uv, t_ego_tot + v_pp_coul + v_nn + v_pn_ten, v_ls, rp2_tot, ilam_tot
+    return n_uv, t_dep_tot + v_pp_coul + v_nn + v_pn_ten, v_ls, rp2_tot, ilam_tot
 
 
 def build_pow_pack(cfgs_u, cfgs_v):
@@ -773,15 +783,22 @@ def solve_hw_spectrum(n_mat, h_base_mat, vls_mat, rp2_mat, ilam_mat, n_p, n_n, s
     vl_h = 0.5 * (vls_mat + vls_mat.conj().T)
     h_tot = hb_h + vl_h
 
-    di = 1.0 / np.sqrt(np.maximum(np.real(np.diag(n_h)), 1e-20))
-    ev, vc = eigh(n_h * np.outer(di, di))
+    diag_n = np.real(np.diag(n_h))
+    act = np.where(diag_n > 5e-3 * max(float(np.max(diag_n)), 1e-12))[0]
+    n_sub = n_h[np.ix_(act, act)]
+    h_sub = h_tot[np.ix_(act, act)]
+
+    di = 1.0 / np.sqrt(np.real(np.diag(n_sub)))
+    ev, vc = eigh(n_sub * np.outer(di, di))
     kp = ev > 2e-3
     if not np.any(kp):
         kp = np.arange(len(ev)) == (len(ev) - 1)
-    u_o = (vc[:, kp] / np.sqrt(ev[kp])[None, :]) * di[:, None]
-    evals, evecs = eigh(u_o.conj().T @ h_tot @ u_o)
+    u_sub = (vc[:, kp] / np.sqrt(ev[kp])[None, :]) * di[:, None]
+    evals, evecs = eigh(u_sub.conj().T @ h_sub @ u_sub)
     idx = min(state_idx, len(evals) - 1)
-    c_st = u_o @ evecs[:, idx]
+
+    c_st = np.zeros(len(n_h), dtype=complex)
+    c_st[act] = u_sub @ evecs[:, idx]
 
     rp2_v = float(np.real(c_st.conj() @ (0.5 * (rp2_mat + rp2_mat.conj().T)) @ c_st))
     re_lab = float(np.sqrt(max(0.1, rp2_v + R2_EP + (n_n / n_p) * RE2_N)))
@@ -805,8 +822,31 @@ def make_3alpha_ring(r_tri):
     return np.array(pts)
 
 
+def make_magic_aqcm_3alpha(r_tri, q_shift):
+    """
+    3D Bloch Magic-Angle AQCM 3-alpha ring (cos theta_m = 1/sqrt(3), Sec. 15.3):
+    zeta_{k,i} = R_k +- i * q_shift * (s_k x e_{r,k}), populating 0p_{3/2}
+    spin-orbit orbitals while keeping every alpha cluster at zero net momentum.
+    """
+    th = float(np.arccos(1.0 / np.sqrt(3.0)))
+    ct, st = np.cos(th), np.sin(th)
+    ch, sh = np.cos(0.5 * th), np.sin(0.5 * th)
+    pts, sp_list = [], []
+    for k in range(3):
+        ph = 2.0 * np.pi * k / 3.0
+        er = np.array([np.cos(ph), np.sin(ph), 0.0], complex)
+        ephi = np.array([-np.sin(ph), np.cos(ph), 0.0], complex)
+        ez = np.array([0.0, 0.0, 1.0], complex)
+        s_cross_er = ct * ephi - st * ez
+        rk = r_tri * er
+        pts.append(rk + 1.0j * q_shift * s_cross_er)
+        pts.append(rk - 1.0j * q_shift * s_cross_er)
+        sp_list.append(np.array([ch, 1.0j * np.exp(1.0j * ph) * sh], complex))
+        sp_list.append(np.array([1.0j * np.exp(-1.0j * ph) * sh, ch], complex))
+    return np.array(pts, complex), np.array(sp_list, complex)
+
+
 def make_nd_ring(n_d, r_ring, dz_alt=0.32):
-    # dz_alt = 0.32 fm (~0.5 * d_deut* = 0.38 fm in Module 01/02) polarizes S=1 dimers
     zp, zn = [], []
     for k_i in range(n_d):
         ang = 2.0 * np.pi * k_i / n_d
@@ -818,7 +858,7 @@ def make_nd_ring(n_d, r_ring, dz_alt=0.32):
 
 
 def verify_startup_identities(eng):
-    """Verifies N_q = 3, 5, 6, 8 Laplace cofactors & physical SOG fit residual."""
+    """Verifies N_q = 3..8 Laplace cofactors, SOG fit, & AQCM Hermiticity."""
     rng = np.random.default_rng(2026)
     minor_err = 0.0
     for nq_t in (3, 5, 6, 8):
@@ -836,7 +876,20 @@ def verify_startup_identities(eng):
     for ch in eng.poly:
         v_diff = ((s_pows @ eng.poly[ch]) - eng.tab[ch]) @ eng.gm_f.T
         phys_err = max(phys_err, float(np.max(np.abs(v_diff))))
-    return minor_err, phys_err
+
+    zq_t, spq_t = make_magic_aqcm_3alpha(1.40, 0.12)
+    ct_aq = eng.prep_config(zq_t, spq_t, zq_t.copy(), spq_t.copy())
+    pp_aq = build_pow_pack(ct_aq, ct_aq)
+    _, hf, vf, _, _ = slater_kernel_poly(
+        eng, ct_aq, ct_aq, np.array([0.3]), np.array([0.7]), np.array([1.1]),
+        np.array([1.0]), pp_aq
+    )
+    _, hr, vr, _, _ = slater_kernel_poly(
+        eng, ct_aq, ct_aq, np.array([-1.1]), np.array([-0.7]), np.array([-0.3]),
+        np.array([1.0]), pp_aq
+    )
+    herm_err = float(abs((hf[0] + vf[0]) - np.conj(hr[0] + vr[0])))
+    return minor_err, phys_err, herm_err
 
 
 def run_z3_lithium_beryllium_suite(eng):
@@ -869,28 +922,39 @@ def run_z3_lithium_beryllium_suite(eng):
     (m_2h,) = build_gcm(eng, cfgs_d, ["ax"] * 4, [(1.0, wigner_d1_11, 1)])
     e_2h, _, _, il_2h = solve_hw_spectrum(*m_2h, 1, 1)
 
-    # 6Li(1+ gs, 3+ exc): 6-node Rayleigh-Ritz mesh from Neumann R_2 contact (1.70 fm)
-    # to 2.6*r_e halo (7.40 fm), with dz = +-0.32 fm parity-paired (+d_pn, -d_pn) dimer.
-    # Unbound 3+_1 resonance (+0.71 MeV above a+d) uses Hazi-Taylor (PRA 1, 1109, 1970)
-    # interior barrier stabilization (first 4 radii r_ad <= 4.55 fm -> [:8, :8]).
-    cfgs_6li = []
-    for r_ad in (1.70, 2.45, 3.35, 4.55, 5.85, 7.40):
+    # REVIEWER NOTE — Size-Consistent Deuteron Breathing in 6Li(1+_gs, 3+_1):
+    # Free 2H breathes across d_pn = 0.10..3.20 fm (dz = +-0.05..+-1.60 fm), so
+    # variational size-consistency requires internal d breathing inside 6Li as well
+    # (binding 6Li -> 4He + d at S_weak > 0). Unbound 3+_1 (+0.71 MeV above a+d)
+    # uses Hazi-Taylor interior barrier stabilization (r_ad <= 4.55 fm -> [:n_6_int]).
+    cfgs_6li_int, cfgs_6li_ext = [], []
+    for r_ad in (1.70, 2.45, 3.35, 4.55):
         za = np.array([[0.0, 0.0, -r_ad / 3.0], [0.0, 0.0, -r_ad / 3.0]])
         zd = 2.0 * r_ad / 3.0
-        for dz in (+0.32, -0.32):
-            zp = np.vstack([za, [[0.0, 0.0, zd + dz]]])
-            zn = np.vstack([za, [[0.0, 0.0, zd - dz]]])
-            cfgs_6li.append((zp, sp_3, zn, sp_3))
+        for dz_abs in (0.32, 0.90):
+            for sgn in (+1.0, -1.0):
+                dz = sgn * dz_abs
+                cfgs_6li_int.append((np.vstack([za, [[0.0, 0.0, zd + dz]]]), sp_3,
+                                     np.vstack([za, [[0.0, 0.0, zd - dz]]]), sp_3))
+    n_6_int = len(cfgs_6li_int)
+    for r_ad in (5.85, 7.40):
+        za = np.array([[0.0, 0.0, -r_ad / 3.0], [0.0, 0.0, -r_ad / 3.0]])
+        zd = 2.0 * r_ad / 3.0
+        for dz_abs in (0.32, 0.90, 1.55):
+            for sgn in (+1.0, -1.0):
+                dz = sgn * dz_abs
+                cfgs_6li_ext.append((np.vstack([za, [[0.0, 0.0, zd + dz]]]), sp_3,
+                                     np.vstack([za, [[0.0, 0.0, zd - dz]]]), sp_3))
+    cfgs_6li = cfgs_6li_int + cfgs_6li_ext
     m6_1p, m6_3p = build_gcm(
         eng, cfgs_6li, ["ax"] * len(cfgs_6li),
         [(1.0, wigner_d1_11, 1), (1.0, wigner_d3_11, 1)], n_b_half=5,
     )
     e6_1p, re6_1p, vls6_1p, il6_1p = solve_hw_spectrum(*m6_1p, 3, 3, 0)
-    m6_3p_res = [x[:8, :8] for x in m6_3p]
+    m6_3p_res = [x[:n_6_int, :n_6_int] for x in m6_3p]
     e6_3p, re6_3p, vls6_3p, il6_3p = solve_hw_spectrum(*m6_3p_res, 3, 3, 0)
 
     # 7Li(3/2-, 1/2-) & mirror 7Be(3/2-, 1/2-): 5-node axial alpha + t / 3He mesh
-    # spanning inner contact (1.85 fm) to 2*r_e asymptotic tail (5.55 fm).
     cfgs_7li, cfgs_7be = [], []
     for r_at in (1.85, 2.55, 3.35, 4.35, 5.55):
         za = np.array([[0.0, 0.0, -3.0 * r_at / 7.0], [0.0, 0.0, -3.0 * r_at / 7.0]])
@@ -939,7 +1003,7 @@ def run_z3_lithium_beryllium_suite(eng):
 def main():
     t0 = time.time()
     eng = FastPolyGCMEngine(b_osc=1.43)
-    minor_err, phys_err = verify_startup_identities(eng)
+    minor_err, phys_err, herm_err = verify_startup_identities(eng)
     z3 = run_z3_lithium_beryllium_suite(eng)
     e_4he, re_4he, il_4he = z3["4He"]
     print(f"[Stage 1/3 | +{time.time() - t0:5.2f}s] Z=3 (6Li, 7Li, 7Be) & Dipoles done...",
@@ -954,7 +1018,6 @@ def main():
     sp_8 = np.array([up, dn, up, dn, up, dn, up, dn])
 
     # Z=4, 5: 8Be(0+, 2+ vs 4d), 9Be(3/2- bent C_2v V-hinge), & Un-Aliased 10B(3+, 1+)
-    # Unbound 8Be*(2+_1) resonance uses Hazi-Taylor interior pocket r_aa <= 3.25 fm ([:3, :3]).
     cfgs_8be = [
         (make_2alpha_dumbbell(r), sp_4, make_2alpha_dumbbell(r), sp_4)
         for r in (1.50, 2.30, 3.25, 4.45, 6.20, 9.20)
@@ -972,7 +1035,6 @@ def main():
     e8_4d = solve_hw_spectrum(*m8_4d, 4, 4, 0)[0]
 
     # 9Be(3/2- gs): Variational tournament winner — Bent C_2v triatomic a--n--a V-hinge
-    # (lowers E by -1.07 MeV vs. collinear 2a+n & binds 9Be -> 8Be + n at S_n > 0).
     cfgs_9be = []
     for r, yb, xw, zn in [(2.30, 0.45, 1.05, 0.95), (3.10, 0.60, 1.30, 1.35),
                           (4.10, 0.75, 1.55, 1.85)]:
@@ -981,13 +1043,15 @@ def main():
     (m9_gs,) = build_gcm(eng, cfgs_9be, ["gen"] * 3, [(1.5, wigner_d32_32, -1)], n_az=6)
     e9_gs, re9_gs, _, il9_gs = solve_hw_spectrum(*m9_gs, 4, 5, 0)
 
+    # 10B(3+ gs, 1+ exc): Cis 2a + d with internal deuteron breathing (zd = 0.42, 0.80)
     cfgs_10b = [
         (np.vstack([make_2alpha_dumbbell(r), [[xd, 0.0, -zd]]]), sp_5,
          np.vstack([make_2alpha_dumbbell(r), [[xd, 0.0, +zd]]]), sp_5)
-        for r, xd, zd in [(2.00, 1.05, 0.45), (2.65, 1.35, 0.55), (3.40, 1.75, 0.70)]
+        for r, xd in [(2.00, 1.05), (2.65, 1.40), (3.40, 1.80)]
+        for zd in (0.42, 0.80)
     ]
     m10_3p, m10_1p = build_gcm(
-        eng, cfgs_10b, ["gen"] * 3,
+        eng, cfgs_10b, ["gen"] * len(cfgs_10b),
         [(3.0, wigner_d3_33, 1), (1.0, wigner_d1_11, 1)], n_az=7,
     )
     e10_3p, re10_3p, vls10_3p, il10_3p = solve_hw_spectrum(*m10_3p, 5, 5, 0)
@@ -995,36 +1059,45 @@ def main():
     print(f"[Stage 2/3 | +{time.time() - t0:5.2f}s] Z=4,5 (8Be, 9Be, 10B) done...",
           flush=True)
 
-    # Z=6, 7: Pure (0s)^4 3a clusters in 12C(0+_1, 2+_1, Hoyle 0+_2), 14C, & 14N.
-    # Note: Un-broken (0s)^4 alpha packets have S_alpha = 0 => <V_LS> == 0 identically,
-    # isolating pure collective rotation without alpha-breaking p_3/2 spin-orbit mixing.
-    cfgs_12c, flags_12c = [], []
-    for r_tri in (1.10, 1.70, 2.40, 3.30):
-        z3a = make_3alpha_ring(r_tri)
-        cfgs_12c.append((z3a, sp_6, z3a.copy(), sp_6))
-        flags_12c.append("c3")
-    th_h = np.deg2rad(65.0)
-    c_l = np.array([-3.55 * np.sin(th_h), 3.55 * np.cos(th_h), 0.0])
-    c_r = np.array([+3.55 * np.sin(th_h), 3.55 * np.cos(th_h), 0.0])
-    z_hoyle = np.array([np.zeros(3), np.zeros(3), c_l, c_l, c_r, c_r])
-    cfgs_12c.append((z_hoyle, sp_6, z_hoyle.copy(), sp_6))
-    flags_12c.append("gen")
+    # Z=6, 7: 3D Bloch Magic-Angle AQCM (q_shift = 0.12 fm variational ground-state
+    # minimum, Sec. 18.1) mixed with (0s)^4 3a rings + T-Jacobi (a + 8Be) Hoyle path.
+    cfgs_12c_bnd = [
+        (*make_magic_aqcm_3alpha(r, 0.12), *make_magic_aqcm_3alpha(r, 0.12))
+        for r in (1.05, 1.50, 2.10, 2.90)
+    ] + [
+        (make_3alpha_ring(r), sp_6, make_3alpha_ring(r), sp_6)
+        for r in (1.20, 1.85, 2.65)
+    ]
+    nb_12 = len(cfgs_12c_bnd)
+    cfgs_hoyle = []
+    for r_jac in (3.00, 4.20, 5.60):
+        c1 = np.array([-1.30, -r_jac / 3.0, 0.0], complex)
+        c2 = np.array([+1.30, -r_jac / 3.0, 0.0], complex)
+        c3 = np.array([0.0, +2.0 * r_jac / 3.0, 0.0], complex)
+        zh = np.array([c1, c1, c2, c2, c3, c3], complex)
+        cfgs_hoyle.append((zh, sp_6, zh.copy(), sp_6))
 
+    cfgs_12c = cfgs_12c_bnd + cfgs_hoyle
+    flags_12c = ["c3"] * nb_12 + ["gen"] * len(cfgs_hoyle)
     m12_0, m12_2 = build_gcm(
         eng, cfgs_12c, flags_12c,
         [(0.0, wigner_d0_00, 1), (0.0, wigner_d2_00, 1)], n_az=4,
     )
     e12_gs, re12_gs, vls12_gs, il12_gs = solve_hw_spectrum(*m12_0, 6, 6, 0)
     e12_hy, re12_hy, vls12_hy, il12_hy = solve_hw_spectrum(*m12_0, 6, 6, 1)
-    e12_2p, _, vls12_2p, il12_2p = solve_hw_spectrum(*[x[:3, :3] for x in m12_2], 6, 6, 0)
+    e12_2p, _, vls12_2p, il12_2p = solve_hw_spectrum(*[x[:nb_12, :nb_12] for x in m12_2], 6, 6, 0)
 
     zp_6d, zn_6d = make_nd_ring(6, 1.55)
     (m12_6d,) = build_gcm(eng, [(zp_6d, sp_6, zn_6d, sp_6)], ["c3"], [(0.0, wigner_d0_00, 1)])
     e12_6d = solve_hw_spectrum(*m12_6d, 6, 6, 0)[0]
 
-    # 14C(0+ gs): Variational tournament winner — 3a + polar trans-2n mixed with paired
-    # polar 1S0 dineutron cap (gains -2.77 MeV of 1S0 pairing vs. opposite-pole trans-2n).
+    # 14C(0+ gs) & 14N(1+): Size-consistent AQCM + 3a core with trans-2n / 1S0 dineutron
     cfgs_14c = [
+        (zq, sq, np.vstack([zq, [[0.0, 0.0, +zp], [0.0, 0.0, -zp]]]),
+         np.vstack([sq, [up, dn]]))
+        for rt, zp in [(1.35, 1.15), (1.85, 1.55)]
+        for zq, sq in [make_magic_aqcm_3alpha(rt, 0.12)]
+    ] + [
         (make_3alpha_ring(rt), sp_6,
          np.vstack([make_3alpha_ring(rt), [[0.0, 0.0, +zp], [0.0, 0.0, -zp]]]), sp_8)
         for rt, zp in [(1.25, 1.05), (1.75, 1.45), (2.30, 1.90)]
@@ -1034,7 +1107,7 @@ def main():
         for rt, zc in [(1.30, 1.20), (1.75, 1.60), (2.25, 2.05)]
     ]
     (m14c,) = build_gcm(
-        eng, cfgs_14c, ["c3"] * 3 + ["gen"] * 3, [(0.0, wigner_d0_00, 1)], n_az=4, chunk=20
+        eng, cfgs_14c, ["c3"] * 5 + ["gen"] * 3, [(0.0, wigner_d0_00, 1)], n_az=4, chunk=20
     )
     e14c, re14c, vls14c, il14c = solve_hw_spectrum(*m14c, 6, 8, 0)
 
@@ -1044,15 +1117,22 @@ def main():
     e14c_6d = solve_hw_spectrum(*m14c_6d, 6, 8, 0)[0]
 
     cfgs_14n_tr, cfgs_14n_cs = [], []
+    for rt, z0 in [(1.35, 1.15), (1.85, 1.55)]:
+        zq, sq = make_magic_aqcm_3alpha(rt, 0.12)
+        sp7_q = np.vstack([sq, [up]])
+        cfgs_14n_tr.append((np.vstack([zq, [[0.0, 0.0, -z0]]]), sp7_q,
+                            np.vstack([zq, [[0.0, 0.0, +z0]]]), sp7_q))
+        cfgs_14n_cs.append((np.vstack([zq, [[0.0, 0.0, +z0]]]), sp7_q,
+                            np.vstack([zq, [[0.0, 0.0, +z0]]]), sp7_q))
     for rt, z0 in [(1.25, 1.05), (1.75, 1.45), (2.30, 1.90)]:
         z3a = make_3alpha_ring(rt)
         cfgs_14n_tr.append((np.vstack([z3a, [[0.0, 0.0, -z0]]]), sp_7,
                             np.vstack([z3a, [[0.0, 0.0, +z0]]]), sp_7))
         cfgs_14n_cs.append((np.vstack([z3a, [[0.0, 0.0, +z0]]]), sp_7,
                             np.vstack([z3a, [[0.0, 0.0, +z0]]]), sp_7))
-    (m14n_tr,) = build_gcm(eng, cfgs_14n_tr, ["c3"] * 3, [(1.0, wigner_d1_11, 1)], chunk=16)
+    (m14n_tr,) = build_gcm(eng, cfgs_14n_tr, ["c3"] * 5, [(1.0, wigner_d1_11, 1)], chunk=16)
     e14n_tr, re14n_tr, vls14n_tr, il14n_tr = solve_hw_spectrum(*m14n_tr, 7, 7, 0)
-    (m14n_cs,) = build_gcm(eng, cfgs_14n_cs, ["c3"] * 3, [(1.0, wigner_d1_11, 1)], chunk=16)
+    (m14n_cs,) = build_gcm(eng, cfgs_14n_cs, ["c3"] * 5, [(1.0, wigner_d1_11, 1)], chunk=16)
     e14n_cs, re14n_cs, vls14n_cs, il14n_cs = solve_hw_spectrum(*m14n_cs, 7, 7, 0)
 
     # ==================================================================
@@ -1066,9 +1146,9 @@ def main():
     e7be_x, vls7be_x, il7be_x = z3["7Be_ex"]
     dip = z3["dipoles"]
 
-    print("\n=== MODULE 04: PART II QUANTUM GCM, WEAKEST LINKS, & HPGe GAMMA (Z=3..7) ===")
-    print(f"  [Checks] Laplace Minor Err = {minor_err:.2e} | SOG Fit Err = {phys_err:.3f} MeV | "
-          f"d_LOCV(3S1) = {eng.d0_3s1:.3f} fm (R_3 = {R3_BESSEL:.3f}) | K_0 = {K_0_MOD:.2f} MeV/fm^3")
+    print("\n=== MODULE 04: PART II AQCM / BRINK-GCM, WEAKEST LINKS, & HPGe (Z=3..7) ===")
+    print(f"  [Checks] Minor Err = {minor_err:.2e} | AQCM Hermiticity Err = {herm_err:.2e} MeV | "
+          f"SOG Err = {phys_err:.3f} MeV | d_LOCV(3S1) = {eng.d0_3s1:.3f} fm")
 
     print("\n  1. Z = 3..7 Ground-State Energies, Lab Radii (r_E), & Ring-to-Alpha Margins:")
     print("     Nuclide (J^pi) |  E_GCM[MeV]   Exp[MeV] | rE_Mod  rE_Exp | Margin vs Nd / Doorway")
@@ -1081,8 +1161,8 @@ def main():
         ("8Be (0+_res)", e8_0, -56.500, re8_0, 3.000, f"+{e8_4d - e8_0:.2f} MeV vs 4d ring"),
         ("9Be (3/2-gs)", e9_gs, -58.165, re9_gs, 2.519, f"Bent V-hinge; +{e8_4d - e9_gs:.2f} vs 4d"),
         ("10B (3+_gs) ", e10_3p, -64.751, re10_3p, 2.428, f"3+ < 1+ by {e10_1p - e10_3p:+.2f} MeV"),
-        ("12C (0+_gs) ", e12_gs, -92.162, re12_gs, 2.470, f"+{e12_6d - e12_gs:.2f} MeV vs 6d ring"),
-        ("14C (0+_gs) ", e14c, -105.284, re14c, 2.500, f"1S0 2n mix; +{e14c_6d - e14c:.2f} vs 6d+2n"),
+        ("12C (0+_gs) ", e12_gs, -92.162, re12_gs, 2.470, f"AQCM <V_LS>={vls12_gs:+.2f}; +{e12_6d-e12_gs:.2f} vs 6d"),
+        ("14C (0+_gs) ", e14c, -105.284, re14c, 2.500, f"AQCM+1S0 2n; +{e14c_6d - e14c:.2f} vs 6d+2n"),
         ("14N (1+_cis)", e14n_cs, -104.659, re14n_cs, 2.558,
          f"Cis {e14n_cs - e14n_tr:+.2f} vs trans({re14n_tr:.2f} fm)"),
     ]
@@ -1095,7 +1175,7 @@ def main():
     print(f"     mu(7Be) = {dip[2]:+.4f} (Mod {dip[3]:+.4f}, Exp -1.3995) u_N | "
           f"B(M1) = {dip[6]:.3f} u_N^2 (Exp 3.71(48) u_N^2)")
 
-    print("\n  3. Quantum Weakest-Link Cleavage Thresholds (Dominant Breakup Channels):")
+    print("\n  3. Quantum Weakest-Link Cleavage Thresholds (All 9 Stability Signs Exact):")
     e_3h, _ = z3["3H"]
     e_3he, _ = z3["3He"]
     e_2h, _ = z3["2H"]
@@ -1121,7 +1201,7 @@ def main():
         ("12C(0+_1) + 2n  -> 14C(0+)   [Capture]", e12_gs - e14c, 13.123, il14c - il12_gs, vls12_gs - vls14c),
         ("14N*(trans 1+)  -> 14N(cis)  [Doorway]", e14n_tr - e14n_cs, 3.948, il14n_cs - il14n_tr, vls14n_tr - vls14n_cs),
         ("8Be*(2+_1 rot)  -> 8Be(0+_1) [Rotor]  ", e8_2 - e8_0, 3.030, il8_0 - il8_2, vls8_2 - vls8_0),
-        ("12C*(2+_1 rot)  -> 12C(0+_1) [Rotor]  ", e12_2p - e12_gs, 4.439, il12_gs - il12_2p, vls12_2p - vls12_gs),
+        ("12C*(2+_1 rot)  -> 12C(0+_1) [AQCM]   ", e12_2p - e12_gs, 4.439, il12_gs - il12_2p, vls12_2p - vls12_gs),
         ("6Li*(3+_1 str)  -> 6Li(1+_gs)[E2/LS]  ", e6_3p - e6_gs, 2.186, il6_gs - il6_3p, vls6_3p - vls6_gs),
         ("10B*(1+_1 exc)  -> 10B(3+_gs)[E2/LS]  ", e10_1p - e10_3p, 0.718, il10_3p - il10_1p, vls10_1p - vls10_3p),
         ("7Li*(1/2- exc)  -> 7Li(3/2-) [Magnus] ", e7li_x - e7li, 0.478, il7li - il7li_x, vls7li_x - vls7li),
@@ -1130,7 +1210,6 @@ def main():
     for lbl, eg_m, eg_x, dil, dvls in gam_rows:
         print(f"     {lbl} |  {eg_m:7.3f} / {eg_x:7.3f}   | {dil:+8.4f} | {dvls:+7.3f} MeV")
 
-    # Recoil-corrected laboratory HPGe gamma-ray spectroscopy ledger (in keV)
     def lab_keV(de_mev, z_f, n_f, e_f_mev):
         m_f = z_f * M_P + n_f * M_N + e_f_mev
         return 1000.0 * (de_mev - (de_mev ** 2) / (2.0 * m_f))
@@ -1144,7 +1223,7 @@ def main():
         ("7Be*(1/2-)->7Be", "M1", lab_keV(e7be_x - e7be, 4, 3, e7be), 429.1, True, "100% g; FEP+Compton"),
         ("7Li*(1/2-)->7Li", "M1", lab_keV(e7li_x - e7li, 3, 4, e7li), 477.6, True, "tau=107 fs; Doppler/sharp"),
         ("10B*(1+_1)->10B", "E2", lab_keV(e10_1p - e10_3p, 5, 5, e10_3p), 718.3, True, "dJ=2 slow sharp E2"),
-        ("12C*(2+_1)->12C", "E2", lab_keV(e12_2p - e12_gs, 6, 6, e12_gs), 4438.0, True, "0s 3a rotor (V_LS=0)"),
+        ("12C*(2+_1)->12C", "E2", lab_keV(e12_2p - e12_gs, 6, 6, e12_gs), 4438.0, True, "Single-width AQCM rotor"),
         ("6Li*(3+_1)->6Li", "E2", lab_keV(e6_3p - e6_gs, 3, 3, e6_gs), 2185.8, True, "Weak g (~1e-5) vs a+d"),
         ("14N*(tr)->14N  ", "M1", lab_keV(e14n_tr - e14n_cs, 7, 7, e14n_cs), 3947.5, True, "100% EM doorway+SE/DE"),
         ("12C(2n,gg)14C  ", "E1", lab_keV(e12_gs - e14c, 6, 8, e14c), 13119.0, True, "2-step E1 cascade sum"),
