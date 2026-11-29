@@ -51,7 +51,7 @@ R_TP = HBAR_C / (np.sqrt(3.0) * M_P)
 R_EP = 0.8195
 R2_EP, RE2_N = R_EP ** 2, -0.11699
 MU_P_EMP, MU_N_EMP = +2.79284734, -1.91304273
-G_M_FIXED = 15.0
+G_M_FIXED = 0.9 * np.sqrt(ALPHA) * HBAR_C
 
 
 def rot_y(ang):
