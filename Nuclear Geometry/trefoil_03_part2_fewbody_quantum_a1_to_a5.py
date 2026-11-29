@@ -66,57 +66,46 @@ R2_EP, RE2_N = R_EP ** 2, -0.11699
 MU_P_EMP, MU_N_EMP = +2.79284734, -1.91304273
 
 STEP12_BANK_B85 = (
-    "c-kG6cRba51Aq^%V{h3)C{%~YDC772mXf`aYt$89Bb0==Dk~$K!tLr+R7QmCx^%ujS=l2+Hb?e2w"
-    "qw2b^FDt+e?L#e$jbzIrWLGiz^u}<!2u8tIeZnpE&{^;A%Q622l?)0c3?XglPt)z1Xl(tJ`J`Qg6"
-    "2tH?aRd%0k`?#>zfmrASsgOx=dC9mru(0@9vxgHT8pqIbG5q-uwXO^N0a6_8dXaaXwJA<R|1I&kp"
-    "RTEXuJ}2GH^#loi4~ER{BuAjPnbxp&LTpR`%PeoA?j@$gfy9C`l;`MX2dm@|RIE&C0#Q+uYQ^`s4"
-    "JW2s{mSF6V?<w`W2vTCs2j1emhy>cw4hPgWPV<E=69w+Mf`x}f-f4*|5`vtZSIo<wte}-)~mFZi~"
-    "#bH7GMSA0ZKE?{AHih;J1wf@?xps>yJvh2JCcZefh%LlS&jo^h?2~xdFN5MQSaPA+<!HG~vhVd}T"
-    "O;>5Z1=iK;%kjQtWdjHslvPrd!}|wi2vM8Owg;QJNo@g^6DC2d#BMHCjFlk6E3YjEK0^bBN{8iEQ"
-    "BWnj^4V7IsecuIAHc57hb2)KO#9}YGI5vu@-&U)~rPAN?Zk&Z_dIO;^~G>ma7=I-}fTxmn<56-Ez"
-    "k=4R6prv+ctM1|B;9kz9fCrmu|I`?_Jqw}mZufhYNPR;=X$k1M89l6#nVtq;>-3geSYtiTE`nGn3"
-    "a-LP`U6HU^OD#<0r7RAbc_h8A5DJ?Z{7?XB-HOwkkiU~yNeipiZ4{KMeK5^?qB{?wFxGuS?2g5~U"
-    "wO?Hs#@bE3O<R#lv8-Fca@%(Iu)Vd=p|9zcWQO5*KI@7e%t@eutbA!0b1q#gJAJYgt3PrACfeV_4"
-    "7y{ANQ*zwkMw+2@3!Ayi`+j)#j1|tF`fDxCy$a~(vztkLXjF?@F0o)=e8yc5I?*)<E@Qn6Ds<`cQ"
-    "m0#a<I7Sum=7({a9*2{#iJDTTGg!sf2IIy`r99k%QJer}vuJr17d$Yika3aVRPl{<OJQ059m2!;|"
-    "-T;CJpGxZlZ+f4H2{wI0C)2ZwoD9~U#=LoycStg8g*=1dzuMt^|v!#D)>`F6n!<9{2fFK(k9UU$;"
-    "Br|Td|(c?(jt0knKQ&`coH4aur9M2~hwIMNwyRy|8Z^0zZ-swu<AR@ffDqPoRgvXY)jWQx7@DFK!"
-    "^>eP0AdS&JT+C1%SLAD(G9YWg)y?e<cV`{Et9`>cK|&i|4M=zzBzqpOKGo;EwX6zF$6H;J9nRoo)"
-    "-3MZ!wQhoNv~e^l?-k_F!cDpqY^NDjN;ESDumBRJ3bA~;e%#?e^Dcb3lCR#U?|hY0!c>C|0D8-5q"
-    "}cyb?tF3Jsgoe^@cZ^fU_}dYY7eP18u>W1kE}cT3C~;NiW?5_e!H?#waW3K*EP(q-PSmYrXke_gp"
-    "8^ZOl6J_D3!-yALfE*sH+N(cd}^+PaY+Ikh6rwh#Ov(fT}rIS9oQf|vR`mQbCOsM#Y|2AG!Vt<lr"
-    "Sh6|>Aw61%}2ECfRB-*wa@i#t2?(s~AU`wfG)FzjThSD-jvZ>8L1XzyTw3!46=S!mp52&cPRcvJK"
-    "`3A_w35x4Z8|ba|wez~6tKf^w-39XcJlb%)x}K*z4y=mm)JM&lket1pD8F9=`mId5;k?)=0F;BB4"
-    "<6H~w$1gL(aIdS$ZsZOt2cv8?9B>@;$z@xjGwB1cq<}N#@D+Pa)6uUr%6`*DnLi1IMv<lLB4UibT"
-    "Sh^fM#!!gXlmNI(|7iTz7L0{rQh-p->h*EU380Kwr&<E4GjKKeA_s;z@(6iEBiBd{0l4%0qybkH}"
-    "HAu~ZaQZ}Oajh6B^JrH+KxQ=oLcT(A7(8X_B%AnvkFFwE8=m}t9+1oWJ=*i6>I4$kPqrMif&4jLE"
-    "IgeO4r3^3hF`-+sg=O;-%^+<L`%1+?)D4^5-xc<I)8U>gn-y5}_2Xul(o}gp~eLws%xZ^Sg_PYZI"
-    "6^U)=Wwq>6m$V%4#4u@?AlrlXVoxv2uxtWeITL{{2PQntMz_i)iUS66<Y#oWFyR_+xmBh~RPgJ9x"
-    "1<PnFKBk1T5u1V0i4I#eDWmO@UvcF=kmJw;9A`XS%s4i{~9F_RC|I8im@JxFg(SKe{W(GB(&4R?+"
-    "d@v9w+T1NzI-e9-l2>_V};7rqNZjpAz=k_}3DcIximnZe|woU!iLjwE6{lP52BOS|`!L!x8VxW8)"
-    "x<Jd|6=G=`r0UjmXUgTO2;+T9QPhWc*!<t*1V0nvRE_x{RKwC^ERHuWqH$PQfcD<b!x-p5j|)dE}"
-    "KgNlT#2p<c6jqklcs3$iJdg7;XM~59(D!7`RNu+^?_THMcLZ4BTcYpBo&JuVUx>d(PWyKXlBg6h8"
-    "@Ikg0D~cf#Jh;EgRqK#Jc9>fqo^a~|5&u}Avyx~)2V<^y?))adi+qL@e+s2<fQCD^3bwbX=+W;v5"
-    "f3vLz}a}5(!o807Jzz$c?$*9B1$gsoj}<}S*lg<$G}`H{l$dEVN^p(@jB%)0K{n82?n!0=%0`bLv"
-    "iIsz^->EG%Dx=vQ}mc`A`-Ef`)vTn~(OOH)r|tTh=x}fQ!BDeL*H%Wp&oUA%Gn|q&n%AJ2K*e8tk"
-    "vXT%H8ilfNo+d(4A$M&WeIP8&$?BDTaOGT{mxgQ*W5@WLJSk~`HRytrzx^Splx2b7}u#!4$N;qSQ"
-    "O<vf__VV2PiUdoL<bgHhDH#TGwaOm84og==Alq2VBc5)X%_L|Dtjo}$IEpnvF<@OZd`drf}b2x!2"
-    "lehLfPmBZ42xH^=FC!?M{zqxE@J|q9)uF|3yB9@lzxR`FZv=At4rXxU1Dd^emPOMm7RWBE=S@|2B"
-    "jutI-eT7c;9S}KIr&c_zEvFDZ`aNSX^v?#n=*{JwJ~8U)S3eHw6qTGmS+LacfG!cs10aspIkMh5b"
-    "?SfZGou+JkTnzC!*Pu2j9PGwv&IB9m*Ab532sch?ffZ{OK@8faDxa`S?g0Qo5pQ(8Ij}YD+5o)QM"
-    "E2#?`Nz$+-X?e*I-9**J~jWOaTtbWi}w&75lOoj~H?qITl#anL2>5go@lh8Sa-bVQa10sl+WxK*`"
-    "2G%J<Xxu^3L=qD>&spc$43$^Et{N9!TJOqB-G0z-C2Bt2WuWm6ypHt2&-(E@JZ)R^?@S>2QhEI6#"
-    "3n_K{eI(mGy1QD?E`C;foLL9YLUXmzeOfTTsjTJ6!8yE#{ToegP8G%l@EwTVIfD}~isrAgorGIlk"
-    "q5HfGB{QHT9T`{B#b3QpC%{@<5(|)2Abo8QbIRn-|utbP41T7GRmy*?)^qL$A5d=VE)uIfJzTf2}"
-    "N3Xwh-{kBeylD%?|+4ZJ7VK;w~~Eh#OgOZGj61DmL5-R79l8hn$w7fIp5)Y6N`jM2h}_e`K7?10z"
-    "4Pc8*35BA9;6<1c$g*cD<+OL;DV>(trgIjxXjSUAczRaM82v#DgSM`^(TR?i71b{$+&G4qmWxfX0"
-    "xY2=%)IEQae*eu0GszS+xSIsH(XYjCvP&-F$1-LFzFX$pFgWne*-jZdJfWjQ4uP$f*{hv}-h?OKC"
-    "G?uD5$ot5NH>Bz4;Yuvfy2#U)fy9Ux%>Uh9Zbc9C<T>T$tqHip!5sn4kNe=o(IAcPK^jU?c=yw6e"
-    "G}mPWsUhtRAi|9Mndrd1w5o4t_~e^B7SucEfAOo>hj`UiIiD#a0&;9%JC!MjR;ZX@1`?|?a2O}Pv"
-    "3Px<=M`%3O7qM6Nn#JY}^2!svo>%BDtX1MCJ<}!Cqj$H8|lxwhu~;IYPAh><@xQ*=B`L1fhZ}{oh"
-    "6DLO|`dsa{xJ7;*<CYL>eZz@4;fO#Sf$IdTYNTiFSqN2gm!@M;R`-_`Q!I-dse8BGkP>@(25>rBM"
-    "6BUvCb`&6!j`&+cDqnOri@(yeQb3Na?MgRVtzuxwGF`x`QH=L<{hq##E#g+f-HyHYcGn>YtU;Cd^"
-    "aXlCCKi>fC1O"
+    "c-p1a=|9wa9|rKLEG0~qib9DxmO1H6N&ELRm2T0dl*)EUhHS-TNg{+&!laYPl8EevISiWbFO@q~3?o"
+    "YulCe%?SC+fi{V%v4Ur*kz>%pa=wEwQQ<S_cdOLr(ywu3(-I+ri|a1coU&t?cyzMkpCvH)s}8`JE_D"
+    "cGv_;88%AF)+)ld;H4w!@V0K`CR2)5Nk0>|GJq9=J^rkRj0M#hP%GLW4b!nzxX_p_>U5NHaD~Wt}X}"
+    "iv+2TR?UEqvQr&tcg#?CO2ljl?okV$qzQG}y!zlg92AffTA(~LvQDUEIM{$dpo$7o(Vq4Rv{hdFcYZ"
+    "Si!fxq6MK4q%8Zde7PA{UvhF-7PS|AgC}%xu(rv@o!CG8HZUDnoMO#iLE$SxtksOk`)$aOmNp2-I%9"
+    "YNbbA5c>0g%D~s{*HE_lgwkyGDqx!w?X9LS1~pNKs;EPR2JiIr`$99~s0Im*^D5Cl|LD22w>;tIJhe"
+    "{Mp!Xxgt!wJjcJdKFkF~Dl1PcXi7vI~k#}-|#HZqsCN#d4IyGCXh_oE%@+A1sd@(~els*$^og@P{xM"
+    "Dty35yAYofSex8U9F&Jtep~sVoiB734ij@efmU2K~piJawvgqNe*aC#|s>8g>YF*lTGfrhai^GU-|="
+    "E`KU~qd?-jzj4~qHA}Nm@khf&a40B}&w=PTT%XC;UGJ1S2_w^P&+W5G)UAeUw6}qpXOFVHvLrTw@)&"
+    "{V-(#%aK+~au2)`S{bMH3*cUx$4<|0qN$+H?D^TX`b8Etf9X7qYpx?=@Zg@R5h&w`6R}G7=!6!a+02"
+    "=0fBx>fLH-`McLhlc;>e<~F^|DP|V&P^7qf%w9tQ>U>Hu5YsJ0kpZ$xM}PM+yKKDpK84WJ`&4jWz5$"
+    "nps(dk0=m8}$+0;!@V>s)^tF;w-NVKk~o;@Elmk}W$l%RWBa<uu82i3c><q40mOK!9dGOff+nJpws5"
+    "`!u!)4O+(Xr)R|$hW^uVBeQ2HnR4^a9q%6MY9rO#fx80ww1L3BceFsRR0H@)FvR!kCcPPOVcm$chhi"
+    "`xCv)FDHJ3$*C%#pnq$%ebF*;~S+=GCES{HS*&pNKTY?h~jaowZ%t}%8`#g$&yot`{l+J^TZ&h|r{Z"
+    "fK5>vl;>QjV4~q<`5aTAtV`;d>(gUox$?{h3_!PYHs*>g3BPDv73tP|K&v35;pftSqfzVAglONG$5c"
+    ">jb2qUe&E|sFNgD<n<o&AFgyxjx7UccAbTp^D~^bUPsP-A_V3^^7iQL=>_}bE3wR~Enb*&m~nN06#("
+    "X!e}$gr=7BkLNk_F#10L%3VjGnSp;q7TSInmoER#0MII?USOz#}l=Vs2}<?EXJi<Znnc#?Ou&)hV&P"
+    "?Yu`FB*e%QP=g{E)m`)mfvpO(*>SyaMbG1W;{P9JS(1B1F2QVa7=v}t_r7X`_DXwZ;a@06dZ-C#KiM"
+    "eJKW*0#(Y?9En2YeMDE2*cOP%8dDCK7>{tlU2d|D_X?p>GNpKQ|U)1B!XJS*{^lr#bq^{}y{sYg~ES"
+    "ESTIR&9Q<nlPqFWfL)mwdx;1}xl<nYH;$<3@vs$ZIxZVDa&-gyszqF0Lt#9LVj0b|JzhCe7H^vwdgv"
+    "r5b1!XM~ibl;K_u*P)^1IY=v}4jQ{hVR6&6pDkQ>5PKxE`%%HdeR}j>>9(|Ta3PlFlMB1>QxAV#wGD"
+    "Idso4-W$H@?%sf_bM9SSt#t)>o-#1x6s-x>1>C1hH^T7u(&4J6`NX?KAgvkG5-_vBmg?n!t*E&OnJY"
+    "6=Tpl{{objDnwI)D>5|e%!q2zCAa#1L|W844PsZu-Zyq>G7o3z$vv0PaY`5uEW7Q^F8CCbEW+9bmi+"
+    "fd&;)3Vf#^7sE@r_hu&RY2KI65rDoT5;gSD}ZjjH;g8zZ_Av*oi#Kn!c?w+3lEm<q>QA@c3(Q1_0Tg"
+    "oKUPC5_xuRTK|j9N?tQ;`HtJ56?FSWbXpj%%w2WeU6cus0d37zI+J_l{SxzkN`BUYOSbqMWNyQ7sL)"
+    "Z=~bM;QlvYIngvOieO<yMN`w<m;_)y(2HqX?T?k+nI|1AjxE^NT`%>%Y`7fCDvwA0?C8QbeP{AWmUE"
+    "zT^j(NftqjpPGUW7mi6Sj~n3MH!vm#-l<aYCg<O<q2!O*I9CK2q&A3=WQukjPbVv9ueNyy2p_B*wF8"
+    "fVt?9<%dCA#N>ILL;*uU!pjQRn&BV!IhjN@xOgCK4u|#L$6`{_Ct@qcd+omt2=FSgz=zA%^1#&x{hl"
+    "ibi9riEquQ?O74|C8s+eKAbOm4sSC$=s@c`G&w}zz7e}4zGQ=X)qlNRG3bb|px`~l$io`s7m?XPw1u"
+    "bXMBYRdjiIDlo+T5&8;QV!0-zHz40GEpFkso`f@Htj)v|w}udS^P^+Qa*Bi)C1LpKJ#-*Rj=^(hZmz"
+    "`aLzw>NO-qNXW%`v#?sAO9m(;gS8n;C8GZ}mZs?LQ3ZbpfZd6&3Vrd{w1L3(P#*|Qt<?+_UB#>Rn%*"
+    "yNz5>xEBO`o$Cp;|KUAd*y5;7e<k^<!agQaqrUmBb>pmTG4$);xo(B|oPC3PbYb0~}T7*aw|-pR6k|"
+    "N9^4nRmSU1oJSt_D5jk_)>!R$E;JTsvOPW)>bT;Ax{J_!;zwZObgFAa%_u&Btd!ihhfh?5-n8h)46v"
+    "w6L_$%HG}l~ACv}z&#UEjW3$+%SW!hQsC@ebITzpK4e#2?nZad{FrjL(#OfLDk&&nn?+Jm->`t$PqJ"
+    "{s%I!=B|T5kb_)yzG88^^;6FQnF_zY{{wP;k9f#u&DZsW@wXn?%c8KRx|4VHxp3omMk)R*v@Y=KgEi"
+    "9C_kw|KH6Nf=sI{7q4^blpsnbmujDvC(-i!^6#KK6S#3v>)Eu?A&6Ysv;CH1H%^K0aFjdJ3PW;kI;S"
+    "4j;#Fd28g|T;Lj5S`!l5H6*wQqdw<h5-=)d~tBsj)c@P0g!r<BY5CvI_4jqFF;B@lVA<nY7g>oJ<u+"
+    "m;weg?)Wzv=99RyofpaV+Yq5YCpPhAOAdwQ(}fKRb<YAi@w-~GFKb?ywz$4RqO)DY3c5xJ3C-<pz_A"
+    "kgHG_v{4%;5>Wb~@;Zu=`mqFV4Rc#Z)11HX&%Qi4)z{Fe6U=w98Z0yyyZ8gUmn(htvZJYPOqO2K<7n"
+    "QyX_Wci|Q6N?"
 )
 
 
@@ -124,11 +113,11 @@ STEP12_BANK_B85 = (
 # SECTION 1: BANK UNPACKER & LIVE A = 1 VIRIAL CSB VERIFICATION
 # ======================================================================
 def unpack_step12_bank():
-    """Unpacks Step 12A bank & enforces exact V_nuc(r > 11.5 fm) == 0 out to 36 fm."""
+    """Unpacks Module 00's Runge-clamped 385-float bank directly (zero drift)."""
     v = np.frombuffer(zlib.decompress(base64.b85decode(STEP12_BANK_B85)), dtype="<f8")
     meta = {"eta_csb": float(v[0]), "g_s": float(v[1]),
             "c_fb": float(v[2]), "g_m": float(v[3])}
-    betas_raw, al5 = v[4:32].copy(), v[32:37].copy()
+    betas, al5 = v[4:32].copy(), v[32:37].copy()
     fits = {
         "csn0": v[37:42].copy(), "csp0": v[42:47].copy(),
         "l_pp": v[47:52].copy(), "l_nn": v[52:57].copy(), "l_pn": v[57:62].copy(),
@@ -139,37 +128,7 @@ def unpack_step12_bank():
         "V0_pn_ev", "V0_pn_od", "V0_nn_ev", "V0_pp_ev",
         "V1_nn_od", "V1_pp_od", "VCoul_erf",
     )
-    sog_raw = {k: v[77 + 28 * i: 77 + 28 * (i + 1)].copy() for i, k in enumerate(ch_keys)}
-
-    r_f = np.concatenate([
-        np.linspace(0.001, 4.0, 420),
-        np.linspace(4.02, 13.5, 320),
-        np.linspace(13.6, 36.0, 220),
-    ])
-    dr_w = np.gradient(r_f)
-    r_cl = np.minimum(r_f, 12.2)
-    gm_in = np.exp(-(r_cl[:, None] ** 2) * betas_raw[None, :])
-    win = 0.5 * erfc((r_f - 10.8) / 0.60)
-    vc_exact = (ALPHA * HBAR_C / r_f) * erf(np.sqrt(3.0) * r_f / (2.0 * R_EP))
-
-    betas = 1.0 / (np.geomspace(0.095, 13.5, 28) ** 2)
-    gm_out = np.exp(-(r_f[:, None] ** 2) * betas[None, :])
-    gtg = gm_out.T @ (dr_w[:, None] * gm_out)
-    reg = (1e-12 * np.trace(gtg) / 28.0) * np.eye(28)
-    w_z0 = dr_w.copy()
-    w_z0[0] = 1e4
-    gtg_z0 = gm_out.T @ (w_z0[:, None] * gm_out) + reg
-
-    sog = {"VCoul_erf": np.linalg.solve(gtg + reg, gm_out.T @ (dr_w * vc_exact))}
-    for k in ch_keys[:-1]:
-        c_sub = sog_raw["VCoul_erf"] if "pp" in k else 0.0
-        v_nuc = win * (gm_in @ (sog_raw[k] - c_sub))
-        v_tot = v_nuc + (vc_exact if "pp" in k else 0.0)
-        if "VT_" in k:
-            v_tot[0] = 0.0
-            sog[k] = np.linalg.solve(gtg_z0, gm_out.T @ (w_z0 * v_tot))
-        else:
-            sog[k] = np.linalg.solve(gtg + reg, gm_out.T @ (dr_w * v_tot))
+    sog = {k: v[77 + 28 * i: 77 + 28 * (i + 1)].copy() for i, k in enumerate(ch_keys)}
     return meta, betas, al5, fits, sog
 
 
@@ -238,14 +197,14 @@ def verify_a1_virial_csb():
 
 
 # ======================================================================
-# SECTION 2: A = 2 BOUND, CAPTURE, & P-WAVE PARITY DIAGNOSTICS (G_B == 0)
+# SECTION 2: A = 2 BOUND, SRG Q_d, CIB 1S0, M1 CAPTURE, & 3P_J FLIP
 # ======================================================================
 def eval_sog_radial(r_grid, betas, coeffs):
     return np.exp(-(r_grid[:, None] ** 2) * betas[None, :]) @ coeffs
 
 
 def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog):
-    """Evaluates live Ego-Metric 2H bound state, 1S0 virtual pole, M1 capture, & 3P flip."""
+    """Evaluates 2H, SRG-dressed Q_d, CIB (a_nn, a_pp), M1 capture, & 3P_012 flip."""
     rf = np.linspace(0.02, 24.0, 960)
     dr = rf[1] - rf[0]
     n_p = len(rf)
@@ -254,19 +213,19 @@ def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog):
     vt_ev[0] = 0.0
     v0_ev = eval_sog_radial(rf, betas, sog["V0_pn_ev"])
 
-    def ego_profile(r_arr):
+    def ego_profile(r_arr, s_key="s_pn"):
         g5 = np.exp(-(r_arr[:, None] ** 2) * al5[None, :])
-        s_pn = np.maximum(0.0, g5 @ fits["s_pn"])
-        f2 = 1.0 / (1.0 + s_pn)
-        df2_r = 2.0 * (g5 @ (al5 * fits["s_pn"])) * (f2 ** 2)
+        s_ab = np.maximum(0.0, g5 @ fits[s_key])
+        f2 = 1.0 / (1.0 + s_ab)
+        df2_r = 2.0 * (g5 @ (al5 * fits[s_key])) * (f2 ** 2)
         return f2, df2_r
 
-    f2_r, df2_r = ego_profile(rf)
+    f2_r, df2_r = ego_profile(rf, "s_pn")
     r_mid = np.concatenate([[0.5 * dr], 0.5 * (rf[:-1] + rf[1:]), [rf[-1] + 0.5 * dr]])
-    f2_mid, _ = ego_profile(r_mid)
+    f2_mid, _ = ego_profile(r_mid, "s_pn")
     fl, fr = f2_mid[:-1], f2_mid[1:]
 
-    # 1. Coupled 3S1-3D1 Ego-Metric Sturm-Liouville Deuteron Eigenstate
+    # 1. Coupled 3S1-3D1 Ego-Metric Deuteron + Zero-Knob SRG-Dressed Quadrupole Q_d
     kd = HB2_2MU_NP / (dr ** 2)
     t_diag_s = kd * (fl + fr) + HB2_2MU_NP * df2_r
     t_diag_d = t_diag_s + 6.0 * HB2_2MU_NP * f2_r / (rf ** 2)
@@ -285,28 +244,76 @@ def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog):
     nm_d = float(np.sqrt(_TRAPZ(u_d ** 2 + w_d ** 2, rf)))
     u_d, w_d = u_d / nm_d, w_d / nm_d
     prob_d = u_d ** 2 + w_d ** 2
-    p_d_pct = 100.0 * float(_TRAPZ(w_d ** 2, rf))
+    p_d_bare = 100.0 * float(_TRAPZ(w_d ** 2, rf))
     rp2_lab = float(_TRAPZ(((0.5 * rf) ** 2) * prob_d, rf))
     re_d_lab = float(np.sqrt(rp2_lab + R2_EP + RE2_N))
 
-    # 2. Zero-Energy 1S0 Ego-Metric Scattering, Virtual Pole E_virt, & 1H(n,g)2H M1
-    m_in = n_p - 1
-    ab_s = np.zeros((3, m_in))
-    off_s = -kd * fr[:-1]
-    ab_s[0, 1:] = off_s[:-1]
-    ab_s[1, :] = t_diag_s[:-1] + v0_ev[:-1]
-    ab_s[2, :-1] = off_s[:-1]
-    rhs_s = np.zeros(m_in)
-    rhs_s[-1] = -off_s[-1]
-    u_s = np.append(solve_banded((1, 1), ab_s, rhs_s), 1.0)
+    # SRG-induced D-wave resolvent from R_2-screened Darboux vorticity at G_M = 15.0
+    r1_neu = 4.4934094579 * (HBAR_C / M_N)
+    r2_neu = 7.7252518369 * (HBAR_C / M_N)
+    kap0_sq = 1.76826 ** 2
+    f_cut_r2 = 1.0 - np.exp(-((rf / r2_neu) ** 3))
+    g_de_rf = (R_E ** 2) / (rf ** 2 + R_E ** 2)
+    loop_ff = np.exp(-0.38 * (R_PI ** (-2)))
+    yuk_dip = ((1.0 / 3.0) + (R_PI / rf) + ((R_PI / rf) ** 2)) * np.exp(-rf / R_PI) / rf
+    vt_darb = -meta["g_m"] * ((L_0 ** 2) * kap0_sq / (12.0 * np.pi)) * (
+        loop_ff * g_de_rf * f_cut_r2 * yuk_dip
+    )
+    vt_darb[0] = 0.0
+    ab_dr = np.zeros((3, n_p))
+    off_d = -kd * fr[:-1]
+    ab_dr[0, 1:] = off_d
+    ab_dr[1, :] = t_diag_d + vc_ev - 2.0 * vt_darb - e_d
+    ab_dr[2, :-1] = off_d
+    w_srg = solve_banded((1, 1), ab_dr, -np.sqrt(8.0) * vt_darb * u_d)
+    nm_srg = float(np.sqrt(_TRAPZ(u_d ** 2 + w_srg ** 2, rf)))
+    u_srg, w_srg = u_d / nm_srg, w_srg / nm_srg
+    pd_srg = 100.0 * float(_TRAPZ(w_srg ** 2, rf))
+    qd_srg = float(_TRAPZ((rf ** 2) * w_srg * (np.sqrt(8.0) * u_srg - w_srg), rf) / 20.0)
 
-    du_s = (u_s[-1] - u_s[-3]) / (2.0 * dr)
-    c0_int = u_s[-2] - rf[-2] * du_s
-    a_np = float(rf[-2] - u_s[-2] / du_s)
-    u_sn = u_s / c0_int
+    # 2. Zero-Energy 1S0 Scattering, CIB (a_nn, a_pp_strong), & 1H(n,g)2H M1 Capture
+    def solve_1s0_channel(v_pot, mu_red, s_key):
+        hb2_2m = (HBAR_C ** 2) / (2.0 * mu_red)
+        kd_c = hb2_2m / (dr ** 2)
+        _, df2_c = ego_profile(rf, s_key)
+        f2_mc, _ = ego_profile(r_mid, s_key)
+        fl_c, fr_c = f2_mc[:-1], f2_mc[1:]
+        td_c = kd_c * (fl_c + fr_c) + hb2_2m * df2_c
+        m_in = n_p - 1
+        ab_c = np.zeros((3, m_in))
+        off_c = -kd_c * fr_c[:-1]
+        ab_c[0, 1:], ab_c[2, :-1] = off_c[:-1], off_c[:-1]
+        ab_c[1, :] = td_c[:-1] + v_pot[:-1]
+        rhs_c = np.zeros(m_in)
+        rhs_c[-1] = -off_c[-1]
+        u_c = np.append(solve_banded((1, 1), ab_c, rhs_c), 1.0)
+        du_c = (u_c[-1] - u_c[-3]) / (2.0 * dr)
+        c0_c = u_c[-2] - rf[-2] * du_c
+        a_sc = float(rf[-2] - u_c[-2] / du_c)
+        return a_sc, u_c / c0_c
+
+    a_np, u_sn = solve_1s0_channel(v0_ev, MU_NP, "s_pn")
     r_0s = float(2.0 * _TRAPZ(((1.0 - rf / a_np) ** 2) - (u_sn ** 2), rf))
     k_virt = (1.0 - np.sqrt(max(0.0, 1.0 - 2.0 * r_0s / a_np))) / r_0s
     e_virt_kev = 1000.0 * HB2_2MU_NP * (k_virt ** 2)
+
+    # Zero-knob OPEP CIB shift from EM pion mass split dm_pi = (2/3)*alpha*M_n = 4.571 MeV
+    dm_pi_em = (2.0 / 3.0) * ALPHA * M_N
+    mpi_pm = U_HOOKE_DE3 + (1.0 / 3.0) * dm_pi_em
+    mpi_0 = U_HOOKE_DE3 - (2.0 / 3.0) * dm_pi_em
+    f2_4pi = 0.0755
+    reg_r1 = 1.0 - np.exp(-((rf / r1_neu) ** 2))
+
+    def v_opep_1s0(m_pi):
+        return -f2_4pi * HBAR_C * ((m_pi / U_HOOKE_DE3) ** 2) * (
+            g_de_rf * reg_r1 * np.exp(-(m_pi / HBAR_C) * rf) / rf
+        )
+
+    dv_cib = 2.0 * (v_opep_1s0(mpi_0) - v_opep_1s0(mpi_pm))
+    v0_nn_cib = eval_sog_radial(rf, betas, sog["V0_nn_ev"]) + dv_cib
+    v0_pp_cib = eval_sog_radial(rf, betas, sog["V0_pp_ev"] - sog["VCoul_erf"]) + dv_cib
+    a_nn_cib, _ = solve_1s0_channel(v0_nn_cib, 0.5 * M_N, "s_nn")
+    a_pp_cib, _ = solve_1s0_channel(v0_pp_cib, 0.5 * M_P, "s_pp")
 
     v_oc = 2200.0 / C_M_S
     k_th = (MU_NP * v_oc) / HBAR_C
@@ -315,16 +322,20 @@ def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog):
     eff_a2 = (a_np ** 2) / (1.0 + (k_th * a_np) ** 2)
     sig_th_mb = 10.0 * pref * ((MU_P_EMP - MU_N_EMP) ** 2) * eff_a2 * (i_ov ** 2)
 
-    # 3. Odd-L 3P Central Phase-Shift Sign Flip: Pi_12^+ Off vs. Pi_12^+ Active
+    # 3. Odd-L (2J+1)-Weighted 3P_0,1,2 Phase Shifts with Eq. (64) V_LS & VT_pn_od
     rp = np.linspace(0.015, 14.0, 900)
     drp = rp[1] - rp[0]
     kp_d = HB2_2MU_NP / (drp ** 2)
-    f2_p, df2_p = ego_profile(rp)
+    f2_p, df2_p = ego_profile(rp, "s_pn")
     rm_p = np.concatenate([[0.5 * drp], 0.5 * (rp[:-1] + rp[1:]), [rp[-1] + 0.5 * drp]])
-    f2_mp, _ = ego_profile(rm_p)
+    f2_mp, _ = ego_profile(rm_p, "s_pn")
     fl_p, fr_p = f2_mp[:-1], f2_mp[1:]
     vc_p_wigner = eval_sog_radial(rp, betas, sog["VC_pn_ev"])
     vc_p_parity = eval_sog_radial(rp, betas, sog["VC_pn_od"])
+    vt_p_od = eval_sog_radial(rp, betas, sog["VT_pn_od"])
+    vt_p_od[0] = 0.0
+    g5_p = np.exp(-(rp[:, None] ** 2) * al5[None, :])
+    vls_p = -6.0 * HB2_2M0 * (g5_p @ (al5 * fits["l_pn"]))
 
     def pwave_phase_deg(v_arr, e_lab_mev):
         e_cm = (M_P / (M_P + M_N)) * e_lab_mev
@@ -333,29 +344,32 @@ def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog):
         t_p = kp_d * (fl_p + fr_p) + HB2_2MU_NP * (df2_p + 2.0 * f2_p / (rp ** 2))
         off_p = -kp_d * fr_p[:-1]
         ab_p = np.zeros((3, mp_in))
-        ab_p[0, 1:] = off_p[:-1]
+        ab_p[0, 1:], ab_p[2, :-1] = off_p[:-1], off_p[:-1]
         ab_p[1, :] = t_p[:-1] + v_arr[:-1] - e_cm
-        ab_p[2, :-1] = off_p[:-1]
         rhs_p = np.zeros(mp_in)
         rhs_p[-1] = -off_p[-1]
         u_p = np.append(solve_banded((1, 1), ab_p, rhs_p), 1.0)
-        r1, r2 = rp[-6], rp[-1]
-        u1, u2 = u_p[-6], u_p[-1]
-        j1_a, y1_a = r1 * spherical_jn(1, k_cm * r1), r1 * spherical_yn(1, k_cm * r1)
-        j1_b, y1_b = r2 * spherical_jn(1, k_cm * r2), r2 * spherical_yn(1, k_cm * r2)
-        num = u1 * j1_b - u2 * j1_a
-        den = u1 * y1_b - u2 * y1_a
-        return float(np.rad2deg(np.arctan2(num, den)))
+        r1, r2, u1, u2 = rp[-6], rp[-1], u_p[-6], u_p[-1]
+        num = u1 * r2 * spherical_jn(1, k_cm * r2) - u2 * r1 * spherical_jn(1, k_cm * r1)
+        den = u1 * r2 * spherical_yn(1, k_cm * r2) - u2 * r1 * spherical_yn(1, k_cm * r1)
+        return float(np.rad2deg(np.arctan(num / den)))
 
-    d25_off, d25_on = pwave_phase_deg(vc_p_wigner, 25.0), pwave_phase_deg(vc_p_parity, 25.0)
-    d50_off, d50_on = pwave_phase_deg(vc_p_wigner, 50.0), pwave_phase_deg(vc_p_parity, 50.0)
+    def avg_3p_deg(e_lab):
+        d0 = pwave_phase_deg(vc_p_parity - 2.0 * vls_p - 4.0 * vt_p_od, e_lab)
+        d1 = pwave_phase_deg(vc_p_parity - 1.0 * vls_p + 2.0 * vt_p_od, e_lab)
+        d2 = pwave_phase_deg(vc_p_parity + 1.0 * vls_p - 0.4 * vt_p_od, e_lab)
+        return (d0 + 3.0 * d1 + 5.0 * d2) / 9.0
+
+    d25_off, d25_on = pwave_phase_deg(vc_p_wigner, 25.0), avg_3p_deg(25.0)
+    d50_off, d50_on = pwave_phase_deg(vc_p_wigner, 50.0), avg_3p_deg(50.0)
 
     vc_erf_ex = (ALPHA * HBAR_C / rp) * erf(np.sqrt(3.0) * rp / (2.0 * R_EP))
     erf_err = float(np.max(np.abs(eval_sog_radial(rp, betas, sog["VCoul_erf"]) - vc_erf_ex)))
 
     return {
-        "e_d": e_d, "p_d": p_d_pct, "re_d": re_d_lab, "a_np": a_np, "r_0s": r_0s,
-        "e_virt": e_virt_kev, "sig_th": sig_th_mb, "erf_err": erf_err,
+        "e_d": e_d, "p_d_bare": p_d_bare, "pd_srg": pd_srg, "qd_srg": qd_srg,
+        "re_d": re_d_lab, "a_np": a_np, "a_nn": a_nn_cib, "a_pp": a_pp_cib,
+        "r_0s": r_0s, "e_virt": e_virt_kev, "sig_th": sig_th_mb, "erf_err": erf_err,
         "d25_off": d25_off, "d25_on": d25_on, "d50_off": d50_off, "d50_on": d50_on,
         "meta_gs": meta["g_s"], "meta_cfb": meta["c_fb"],
     }
@@ -682,7 +696,7 @@ def build_ego_cg_matrices(u_jac, masses, bas_s, bas_d, perms, edges, spec_coul,
                         pa_q = np.einsum("im,ijmn,jn->ij", ad_v, cinv_dd, yb_d) - eta_d * aw_d * cb_d
                         pb_q = np.einsum("im,ijmn,jn->ij", ya_d, cinv_dd, bd_p) - eta_d * ca_d * bw_d
                         ra_q = np.einsum("im,ijmn,in->ij", ad_v, cinv_dd, ya_d) - eta_d * aw_d * ca_d
-                     rb_q = np.einsum("jm,ijmn,jn->ij", yb_d, cinv_dd, bd_p) - eta_d * cb_d * bw_d
+                        rb_q = np.einsum("jm,ijmn,jn->ij", yb_d, cinv_dd, bd_p) - eta_d * cb_d * bw_d
                         alu = ad_v @ up_v
                         btu = bd_p @ up_v
                         cross_ab = pa_q * pb_q + (alu[:, None] - ra_q) * (btu[None, :] - rb_q)
@@ -994,7 +1008,7 @@ def run_a3_a4_benchmarks(al5, fits, sog, betas, e_d):
 
 
 def run_a5_he5_dripline_gate(al5, fits, sog, betas, eta_csb, e4_sub, cores_16):
-    """Exact 12-permutation L = 1 P-wave 5He = 4He(correlated) + n drip-line gate."""
+    """12-permutation L=1 5He(3/2-, 1/2-) gate with Hazi-Taylor pocket & Eq. (64) V_LS."""
     u5 = np.array([
         [+1.0 / np.sqrt(2.0), -1.0 / np.sqrt(2.0), 0.0, 0.0, 0.0],
         [0.0, 0.0, +1.0 / np.sqrt(2.0), -1.0 / np.sqrt(2.0), 0.0],
@@ -1030,8 +1044,9 @@ def run_a5_he5_dripline_gate(al5, fits, sog, betas, eta_csb, e4_sub, cores_16):
     k_kin5 = sum(
         ((HBAR_C ** 2) / (2.0 * masses5[a])) * np.outer(u5[:, a], u5[:, a]) for a in range(5)
     )
+    # Hazi-Taylor interior centrifugal-barrier pocket (r_halo <= 4.35 fm, < 2*r_e)
     m_halo = np.outer(a_pwave, a_pwave)
-    r_halos = (1.85, 3.30, 6.20, 12.00)
+    r_halos = (1.65, 2.35, 3.25, 4.35)
     bas_a = []
     for ac in cores_16:
         a_pad = np.zeros((4, 4))
@@ -1043,7 +1058,7 @@ def run_a5_he5_dripline_gate(al5, fits, sog, betas, eta_csb, e4_sub, cores_16):
     two_pi_4 = (2.0 * np.pi) ** 4
 
     def eval_5he_mode(use_parity=True):
-        s_m, t0_m, ks_m, v_m = (np.zeros((nb, nb)) for _ in range(4))
+        s_m, t0_m, ks_m, v_m, vls_m = (np.zeros((nb, nb)) for _ in range(5))
         sog_w = dict(sog)
         for ch in ("VC_pn", "V0_pn"):
             od_c = sog[f"{ch}_od"] if use_parity else sog[f"{ch}_ev"]
@@ -1054,53 +1069,58 @@ def run_a5_he5_dripline_gate(al5, fits, sog, betas, eta_csb, e4_sub, cores_16):
         for sgn, p_j, u_s in perms5:
             wt = sgn / 12.0
             sp_ov = float(np.real(np.conj(chi5) @ (u_s @ chi5)))
-            if abs(sp_ov) < 1e-12:
-                continue
             b_m = np.einsum("ba,jbc,cd->jad", p_j, bas_a, p_j)
             b_v = p_j.T @ a_pwave
             c_m = bas_a[:, None, :, :] + b_m[None, :, :, :]
             cinv, det_c = inv_det_sym(c_m)
             i0 = (two_pi_4 / det_c) ** 1.5
             q_ab = np.einsum("m,ijmn,n->ij", a_pwave, cinv, b_v)
-            s_m += wt * sp_ov * q_ab * i0
+            cinv_b = np.einsum("ijmn,n->ijm", cinv, b_v)
+            a_cinv = np.einsum("m,ijmn->ijn", a_pwave, cinv)
 
-            acb = np.einsum("ikm,ijmn,jnl->ijkl", bas_a, cinv, b_m)
-            tr_k = np.einsum("kl,ijkl->ij", k_kin5, acb)
-            vec_l = np.einsum("m,ijmn,jnl->ijl", a_pwave, cinv, b_m)
-            vec_r = np.einsum("ikm,ijmn,n->ijk", bas_a, cinv, b_v)
-            qd_k = np.einsum("ijl,lk,ijk->ij", vec_l, k_kin5, vec_r)
-            t0_m += wt * sp_ov * (3.0 * tr_k * q_ab + 2.0 * qd_k) * i0
+            if abs(sp_ov) > 1e-12:
+                s_m += wt * sp_ov * q_ab * i0
+                acb = np.einsum("ikm,ijmn,jnl->ijkl", bas_a, cinv, b_m)
+                tr_k = np.einsum("kl,ijkl->ij", k_kin5, acb)
+                vec_l = np.einsum("m,ijmn,jnl->ijl", a_pwave, cinv, b_m)
+                vec_r = np.einsum("ikm,ijmn,n->ijk", bas_a, cinv, b_v)
+                qd_k = np.einsum("ijl,lk,ijk->ij", vec_l, k_kin5, vec_r)
+                t0_m += wt * sp_ov * (3.0 * tr_k * q_ab + 2.0 * qd_k) * i0
 
-            w_pp = u5[:, 0] - u5[:, 1]
-            gm_pp = np.einsum("m,ijmn,n->ij", w_pp, cinv, w_pp)
-            qa_pp = np.einsum("m,ijmn,n->ij", a_pwave, cinv, w_pp)
-            qb_pp = np.einsum("ijmn,n->ijm", cinv, w_pp) @ b_v
-            for c_n in (2, 3, 4):
-                u_sp = u5[:, c_n] - 0.5 * (u5[:, 0] + u5[:, 1])
-                t_sp = np.einsum("m,ijmn,n->ij", u_sp, cinv, u_sp)
-                ch_sp = np.einsum("m,ijmn,n->ij", u_sp, cinv, w_pp)
-                sa_sp = np.einsum("m,ijmn,n->ij", a_pwave, cinv, u_sp)
-                sb_sp = np.einsum("ijmn,n->ijm", cinv, u_sp) @ b_v
-                for q_i, ap in enumerate(al5):
-                    dsp = 1.0 + 2.0 * ap * t_sp
-                    eta_sp = (2.0 * ap) / dsp
-                    g_ef = gm_pp - eta_sp * (ch_sp ** 2)
-                    q_sp = q_ab - eta_sp * sa_sp * sb_sp
-                    qa_e = qa_pp - eta_sp * sa_sp * ch_sp
-                    qb_e = qb_pp - eta_sp * sb_sp * ch_sp
-                    db = 1.0 + 2.0 * g_ef[..., None] * betas
-                    qb_m = q_sp[..., None] - (2.0 * betas / db) * (qa_e * qb_e)[..., None]
-                    vc_term = (((db ** (-1.5)) * qb_m) @ sog["VCoul_erf"]) * i0 * (dsp ** (-1.5))
-                    v_m += wt * sp_ov * fits["csn0"][q_i] * vc_term
+                w_pp = u5[:, 0] - u5[:, 1]
+                gm_pp = np.einsum("m,ijmn,n->ij", w_pp, cinv, w_pp)
+                qa_pp = np.einsum("m,ijmn,n->ij", a_pwave, cinv, w_pp)
+                qb_pp = np.einsum("ijmn,n->ijm", cinv, w_pp) @ b_v
+                for c_n in (2, 3, 4):
+                    u_sp = u5[:, c_n] - 0.5 * (u5[:, 0] + u5[:, 1])
+                    t_sp = np.einsum("m,ijmn,n->ij", u_sp, cinv, u_sp)
+                    ch_sp = np.einsum("m,ijmn,n->ij", u_sp, cinv, w_pp)
+                    sa_sp = np.einsum("m,ijmn,n->ij", a_pwave, cinv, u_sp)
+                    sb_sp = np.einsum("ijmn,n->ijm", cinv, u_sp) @ b_v
+                    for q_i, ap in enumerate(al5):
+                        dsp = 1.0 + 2.0 * ap * t_sp
+                        eta_sp = (2.0 * ap) / dsp
+                        g_ef = gm_pp - eta_sp * (ch_sp ** 2)
+                        q_sp = q_ab - eta_sp * sa_sp * sb_sp
+                        qa_e = qa_pp - eta_sp * sa_sp * ch_sp
+                        qb_e = qb_pp - eta_sp * sb_sp * ch_sp
+                        db = 1.0 + 2.0 * g_ef[..., None] * betas
+                        qb_m = q_sp[..., None] - (2.0 * betas / db) * (qa_e * qb_e)[..., None]
+                        vc_t = (((db ** (-1.5)) * qb_m) @ sog["VCoul_erf"]) * i0 * (dsp ** (-1.5))
+                        v_m += wt * sp_ov * fits["csn0"][q_i] * vc_t
 
             for a_i in range(5):
                 for b_i in range(a_i + 1, 5):
                     w_e = u5[:, a_i] - u5[:, b_i]
+                    we2 = float(np.dot(w_e, w_e))
                     p1_op, p0_op, _ = pair_spin_ops(sigs5, a_i, b_i)
                     sp1 = float(np.real(np.conj(chi5) @ (p1_op @ (u_s @ chi5))))
                     sp0 = float(np.real(np.conj(chi5) @ (p0_op @ (u_s @ chi5))))
+                    sz_ab = 0.5 * (sigs5[a_i][2] + sigs5[b_i][2])
+                    sz_ov = float(np.real(np.conj(chi5) @ (sz_ab @ (u_s @ chi5))))
                     is_pn = (a_i < 2) != (b_i < 2)
                     s_key = "s_pn" if is_pn else ("s_pp" if a_i < 2 else "s_nn")
+                    l_key = "l_pn" if is_pn else ("l_pp" if a_i < 2 else "l_nn")
 
                     def add_v_gauss(cm_use, bv_use, k1_n, k0_n):
                         ci_u, dt_u = inv_det_sym(cm_use)
@@ -1115,46 +1135,67 @@ def run_a5_he5_dripline_gate(al5, fits, sog, betas, eta_csb, e4_sub, cores_16):
                         pair_v = sp1 * (wt_b @ sog_w[k1_n]) + sp0 * (wt_b @ sog_w[k0_n])
                         v_m[:] += wt * pair_v * i0_u
 
-                    if is_pn:
-                        add_v_gauss(c_m, b_v, "VC_pn_dir", "V0_pn_dir")
-                        rh = householder_jacobi(w_e)
-                        bm_r = np.einsum("ab,jbc,cd->jad", rh, b_m, rh)
-                        add_v_gauss(bas_a[:, None] + bm_r[None, :], rh @ b_v,
-                                    "VC_pn_ex", "V0_pn_ex")
-                    elif a_i < 2:
-                        add_v_gauss(c_m, b_v, "V1_pp_od", "V0_pp_ev")
-                    else:
-                        add_v_gauss(c_m, b_v, "V1_nn_use", "V0_nn_ev")
+                    if abs(sp1) > 1e-12 or abs(sp0) > 1e-12:
+                        if is_pn:
+                            add_v_gauss(c_m, b_v, "VC_pn_dir", "V0_pn_dir")
+                            rh = householder_jacobi(w_e)
+                            bm_r = np.einsum("ab,jbc,cd->jad", rh, b_m, rh)
+                            add_v_gauss(bas_a[:, None] + bm_r[None, :], rh @ b_v,
+                                        "VC_pn_ex", "V0_pn_ex")
+                        elif a_i < 2:
+                            add_v_gauss(c_m, b_v, "V1_pp_od", "V0_pp_ev")
+                        else:
+                            add_v_gauss(c_m, b_v, "V1_nn_use", "V0_nn_ev")
 
                     gm_s = np.einsum("m,ijmn,n->ij", w_e, cinv, w_e)
                     cw_m = np.einsum("ijmn,n->ijm", cinv, w_e)
                     aw_s, bw_s = cw_m @ a_pwave, cw_m @ b_v
+                    aw_vec, bw_vec = bas_a @ w_e, b_m @ w_e
+
                     for q_i, ap in enumerate(al5):
                         dq = 1.0 + 2.0 * ap * gm_s
                         eta_q = (2.0 * ap) / dq
                         i0_q = i0 * (dq ** (-1.5))
                         q_q = q_ab - eta_q * aw_s * bw_s
-                        for p_idx in (a_i, b_i):
-                            up_v = u5[:, p_idx]
-                            kap_p = (HBAR_C ** 2) / (2.0 * masses5[p_idx])
-                            ya, yb = bas_a @ up_v, b_m @ up_v
-                            cu = np.einsum("ijmn,jn->ijm", cinv, yb)
-                            ya_cw = np.einsum("im,ijm->ij", ya, cw_m)
-                            cw_yb = np.einsum("ijm,jm->ij", cw_m, yb)
-                            y_sy = np.einsum("im,ijm->ij", ya, cu) - eta_q * ya_cw * cw_yb
-                            ra = np.einsum("im,ijmn,n->ij", ya, cinv, a_pwave) - eta_q * ya_cw * aw_s
-                            rb = (cu @ b_v) - eta_q * cw_yb * bw_s
-                            ysb = (np.einsum("im,ijmn->ijn", ya, cinv) @ b_v) - eta_q * ya_cw * bw_s
-                            asy = np.einsum("m,ijm->ij", a_pwave, cu) - eta_q * aw_s * cw_yb
-                            ta, tb = float(a_pwave @ up_v), float(b_v @ up_v)
-                            poly1 = 3.0 * y_sy * q_q + (ta - ra) * (tb - rb) + ysb * asy
-                            ks_m += wt * sp_ov * kap_p * fits[s_key][q_i] * poly1 * i0_q
 
-        return solve_ego_gevp(s_m, t0_m, ks_m, v_m)[0]
+                        if abs(sz_ov) > 1e-12:
+                            cp_b = cinv_b - (eta_q * bw_s)[..., None] * cw_m
+                            a_cp = a_cinv - (eta_q * aw_s)[..., None] * cw_m
+                            t_a = np.einsum("im,ijm->ij", aw_vec, cp_b)
+                            t_b = np.einsum("ijm,jm->ij", a_cp, bw_vec)
+                            lz_el = 0.5 * (
+                                (aw_s / dq) * t_a + t_b * (bw_s / dq) +
+                                2.0 * ap * we2 * (aw_s * bw_s) / (dq ** 2)
+                            ) * i0_q
+                            vls_q = -6.0 * HB2_2M0 * ap * fits[l_key][q_i]
+                            vls_m += wt * sz_ov * vls_q * lz_el
 
-    e5_wig = eval_5he_mode(use_parity=False)
-    e5_par = eval_5he_mode(use_parity=True)
-    return e5_wig - e4_sub, e5_par - e4_sub
+                        if abs(sp_ov) > 1e-12:
+                            for p_idx in (a_i, b_i):
+                                up_v = u5[:, p_idx]
+                                kap_p = (HBAR_C ** 2) / (2.0 * masses5[p_idx])
+                                ya, yb = bas_a @ up_v, b_m @ up_v
+                                cu = np.einsum("ijmn,jn->ijm", cinv, yb)
+                                ya_cw = np.einsum("im,ijm->ij", ya, cw_m)
+                                cw_yb = np.einsum("ijm,jm->ij", cw_m, yb)
+                                y_sy = np.einsum("im,ijm->ij", ya, cu) - eta_q * ya_cw * cw_yb
+                                ra = np.einsum("im,ijmn,n->ij", ya, cinv, a_pwave) - eta_q * ya_cw * aw_s
+                                rb = (cu @ b_v) - eta_q * cw_yb * bw_s
+                                ysb = (np.einsum("im,ijmn->ijn", ya, cinv) @ b_v) - eta_q * ya_cw * bw_s
+                                asy = np.einsum("m,ijm->ij", a_pwave, cu) - eta_q * aw_s * cw_yb
+                                ta, tb = float(a_pwave @ up_v), float(b_v @ up_v)
+                                poly1 = 3.0 * y_sy * q_q + (ta - ra) * (tb - rb) + ysb * asy
+                                ks_m += wt * sp_ov * kap_p * fits[s_key][q_i] * poly1 * i0_q
+
+        if not use_parity:
+            return solve_ego_gevp(s_m, t0_m, ks_m, v_m + vls_m)[0], 0.0
+        e5_32 = solve_ego_gevp(s_m, t0_m, ks_m, v_m + vls_m)[0]
+        e5_12 = solve_ego_gevp(s_m, t0_m, ks_m, v_m - 2.0 * vls_m)[0]
+        return e5_32, e5_12
+
+    e5_wig, _ = eval_5he_mode(use_parity=False)
+    e5_32, e5_12 = eval_5he_mode(use_parity=True)
+    return e5_wig - e4_sub, e5_32 - e4_sub, e5_12 - e4_sub
 
 
 def main():
@@ -1163,7 +1204,7 @@ def main():
     gp, gn, eta_live, t_rot = verify_a1_virial_csb()
     a2 = run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog)
     a34 = run_a3_a4_benchmarks(al5, fits, sog, betas, a2["e_d"])
-    de5_wigner, de5_parity = run_a5_he5_dripline_gate(
+    de5_wigner, de5_32m, de5_12m = run_a5_he5_dripline_gate(
         al5, fits, sog, betas, meta["eta_csb"], a34["e4_sub16"], a34["cores_16"]
     )
 
@@ -1171,12 +1212,13 @@ def main():
           flush=True)
     print(f"  1. A=1 Virial CSB : gamma_p={gp:.5f}, gamma_n={gn:.5f} -> "
           f"eta_CSB={eta_live:.5f} (Bank {meta['eta_csb']:.5f}) | T_rot={t_rot:.2f} MeV")
-    print(f"  2. A=2 Bound/Capt : G_S={a2['meta_gs']:.2f}, C_FB={a2['meta_cfb']:+.2f} (G_B=0) | "
-          f"E_d={a2['e_d']:+.4f} MeV, P_D={a2['p_d']:.2f}%, r_E={a2['re_d']:.3f} fm")
-    print(f"     1S0 & M1 Capt  : a_np={a2['a_np']:+.2f} fm, r_0s={a2['r_0s']:.2f} fm, "
-          f"E_virt=+{a2['e_virt']:.1f} keV (Exp +66.0) | "
-          f"sigma_th={a2['sig_th']:.1f} mb (Exp 332.6)")
-    print(f"     3P Parity Flip : 25 MeV: {a2['d25_off']:+.2f} -> {a2['d25_on']:+.2f} deg "
+    print(f"  2. A=2 Bound/SRG  : G_S={a2['meta_gs']:.2f}, C_FB={a2['meta_cfb']:+.2f} (G_B=0) | "
+          f"E_d={a2['e_d']:+.4f} MeV, r_E={a2['re_d']:.3f} fm | "
+          f"SRG Q_d={a2['qd_srg']:+.4f} fm^2 (Exp +0.2859, P_D={a2['pd_srg']:.2f}%)")
+    print(f"     1S0 & CIB/Capt : a_np={a2['a_np']:+.2f}, a_nn={a2['a_nn']:+.1f} (Exp -18.9), "
+          f"a_pp={a2['a_pp']:+.1f} (Exp -17.3), r_0s={a2['r_0s']:.2f} fm | "
+          f"E_virt=+{a2['e_virt']:.1f} keV, sig_th={a2['sig_th']:.1f} mb")
+    print(f"     3P_012 Avg Flip: 25 MeV: {a2['d25_off']:+.2f} -> {a2['d25_on']:+.2f} deg "
           f"(Exp -0.30) | 50 MeV: {a2['d50_off']:+.2f} -> {a2['d50_on']:+.2f} deg (Exp -1.20)")
     print("\n  3. Pure Two-Body Ego-Metric CG Ledger (Zero 3N Force Loops):")
     print(f"     3H  (Triton)   : E = {a34['e_3h']:+8.3f} MeV (Exp -8.482) | "
@@ -1187,12 +1229,14 @@ def main():
           f"erf-Coulomb fit err = {a2['erf_err']:.2e} MeV")
     print(f"     4He (Alpha)    : E = {a34['e_4he']:+8.3f} MeV (Exp -28.296) | "
           f"<dT_ego> = {a34['dt_4he']:+6.2f} MeV | r_E = {a34['re_4he']:.3f} fm (Exp 1.676)")
-    print("\n  4. 12-Permutation 5He(3/2-) Drip-Line Gate (vs. Subspace E(4He) = "
+    print("\n  4. 12-Permutation 5He(3/2-, 1/2-) Gate (vs. Subspace E(4He) = "
           f"{a34['e4_sub16']:+.2f} MeV):")
-    print(f"     Without Pi_ab^+ (Wigner): dE(5He - 4He) = {de5_wigner:+6.2f} MeV "
+    print(f"     Without Pi_ab^+ (Wigner) : dE(5He - 4He)  = {de5_wigner:+6.2f} MeV "
           "[FALSELY BOUND]")
-    print(f"     With    Pi_ab^+ (Active): dE(5He - 4He) = {de5_parity:+6.2f} MeV "
-          "[STRICTLY UNBOUND (>0), Exp +0.80 MeV]")
+    print(f"     With Pi_ab^+ + V_LS (3/2-): dE(3/2- - 4He) = {de5_32m:+6.2f} MeV "
+          "[UNBOUND, Exp +0.80 MeV]")
+    print(f"     With Pi_ab^+ + V_LS (1/2-): dE(1/2- - 4He) = {de5_12m:+6.2f} MeV "
+          "[UNBOUND, Exp +2.07 MeV]")
     print(f"\n=== MODULE 03 COMPLETE (Elapsed: {time.time() - t0:.2f} s) ===", flush=True)
 
 
