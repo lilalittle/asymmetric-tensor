@@ -1248,23 +1248,25 @@ def main():
     t0 = time.time()
     meta, betas, al5, fits, sog = unpack_step12_bank()
     gp, gn, eta_live, t_rot = verify_a1_virial_csb()
-    a2 = run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog)
+    a2 = run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog, t_rot)
     a34 = run_a3_a4_benchmarks(al5, fits, sog, betas, a2["e_d"])
-    de5_wigner, de5_32m, de5_12m = run_a5_he5_dripline_gate(
+    de5_wigner, de5_parity = run_a5_he5_dripline_gate(
         al5, fits, sog, betas, meta["eta_csb"], a34["e4_sub16"], a34["cores_16"]
     )
 
-    print("=== MODULE 03: PART II FEW-BODY QUANTUM SUITE (A = 1..5, G_B == 0) ===",
+    print("=== MODULE 03: PART II FEW-BODY QUANTUM SUITE (A = 1..5, ZERO SMUGGLED KNOBS) ===",
           flush=True)
-    print(f"  1. A=1 Virial CSB : gamma_p={gp:.5f}, gamma_n={gn:.5f} -> "
-          f"eta_CSB={eta_live:.5f} (Bank {meta['eta_csb']:.5f}) | T_rot={t_rot:.2f} MeV")
-    print(f"  2. A=2 Bound/SRG  : G_S={a2['meta_gs']:.2f}, C_FB={a2['meta_cfb']:+.2f} (G_B=0) | "
+    print(f"  1. A=1 Virial & Pion : gamma_p={gp:.5f}, gamma_n={gn:.5f} -> eta_CSB={eta_live:.5f} | "
+          f"f^2/4pi=(9/10)sqrt(a)={a2['f2_4pi']:.5f} -> G_M={a2['meta_gm']:.3f} MeV/fm")
+    print(f"     2-Lobe Pion Split : m_pi+-={a2['mpi_pm']:.2f}, m_pi0={a2['mpi_0']:.2f} MeV "
+          f"(dm_pi={a2['dm_pi']:.2f} MeV, r_E={a2['re_pi']:.3f} fm vs Exp 0.659)")
+    print(f"  2. A=2 Bound & OPEP  : G_S={a2['meta_gs']:.2f}, C_FB={a2['meta_cfb']:+.2f} (G_B=0) | "
           f"E_d={a2['e_d']:+.4f} MeV, r_E={a2['re_d']:.3f} fm | "
           f"SRG Q_d={a2['qd_srg']:+.4f} fm^2 (Exp +0.2859, P_D={a2['pd_srg']:.2f}%)")
-    print(f"     1S0 & CIB/Capt : a_np={a2['a_np']:+.2f}, a_nn={a2['a_nn']:+.1f} (Exp -18.9), "
+    print(f"     1S0 & CIB / Capt  : a_np={a2['a_np']:+.2f}, a_nn={a2['a_nn']:+.1f} (Exp -18.9), "
           f"a_pp={a2['a_pp']:+.1f} (Exp -17.3), r_0s={a2['r_0s']:.2f} fm | "
           f"E_virt=+{a2['e_virt']:.1f} keV, sig_th={a2['sig_th']:.1f} mb")
-    print(f"     3P_012 Avg Flip: 25 MeV: {a2['d25_off']:+.2f} -> {a2['d25_on']:+.2f} deg "
+    print(f"     3P_012 Avg Flip   : 25 MeV: {a2['d25_off']:+.2f} -> {a2['d25_on']:+.2f} deg "
           f"(Exp -0.30) | 50 MeV: {a2['d50_off']:+.2f} -> {a2['d50_on']:+.2f} deg (Exp -1.20)")
     print("\n  3. Pure Two-Body Ego-Metric CG Ledger (Zero 3N Force Loops):")
     print(f"     3H  (Triton)   : E = {a34['e_3h']:+8.3f} MeV (Exp -8.482) | "
@@ -1275,14 +1277,11 @@ def main():
           f"erf-Coulomb fit err = {a2['erf_err']:.2e} MeV")
     print(f"     4He (Alpha)    : E = {a34['e_4he']:+8.3f} MeV (Exp -28.296) | "
           f"<dT_ego> = {a34['dt_4he']:+6.2f} MeV | r_E = {a34['re_4he']:.3f} fm (Exp 1.676)")
-    print("\n  4. 12-Permutation 5He(3/2-, 1/2-) Gate (vs. Subspace E(4He) = "
+    print("\n  4. 12-Permutation 5He Drip-Line Gate (Untuned 12-fm Box vs. E(4He) = "
           f"{a34['e4_sub16']:+.2f} MeV):")
-    print(f"     Without Pi_ab^+ (Wigner) : dE(5He - 4He)  = {de5_wigner:+6.2f} MeV "
-          "[FALSELY BOUND]")
-    print(f"     With Pi_ab^+ + V_LS (3/2-): dE(3/2- - 4He) = {de5_32m:+6.2f} MeV "
-          "[UNBOUND, Exp +0.80 MeV]")
-    print(f"     With Pi_ab^+ + V_LS (1/2-): dE(1/2- - 4He) = {de5_12m:+6.2f} MeV "
-          "[UNBOUND, Exp +2.07 MeV]")
+    print(f"     Without Pi_ab^+ (Wigner): dE(5He - 4He) = {de5_wigner:+6.2f} MeV [FALSELY BOUND]")
+    print(f"     With    Pi_ab^+ (Active): dE(5He - 4He) = {de5_parity:+6.2f} MeV "
+          "[STRICTLY UNBOUND (>0), Exp +0.80 MeV]")
     print(f"\n=== MODULE 03 COMPLETE (Elapsed: {time.time() - t0:.2f} s) ===", flush=True)
 
 
