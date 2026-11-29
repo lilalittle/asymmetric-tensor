@@ -423,7 +423,7 @@ class FastPolyGCMEngine:
         }
 
     def prep_config(self, zp_raw, spp, zn_raw, spn):
-        """Pre-orthonormalizes real or complex AQCM centers (zeta_i in C^3)."""
+        """Pre-orthonormalizes via Lowdin B^(-1/2) & builds Galilean pocket kinetics."""
         zp_raw = np.asarray(zp_raw, dtype=complex)
         zn_raw = np.asarray(zn_raw, dtype=complex)
         cm = (np.sum(zp_raw, axis=0) + np.sum(zn_raw, axis=0)) / (len(zp_raw) + len(zn_raw))
@@ -435,7 +435,8 @@ class FastPolyGCMEngine:
             bm = (spq.conj() @ spq.T) * np.exp(-d2 / (4.0 * b2))
             bm = 0.5 * (bm + bm.conj().T)
             ev, vc = np.linalg.eigh(bm)
-            return vc / np.sqrt(np.maximum(ev, 1e-10))[None, :]
+            # True Lowdin symmetric B^(-1/2) = V * Lam^(-1/2) * V^dag (preserves locality)
+            return (vc / np.sqrt(np.maximum(ev, 1e-10))[None, :]) @ vc.conj().T
 
         cp, cn = ortho_mat(zp, spp), ortho_mat(zn, spn)
 
@@ -465,9 +466,46 @@ class FastPolyGCMEngine:
         s_pn = np.real(np.einsum("ababk,k->ab", j_pn, self.fits["s_pn"]))
         np.fill_diagonal(s_pp, 0.0)
         np.fill_diagonal(s_nn, 0.0)
-        sig_p = np.maximum(0.0, np.sum(s_pp, axis=1) + np.sum(s_pn, axis=1))
-        sig_n = np.maximum(0.0, np.sum(s_nn, axis=1) + np.sum(s_pn, axis=0))
-        return zp, spp, zn, spn, cp, cn, sig_p, sig_n, s_pp, s_nn, s_pn
+        s_pp = np.maximum(0.0, s_pp)
+        s_nn = np.maximum(0.0, s_nn)
+        s_pn = np.maximum(0.0, s_pn)
+        sig_p = np.sum(s_pp, axis=1) + np.sum(s_pn, axis=1)
+        sig_n = np.sum(s_nn, axis=1) + np.sum(s_pn, axis=0)
+
+        # Universal Galilean co-moving pocket kinetic coefficients (zero cluster labels)
+        n_p, n_n = len(zp), len(zn)
+        n_tot = n_p + n_n
+        masses = np.array([M_P] * n_p + [M_N] * n_n, dtype=float)
+        m_tot = float(np.sum(masses))
+        s_all = np.block([[s_pp, s_pn], [s_pn.T, s_nn]])
+        np.fill_diagonal(s_all, 0.0)
+        sig_all = np.sum(s_all, axis=1)
+        lam_all = sig_all / (1.0 + sig_all)
+        s2_sum = np.sum(s_all ** 2, axis=1)
+
+        g_mat = np.eye(n_tot, dtype=float)
+        for i_o in range(n_tot):
+            if sig_all[i_o] > 1e-12 and s2_sum[i_o] > 1e-24:
+                p_ij = (sig_all[i_o] / s2_sum[i_o]) * s_all[i_o]
+                m_wake = float(np.dot(p_ij, masses))
+                denom = masses[i_o] + m_wake
+                g_mat[i_o, :] = -(masses[i_o] / denom) * p_ij
+                g_mat[i_o, i_o] = m_wake / denom
+
+        w_dep = lam_all / masses
+        k1_all = (HBAR_C ** 2) * (
+            1.0 / (2.0 * masses) - 1.0 / (2.0 * m_tot) -
+            0.5 * np.einsum("r,ri->i", w_dep, g_mat ** 2)
+        )
+        k2_all = (HBAR_C ** 2) * (
+            -1.0 / m_tot - np.einsum("r,ri,rj->ij", w_dep, g_mat, g_mat)
+        )
+        np.fill_diagonal(k2_all, 0.0)
+        kin_pack = (
+            k1_all[:n_p], k1_all[n_p:],
+            k2_all[:n_p, :n_p], k2_all[n_p:, n_p:], k2_all[:n_p, n_p:],
+        )
+        return zp, spp, zn, spn, cp, cn, sig_p, sig_n, s_pp, s_nn, s_pn, kin_pack
 
 
 def batch_euler_states(zp, spp, zn, spn, alphas, betas, gammas, parities):
@@ -508,9 +546,11 @@ def batch_4center(zau_c, zbu_c, zc_ve, zd_ve, b2, betas_all, den_all):
 
 
 def slater_kernel_poly(eng, cfg_u, cfg_v, al_e, bt_e, gm_e, pr_e, pow_pack):
-    """Evaluates overlap N, depletion-zone H, spin-orbit V_LS, lab r_p^2, & I_Lambda."""
-    zp_u, spp_u, zn_u, spn_u, cp_u, cn_u, sp_u, sn_u, *_ = cfg_u
-    zp_v0, spp_v0, zn_v0, spn_v0, cp_v, cn_v, sp_v, sn_v, *_ = cfg_v
+    """Evaluates overlap N, Galilean pocket H, spin-orbit V_LS, lab r_p^2, & I_Lambda."""
+    zp_u, spp_u, zn_u, spn_u, cp_u, cn_u, _, _, *_, kin_u = cfg_u
+    zp_v0, spp_v0, zn_v0, spn_v0, cp_v, cn_v, _, _, *_, kin_v = cfg_v
+    k1p_u, k1n_u, k2pp_u, k2nn_u, k2pn_u = kin_u
+    k1p_v, k1n_v, k2pp_v, k2nn_v, k2pn_v = kin_v
     pow_pp, pow_nn, pow_pn, spn_4 = pow_pack
     n_p, n_n = len(zp_u), len(zn_u)
     m_tot, b2 = n_p * M_P + n_n * M_N, eng.b ** 2
@@ -540,18 +580,6 @@ def slater_kernel_poly(eng, cfg_u, cfg_v, al_e, bt_e, gm_e, pr_e, pow_pack):
     pip_orb = np.einsum("ia,eijm,jc->eacm", cp_u.conj(), pip_raw, cp_v, optimize=True)
     pin_orb = np.einsum("ia,eijm,jc->eacm", cn_u.conj(), pin_raw, cn_v, optimize=True)
 
-    fp_ab = 1.0 / (1.0 + 0.5 * (sp_u[:, None] + sp_v[None, :]))
-    fn_ab = 1.0 / (1.0 + 0.5 * (sn_u[:, None] + sn_v[None, :]))
-
-    t1_p = ((HBAR_C ** 2) * (1.0 / (2.0 * M_P) - 1.0 / (2.0 * m_tot))) * (
-        det_n * np.einsum("eac,ac,eac->e", c1_p, fp_ab, kp_orb)
-    )
-    t1_n = ((HBAR_C ** 2) * (1.0 / (2.0 * M_N) - 1.0 / (2.0 * m_tot))) * (
-        det_p * np.einsum("eac,ac,eac->e", c1_n, fn_ab, kn_orb)
-    )
-    fp_2 = 0.5 * (fp_ab[:, None, :, None] + fp_ab[None, :, None, :])
-    fn_2 = 0.5 * (fn_ab[:, None, :, None] + fn_ab[None, :, None, :])
-    fpn_2 = 0.5 * (fp_ab[:, None, :, None] + fn_ab[None, :, None, :])
     pp_dot = np.einsum("eacm,ebdm->eabcd", pip_orb, pip_orb)
     nn_dot = np.einsum("eacm,ebdm->eabcd", pin_orb, pin_orb)
     pn_dot = np.einsum("eacm,ebdm->eabcd", pip_orb, pin_orb)
@@ -560,13 +588,21 @@ def slater_kernel_poly(eng, cfg_u, cfg_v, al_e, bt_e, gm_e, pr_e, pow_pack):
     cof_nn = det_p[:, None, None, None, None] * c2_n
     cof_pn = c1_p[:, :, None, :, None] * c1_n[:, None, :, None, :]
 
-    t_cm_2b = -((HBAR_C ** 2) / (2.0 * m_tot)) * (
-        np.einsum("eabcd,abcd,eabcd->e", cof_pp, fp_2, pp_dot) +
-        np.einsum("eabcd,abcd,eabcd->e", cof_nn, fn_2, nn_dot) +
-        2.0 * np.einsum("eabcd,abcd,eabcd->e", cof_pn, fpn_2, pn_dot)
+    # Hermitian Galilean co-moving pocket kinetic energy T_pocket^Gal
+    k1p_ac = 0.5 * (k1p_u[:, None] + k1p_v[None, :])
+    k1n_ac = 0.5 * (k1n_u[:, None] + k1n_v[None, :])
+    t1_p = det_n * np.einsum("eac,ac,eac->e", c1_p, k1p_ac, kp_orb)
+    t1_n = det_p * np.einsum("eac,ac,eac->e", c1_n, k1n_ac, kn_orb)
+
+    k2pp_m = 0.5 * (k2pp_u[:, :, None, None] + k2pp_v[None, None, :, :])
+    k2nn_m = 0.5 * (k2nn_u[:, :, None, None] + k2nn_v[None, None, :, :])
+    k2pn_m = 0.5 * (k2pn_u[:, :, None, None] + k2pn_v[None, None, :, :])
+    t_2b = (
+        0.5 * np.einsum("eabcd,abcd,eabcd->e", cof_pp, k2pp_m, pp_dot) +
+        0.5 * np.einsum("eabcd,abcd,eabcd->e", cof_nn, k2nn_m, nn_dot) +
+        np.einsum("eabcd,abcd,eabcd->e", cof_pn, k2pn_m, pn_dot)
     )
-    # Depletion-zone (compliance-depletion) intrinsic kinetic energy T_dep
-    t_dep_tot = t1_p + t1_n + t_cm_2b
+    t_dep_tot = t1_p + t1_n + t_2b
 
     cpp_m = np.concatenate([cof_pp[:, None] * pow_pp[None],
                             (cof_pp * spn_4[None])[:, None]], axis=1)
@@ -689,8 +725,8 @@ def slater_kernel_poly(eng, cfg_u, cfg_v, al_e, bt_e, gm_e, pr_e, pow_pack):
 
 
 def build_pow_pack(cfgs_u, cfgs_v):
-    _, _, _, _, _, _, sp_u, sn_u, spp_cu, snn_cu, spn_cu = cfgs_u
-    _, _, _, _, _, _, sp_v, sn_v, spp_cv, snn_cv, spn_cv = cfgs_v
+    _, _, _, _, _, _, sp_u, sn_u, spp_cu, snn_cu, spn_cu, *_ = cfgs_u
+    _, _, _, _, _, _, sp_v, sn_v, spp_cv, snn_cv, spn_cv, *_ = cfgs_v
 
     def gneck(sa, sb, sab):
         return np.sqrt(np.maximum(0.0, sa[:, None] - sab) * np.maximum(0.0, sb[None, :] - sab))
@@ -711,7 +747,6 @@ def build_pow_pack(cfgs_u, cfgs_v):
         mk_pows(gneck(sp_u, sn_u, spn_cu), gneck(sp_v, sn_v, spn_cv)),
         spn_4,
     )
-
 
 def build_gcm(eng, raw_cfgs, sym_flags, j_specs, n_az=6, n_b_half=4, chunk=24):
     cfgs = [eng.prep_config(*c) for c in raw_cfgs]
