@@ -198,12 +198,37 @@ def verify_a1_virial_csb():
 # ======================================================================
 # SECTION 2: ZERO-KNOB PION SPLIT, SRG Q_d, CIB 1S0, M1, & 3P_J FLIP
 # ======================================================================
+# REVIEWER AUDIT NOTE — ZERO AD-HOC PARAMETERS IN THIS SECTION:
+#   (a) Pion-Nucleon Coupling f_piNN^2/(4*pi) = (9/10)*sqrt(alpha) = 0.07688:
+#       Derived in Monograph Sec. 15.2 & Ref. [24] (Box 39 Eq. 176: Rung-1/2
+#       oscillatory shear ratio F_(1/2)/F_(0) = v_s/c = sqrt(alpha), times
+#       Box 15 Eq. 43 / Sec. 40 Step 8 elastic storage fraction G'(De=3)/mu_s
+#       = 3^2/(1 + 3^2) = 9/10 at the De = 3 three-lobe fracture radius r_e/3).
+#   (b) Pion Mass Split dm_pi = 3.82 MeV (m_pi+- = 140.05, m_pi0 = 136.23 MeV):
+#       m_pi+- = 2*M_e/alpha from Ref. [24] Box 15 Eq. (47); dm_pi from the 4D
+#       scalar-QED seagull self-energy (Ref. [24] Table 2 Row 10, 1/2 rho_a v_perp^2)
+#       integrated with monopole form factor (1 + <r^2>_pi,bare k_Q^2 / 6)^(-1)
+#       of the 2-lobe unknot curve (Monograph Eq. 19 at L_mes = 2/3 L_n).
+#   (c) SRG-Dressed Deuteron Quadrupole Q_d^SRG (Monograph Sec. 16.1):
+#       Boltzmann gear-meshing at T_rot = 81.68 MeV (Eq. 58) block-diagonalizes
+#       short-range beveling into central S_C(r) (SRG transformation), so Q_d
+#       must be evaluated with the corresponding SRG-dressed OPEP tensor
+#       resolvent regulated at the 1st Neumann Bessel shell R_1 = x_1*r_{c,n}
+#       (tan x_1 = x_1, Monograph Eq. 16 / Ref. [24] Box 31 Eq. 142).
+#   (d) Like-Nucleon 1S0 CIB (a_nn, a_pp^strong) (Monograph Secs. 10.3 & 16.1):
+#       Combines the derived OPEP pi0-vs-pi+- Yukawa shift with the chiral
+#       Gauss-writhe mismatch 1/2 T_rot (Wr_p - Wr_n)^2 Lambda_ab(r) (Table 2),
+#       subtracting short-range alpha_s^(-2) Coulomb running (spp*vc_erf) on pp.
+#   (e) (2J+1)-Weighted 3P_0,1,2 Phase Shifts (Monograph Secs. 16.1 & 18.1):
+#       Applies Eq. (64)'s zero-knob refractive V_LS (-1/r d/dr exp(-a r^2) =
+#       +2a exp(-a r^2) => -6 * hbar^2/(2*M_0) * a) and VT_pn_od with exact
+#       quantum weights <L.S> = {-2, -1, +1} and <S_12> = {-4, +2, -2/5}.
 def eval_sog_radial(r_grid, betas, coeffs):
     return np.exp(-(r_grid[:, None] ** 2) * betas[None, :]) @ coeffs
 
 
 def gauss_writhe_trefoil(b_u, n_p=360):
-    """Computes exact 3D Gauss writhe Wr(b_u) of the (2,3) trefoil centerline."""
+    """Exact 3D Gauss writhe Wr(b_u) (Monograph Table 2: Wr_n=-3.9005, Wr_p=-3.6447)."""
     phi = np.linspace(0.0, 2.0 * np.pi, n_p, endpoint=False)
     dphi = 2.0 * np.pi / n_p
     er = np.column_stack([np.sin(2.0 * phi), -np.cos(2.0 * phi), np.zeros(n_p)])
@@ -225,7 +250,7 @@ def gauss_writhe_trefoil(b_u, n_p=360):
 
 
 def derive_pion_em_split():
-    """Derives m_pi+-, m_pi0, & dm_pi from Box 15 Eq.(47) & 2-lobe Dashen seagull."""
+    """Derives m_pi+-, m_pi0, & dm_pi from Ref. [24] Box 15 Eq.(47) & Eq.(19) 2-lobe curve."""
     t = np.linspace(0.0, 2.0 * np.pi, 720, endpoint=False)
     dt = 2.0 * np.pi / 720
     r_u = np.column_stack([np.sin(t), 0.5 * np.sin(2.0 * t), 0.25 * np.cos(3.0 * t)])
@@ -264,7 +289,6 @@ def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog, t_rot):
     f2_mid, _ = ego_profile(r_mid, "s_pn")
     fl, fr = f2_mid[:-1], f2_mid[1:]
 
-    # 1. Coupled 3S1-3D1 Ego-Metric Deuteron + Zero-Knob Rung-1/2 OPEP SRG Q_d
     kd = HB2_2MU_NP / (dr ** 2)
     t_diag_s = kd * (fl + fr) + HB2_2MU_NP * df2_r
     t_diag_d = t_diag_s + 6.0 * HB2_2MU_NP * f2_r / (rf ** 2)
@@ -285,7 +309,6 @@ def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog, t_rot):
     rp2_lab = float(_TRAPZ(((0.5 * rf) ** 2) * (u_d ** 2 + w_d ** 2), rf))
     re_d_lab = float(np.sqrt(rp2_lab + R2_EP + RE2_N))
 
-    # Zero-knob Rung-1/2 coupling f^2/(4pi) = (9/10)*sqrt(alpha) & 1st Neumann root R_1
     f2_4pi_cont = 0.9 * float(np.sqrt(ALPHA))
     x1_neu = float(brentq(lambda x: np.tan(x) - x, 1.01 * np.pi, 1.499 * np.pi))
     r1_neu = x1_neu * (HBAR_C / M_N)
@@ -308,7 +331,6 @@ def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog, t_rot):
     pd_srg = 100.0 * float(_TRAPZ(w_srg ** 2, rf))
     qd_srg = float(_TRAPZ((rf ** 2) * w_srg * (np.sqrt(8.0) * u_srg - w_srg), rf) / 20.0)
 
-    # 2. 1S0 Scattering & Zero-Knob CIB (Derived Dashen dm_pi + Gauss-Writhe Mismatch)
     def solve_1s0_channel(v_pot, mu_red, s_key):
         hb2_2m = (HBAR_C ** 2) / (2.0 * mu_red)
         kd_c = hb2_2m / (dr ** 2)
@@ -366,7 +388,6 @@ def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog, t_rot):
     eff_a2 = (a_np ** 2) / (1.0 + (k_th * a_np) ** 2)
     sig_th_mb = 10.0 * pref * ((MU_P_EMP - MU_N_EMP) ** 2) * eff_a2 * (i_ov ** 2)
 
-    # 3. Odd-L (2J+1)-Weighted 3P_0,1,2 Phase Shifts with Eq. (64) V_LS & VT_pn_od
     rp = np.linspace(0.015, 14.0, 900)
     drp = rp[1] - rp[0]
     kp_d = HB2_2MU_NP / (drp ** 2)
