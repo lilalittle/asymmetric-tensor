@@ -197,14 +197,54 @@ def verify_a1_virial_csb():
 
 
 # ======================================================================
-# SECTION 2: A = 2 BOUND, SRG Q_d, CIB 1S0, M1 CAPTURE, & 3P_J FLIP
+# SECTION 2: ZERO-KNOB PION SPLIT, SRG Q_d, CIB 1S0, M1, & 3P_J FLIP
 # ======================================================================
 def eval_sog_radial(r_grid, betas, coeffs):
     return np.exp(-(r_grid[:, None] ** 2) * betas[None, :]) @ coeffs
 
 
-def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog):
-    """Evaluates 2H, SRG-dressed Q_d, CIB (a_nn, a_pp), M1 capture, & 3P_012 flip."""
+def gauss_writhe_trefoil(b_u, n_p=360):
+    """Computes exact 3D Gauss writhe Wr(b_u) of the (2,3) trefoil centerline."""
+    phi = np.linspace(0.0, 2.0 * np.pi, n_p, endpoint=False)
+    dphi = 2.0 * np.pi / n_p
+    er = np.column_stack([np.sin(2.0 * phi), -np.cos(2.0 * phi), np.zeros(n_p)])
+    ep = np.column_stack([np.cos(2.0 * phi), np.sin(2.0 * phi), np.zeros(n_p)])
+    ez = np.array([[0.0, 0.0, 1.0]])
+    rho, w = R0_U + A_U * np.cos(3.0 * phi), b_u * np.sin(3.0 * phi)
+    r = rho[:, None] * er + w[:, None] * ez
+    dr = (
+        (-3.0 * A_U * np.sin(3.0 * phi))[:, None] * er +
+        (2.0 * rho)[:, None] * ep +
+        (3.0 * b_u * np.cos(3.0 * phi))[:, None] * ez
+    ) * dphi
+    diff = r[:, None, :] - r[None, :, :]
+    dist = np.linalg.norm(diff, axis=-1)
+    np.fill_diagonal(dist, 1.0)
+    num = np.sum(np.cross(dr[:, None, :], dr[None, :, :]) * diff, axis=-1) / (dist ** 3)
+    np.fill_diagonal(num, 0.0)
+    return float(np.sum(num) / (4.0 * np.pi))
+
+
+def derive_pion_em_split():
+    """Derives m_pi+-, m_pi0, & dm_pi from Box 15 Eq.(47) & 2-lobe Dashen seagull."""
+    t = np.linspace(0.0, 2.0 * np.pi, 720, endpoint=False)
+    dt = 2.0 * np.pi / 720
+    r_u = np.column_stack([np.sin(t), 0.5 * np.sin(2.0 * t), 0.25 * np.cos(3.0 * t)])
+    dr_u = np.column_stack([np.cos(t), np.cos(2.0 * t), -0.75 * np.sin(3.0 * t)])
+    ds_u = np.linalg.norm(dr_u, axis=1) * dt
+    ell_mes = float(np.sum(ds_u))
+    sc_mes = ((2.0 / 3.0) * L_N) / ell_mes
+    r2_bare_pi = float(np.sum((sc_mes ** 2) * np.sum(r_u ** 2, axis=1) * ds_u) / ell_mes)
+    re_pi_dr = float(np.sqrt(r2_bare_pi + 6.0 * (R_TN ** 2)))
+
+    mpi_pm = (2.0 * M_E) / ALPHA
+    d_mpi2 = (9.0 * ALPHA * (HBAR_C ** 2)) / (2.0 * np.pi * r2_bare_pi)
+    dm_pi = d_mpi2 / (2.0 * mpi_pm)
+    return mpi_pm, mpi_pm - dm_pi, dm_pi, re_pi_dr
+
+
+def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog, t_rot):
+    """Evaluates 2H, zero-knob SRG Q_d, CIB (a_nn, a_pp), M1 capture, & 3P_012 flip."""
     rf = np.linspace(0.02, 24.0, 960)
     dr = rf[1] - rf[0]
     n_p = len(rf)
@@ -225,7 +265,7 @@ def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog):
     f2_mid, _ = ego_profile(r_mid, "s_pn")
     fl, fr = f2_mid[:-1], f2_mid[1:]
 
-    # 1. Coupled 3S1-3D1 Ego-Metric Deuteron + Zero-Knob SRG-Dressed Quadrupole Q_d
+    # 1. Coupled 3S1-3D1 Ego-Metric Deuteron + Zero-Knob Rung-1/2 OPEP SRG Q_d
     kd = HB2_2MU_NP / (dr ** 2)
     t_diag_s = kd * (fl + fr) + HB2_2MU_NP * df2_r
     t_diag_d = t_diag_s + 6.0 * HB2_2MU_NP * f2_r / (rf ** 2)
@@ -243,35 +283,33 @@ def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog):
         u_d, w_d = -u_d, -w_d
     nm_d = float(np.sqrt(_TRAPZ(u_d ** 2 + w_d ** 2, rf)))
     u_d, w_d = u_d / nm_d, w_d / nm_d
-    prob_d = u_d ** 2 + w_d ** 2
-    p_d_bare = 100.0 * float(_TRAPZ(w_d ** 2, rf))
-    rp2_lab = float(_TRAPZ(((0.5 * rf) ** 2) * prob_d, rf))
+    rp2_lab = float(_TRAPZ(((0.5 * rf) ** 2) * (u_d ** 2 + w_d ** 2), rf))
     re_d_lab = float(np.sqrt(rp2_lab + R2_EP + RE2_N))
 
-    # SRG-induced D-wave resolvent from R_2-screened Darboux vorticity at G_M = 15.0
-    r1_neu = 4.4934094579 * (HBAR_C / M_N)
-    r2_neu = 7.7252518369 * (HBAR_C / M_N)
-    kap0_sq = 1.76826 ** 2
-    f_cut_r2 = 1.0 - np.exp(-((rf / r2_neu) ** 3))
+    # Zero-knob Rung-1/2 coupling f^2/(4pi) = (9/10)*sqrt(alpha) & 1st Neumann root R_1
+    f2_4pi_cont = 0.9 * float(np.sqrt(ALPHA))
+    x1_neu = float(brentq(lambda x: np.tan(x) - x, 1.01 * np.pi, 1.499 * np.pi))
+    r1_neu = x1_neu * (HBAR_C / M_N)
     g_de_rf = (R_E ** 2) / (rf ** 2 + R_E ** 2)
-    loop_ff = np.exp(-0.38 * (R_PI ** (-2)))
-    yuk_dip = ((1.0 / 3.0) + (R_PI / rf) + ((R_PI / rf) ** 2)) * np.exp(-rf / R_PI) / rf
-    vt_darb = -meta["g_m"] * ((L_0 ** 2) * kap0_sq / (12.0 * np.pi)) * (
-        loop_ff * g_de_rf * f_cut_r2 * yuk_dip
-    )
-    vt_darb[0] = 0.0
+    x_pi = rf / R_PI
+    reg_l2 = (1.0 - np.exp(-((rf / r1_neu) ** 2))) ** 2
+    vt_opep = -f2_4pi_cont * HBAR_C * (
+        1.0 + 3.0 / x_pi + 3.0 / (x_pi ** 2)
+    ) * (np.exp(-x_pi) / rf) * g_de_rf * reg_l2
+    vt_opep[0] = 0.0
+
     ab_dr = np.zeros((3, n_p))
     off_d = -kd * fr[:-1]
     ab_dr[0, 1:] = off_d
-    ab_dr[1, :] = t_diag_d + vc_ev - 2.0 * vt_darb - e_d
+    ab_dr[1, :] = t_diag_d + vc_ev - 2.0 * vt_opep - e_d
     ab_dr[2, :-1] = off_d
-    w_srg = solve_banded((1, 1), ab_dr, -np.sqrt(8.0) * vt_darb * u_d)
+    w_srg = solve_banded((1, 1), ab_dr, -np.sqrt(8.0) * vt_opep * u_d)
     nm_srg = float(np.sqrt(_TRAPZ(u_d ** 2 + w_srg ** 2, rf)))
     u_srg, w_srg = u_d / nm_srg, w_srg / nm_srg
     pd_srg = 100.0 * float(_TRAPZ(w_srg ** 2, rf))
     qd_srg = float(_TRAPZ((rf ** 2) * w_srg * (np.sqrt(8.0) * u_srg - w_srg), rf) / 20.0)
 
-    # 2. Zero-Energy 1S0 Scattering, CIB (a_nn, a_pp_strong), & 1H(n,g)2H M1 Capture
+    # 2. 1S0 Scattering & Zero-Knob CIB (Derived Dashen dm_pi + Gauss-Writhe Mismatch)
     def solve_1s0_channel(v_pot, mu_red, s_key):
         hb2_2m = (HBAR_C ** 2) / (2.0 * mu_red)
         kd_c = hb2_2m / (dr ** 2)
@@ -289,31 +327,38 @@ def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog):
         u_c = np.append(solve_banded((1, 1), ab_c, rhs_c), 1.0)
         du_c = (u_c[-1] - u_c[-3]) / (2.0 * dr)
         c0_c = u_c[-2] - rf[-2] * du_c
-        a_sc = float(rf[-2] - u_c[-2] / du_c)
-        return a_sc, u_c / c0_c
+        return float(rf[-2] - u_c[-2] / du_c), u_c / c0_c
 
     a_np, u_sn = solve_1s0_channel(v0_ev, MU_NP, "s_pn")
     r_0s = float(2.0 * _TRAPZ(((1.0 - rf / a_np) ** 2) - (u_sn ** 2), rf))
     k_virt = (1.0 - np.sqrt(max(0.0, 1.0 - 2.0 * r_0s / a_np))) / r_0s
     e_virt_kev = 1000.0 * HB2_2MU_NP * (k_virt ** 2)
 
-    # Zero-knob OPEP CIB shift from EM pion mass split dm_pi = (2/3)*alpha*M_n = 4.571 MeV
-    dm_pi_em = (2.0 / 3.0) * ALPHA * M_N
-    mpi_pm = U_HOOKE_DE3 + (1.0 / 3.0) * dm_pi_em
-    mpi_0 = U_HOOKE_DE3 - (2.0 / 3.0) * dm_pi_em
-    f2_4pi = 0.0755
+    mpi_pm, mpi_0, dm_pi, re_pi_dr = derive_pion_em_split()
     reg_r1 = 1.0 - np.exp(-((rf / r1_neu) ** 2))
 
     def v_opep_1s0(m_pi):
-        return -f2_4pi * HBAR_C * ((m_pi / U_HOOKE_DE3) ** 2) * (
+        return -f2_4pi_cont * HBAR_C * ((m_pi / mpi_pm) ** 2) * (
             g_de_rf * reg_r1 * np.exp(-(m_pi / HBAR_C) * rf) / rf
         )
 
     dv_cib = 2.0 * (v_opep_1s0(mpi_0) - v_opep_1s0(mpi_pm))
-    v0_nn_cib = eval_sog_radial(rf, betas, sog["V0_nn_ev"]) + dv_cib
-    v0_pp_cib = eval_sog_radial(rf, betas, sog["V0_pp_ev"] - sog["VCoul_erf"]) + dv_cib
+    wr_p = gauss_writhe_trefoil(np.sqrt(2.0) / 6.0)
+    wr_n = gauss_writhe_trefoil(np.sqrt(2.0) / 3.0)
+    dwr2 = (wr_p - wr_n) ** 2
+    g5_rf = np.exp(-(rf[:, None] ** 2) * al5[None, :])
+    dv_wr_nn = 0.5 * t_rot * dwr2 * np.maximum(0.0, g5_rf @ fits["l_nn"])
+    dv_wr_pp = 0.5 * t_rot * dwr2 * np.maximum(0.0, g5_rf @ fits["l_pp"])
+
+    vc_erf_rf = (ALPHA * HBAR_C / rf) * erf(np.sqrt(3.0) * rf / (2.0 * R_EP))
+    spp_rf = np.maximum(0.0, g5_rf @ fits["s_pp"])
+    v0_nn_cib = eval_sog_radial(rf, betas, sog["V0_nn_ev"]) + dv_cib + dv_wr_nn
+    v0_pp_strong = (
+        eval_sog_radial(rf, betas, sog["V0_pp_ev"] - sog["VCoul_erf"]) -
+        spp_rf * vc_erf_rf + dv_cib + dv_wr_pp
+    )
     a_nn_cib, _ = solve_1s0_channel(v0_nn_cib, 0.5 * M_N, "s_nn")
-    a_pp_cib, _ = solve_1s0_channel(v0_pp_cib, 0.5 * M_P, "s_pp")
+    a_pp_cib, _ = solve_1s0_channel(v0_pp_strong, 0.5 * M_P, "s_pp")
 
     v_oc = 2200.0 / C_M_S
     k_th = (MU_NP * v_oc) / HBAR_C
@@ -367,11 +412,12 @@ def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog):
     erf_err = float(np.max(np.abs(eval_sog_radial(rp, betas, sog["VCoul_erf"]) - vc_erf_ex)))
 
     return {
-        "e_d": e_d, "p_d_bare": p_d_bare, "pd_srg": pd_srg, "qd_srg": qd_srg,
-        "re_d": re_d_lab, "a_np": a_np, "a_nn": a_nn_cib, "a_pp": a_pp_cib,
+        "e_d": e_d, "pd_srg": pd_srg, "qd_srg": qd_srg, "re_d": re_d_lab,
+        "f2_4pi": f2_4pi_cont, "mpi_pm": mpi_pm, "mpi_0": mpi_0, "dm_pi": dm_pi,
+        "re_pi": re_pi_dr, "a_np": a_np, "a_nn": a_nn_cib, "a_pp": a_pp_cib,
         "r_0s": r_0s, "e_virt": e_virt_kev, "sig_th": sig_th_mb, "erf_err": erf_err,
         "d25_off": d25_off, "d25_on": d25_on, "d50_off": d50_off, "d50_on": d50_on,
-        "meta_gs": meta["g_s"], "meta_cfb": meta["c_fb"],
+        "meta_gs": meta["g_s"], "meta_cfb": meta["c_fb"], "meta_gm": meta["g_m"],
     }
 
 # === PASTE CLEAN PIECE 2 DIRECTLY BELOW THIS LINE ===
