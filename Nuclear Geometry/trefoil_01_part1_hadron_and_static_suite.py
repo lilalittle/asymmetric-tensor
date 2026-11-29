@@ -2561,7 +2561,7 @@ def run_sec11_inverse_pde_target(st_p, st_n, sc):
         else:
             d_mn = 1.0 / ((1.0 + c_mn * kq2_breit) ** 2)
             gm_bulk = mun_s * d_mn
-            ge_bulk = (-re2_n_star * (k_q ** 2) / 6.0) * d_mn / ((1.0 + tau_b) ** 3)
+            ge_bulk = (-re2_n_star * kq2_breit / 6.0) * d_mn / ((1.0 + tau_b) ** 3)
 
         th_opt = ((k_q * r1_shell) ** 4) / (1.0 + ((k_q * r1_shell) ** 4))
         ge = (1.0 - th_opt) * ge_surf + th_opt * ge_bulk
