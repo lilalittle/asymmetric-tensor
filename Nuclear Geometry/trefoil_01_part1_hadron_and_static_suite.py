@@ -2407,7 +2407,7 @@ def run_sec11_inverse_pde_target(st_p, st_n, sc):
     tp_perp = st_p["T"] - st_p["t_d"][:, None] * D111[None, :]
     tn_perp = st_n["T"] - st_n["t_d"][:, None] * D111[None, :]
     m_perp = float(np.sum(w_pn * np.sum(tp_perp * tn_perp, axis=1)))
-    ga_gv_vir = gam_bar * o_np * m_perp
+    ga_gv_vir = gam_bar * m_perp
 
     # 2. Isochoric elliptical cross-section amplitudes (pi * a_N * b_B == pi * r_t^2)
     mach_s = float(np.sqrt(ALPHA))
