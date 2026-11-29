@@ -931,7 +931,7 @@ def run_z3_lithium_beryllium_suite(eng):
     for r_ad in (1.70, 2.45, 3.35, 4.55):
         za = np.array([[0.0, 0.0, -r_ad / 3.0], [0.0, 0.0, -r_ad / 3.0]])
         zd = 2.0 * r_ad / 3.0
-        for dz_abs in (0.32, 0.90):
+        for dz_abs in (0.32, 0.90, 1.55):
             for sgn in (+1.0, -1.0):
                 dz = sgn * dz_abs
                 cfgs_6li_int.append((np.vstack([za, [[0.0, 0.0, zd + dz]]]), sp_3,
@@ -1231,8 +1231,8 @@ def main():
         ("8Be*(2+_1)->8Be", "--", lab_keV(e8_2 - e8_0, 4, 4, e8_0), 3029.0, False, "Silent (prompt 2a)"),
     ]
 
-    print("\n  5. Predicted HPGe Germanium-Detector Ledger (Lab Recoil, Escape Peaks, & Residuals):")
-    print("     Transition      | Mult | E_lab Mod / Exp [keV] |  Resid  |   SE / DE   | HPGe Signature")
+    print("\n  5. Predicted Laboratory Gamma-Ray Spectroscopy Ledger (Recoil, Pair Escape, & Residuals):")
+    print("     Transition      | Mult | E_lab Mod / Exp [keV] |  Resid  |   SE / DE   | Spectroscopy Signature")
     print("     " + "-" * 91)
     for tr_n, mult, em_k, ex_k, has_fep, sig_note in hpge_specs:
         if tr_n.startswith("12C(0+_2"):
