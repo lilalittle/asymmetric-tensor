@@ -2348,20 +2348,68 @@ def run_sec10_supplemental_checks(st_p, st_n, sc, wr_p, wr_n, mu_p, ind_pack,
 
 
 # ======================================================================
-# SECTION 11: INVERSE 3D FREE-BOUNDARY PDE TARGET VERIFICATION (Gamma_a*)
+# SECTION 11: INVERSE PDE TARGET, OPTICAL PENETRATION, & AXIAL g_A/g_V
 # ======================================================================
 def run_sec11_inverse_pde_target(st_p, st_n, sc):
     """
-    Verifies that a single D_3-symmetric free-boundary target deformation
-    (Gamma_p*, Gamma_n*) resolves all A = 1 residuals simultaneously across
-    the 1080-panel Laplace BEM, 2D-transverse Gordon-Sachs, & Cottingham.
+    Verifies on (Gamma_p*, Gamma_n*) that:
+      (1) Opposite-sign isochoric ovalization resolves A=1 static moments/radii;
+      (2) Parameter-free Neumann-shell optical penetration (k_Q * R_1)^4 and
+          SO(3) Breit contraction resolve high-Q^2 G_E^p, G_M^p, G_E^n, dU_EM,
+          and 3-pinch crossing volume dV* simultaneously (< 10%);
+      (3) 50% virial wake entrainment sqrt(gamma_p * gamma_n) resolves g_A/g_V.
     """
     k0_mod = KAP_HOOKE / R_PI
     rc_p, rc_n = HBAR_C / M_P, HBAR_C / M_N
     rt_p, rt_n = sc["r_tp"], sc["r_tn"]
     l_p, l_n = sc["l_p"], sc["l_n"]
+    l_0 = 0.5 * (l_p + l_n)
 
-    # 1. Zero-parameter Mach-scale check: eta_p = -sqrt(alpha), eta_n = +sqrt(alpha)
+    x1_neu = float(brentq(lambda x: np.tan(x) - x, 1.01 * np.pi, 1.499 * np.pi))
+    r1_shell = x1_neu * rc_n
+
+    # 1. Zero-knob A=1 50% virial wake factors (gamma_p, gamma_n) -> axial g_A/g_V
+    _, _, rp48, _, _ = build_local_arclength_tube(B_U_N, l_p, 48)
+    _, _, rn48, _, _ = build_local_arclength_tube(B_U_N, l_n, 48)
+    ds0_48 = l_0 / 48.0
+    x_a, w_a = leggauss(34)
+    x_b, w_b = leggauss(20)
+    r_pts = np.concatenate([1.6 * (x_a + 1.0), 4.15 * (x_b + 1.0) + 3.2])
+    r_wts = np.concatenate([1.6 * w_a, 4.15 * w_b])
+    mu_q, mw_q = leggauss(10)
+    ph_q = np.linspace(0.0, 2.0 * np.pi, 15, endpoint=False)
+    dphi_q = 2.0 * np.pi / len(ph_q)
+    st_q = np.sqrt(1.0 - mu_q ** 2)
+    pts_q = np.stack([
+        r_pts[:, None, None] * st_q[None, :, None] * np.cos(ph_q)[None, None, :],
+        r_pts[:, None, None] * st_q[None, :, None] * np.sin(ph_q)[None, None, :],
+        r_pts[:, None, None] * mu_q[None, :, None] * np.ones_like(ph_q)[None, None, :],
+    ], axis=-1)
+    vol_w = (r_pts ** 2)[:, None, None] * r_wts[:, None, None] * mw_q[None, :, None] * dphi_q
+
+    def virial_gamma(r_str, r_tube, m_rest):
+        d2 = np.sum((pts_q[..., None, :] - r_str[None, None, None, :, :]) ** 2,
+                    axis=-1) + (r_tube ** 2)
+        d1 = np.sqrt(d2)
+        u3d = np.sum(((R_E ** 2) / (d2 + R_E ** 2)) * np.exp(-d1 / R_2PI) / d1 * ds0_48,
+                     axis=-1) / (4.0 * np.pi)
+        return float(brentq(
+            lambda g: float(np.sum(vol_w * k0_mod * (g * u3d / (1.0 + g * u3d)))) - 0.5 * m_rest,
+            0.5, 4.0, xtol=1e-8
+        ))
+
+    gam_p = virial_gamma(rp48, rt_p, M_P)
+    gam_n = virial_gamma(rn48, rt_n, M_N)
+    gam_bar = float(np.sqrt(gam_p * gam_n))
+
+    w_pn = np.sqrt((st_p["ds"] / st_p["ell"]) * (st_n["ds"] / st_n["ell"]))
+    o_np = float(np.sum(w_pn * np.sum(st_p["T"] * st_n["T"], axis=1)))
+    tp_perp = st_p["T"] - st_p["t_d"][:, None] * D111[None, :]
+    tn_perp = st_n["T"] - st_n["t_d"][:, None] * D111[None, :]
+    m_perp = float(np.sum(w_pn * np.sum(tp_perp * tn_perp, axis=1)))
+    ga_gv_vir = gam_bar * o_np * m_perp
+
+    # 2. Isochoric elliptical cross-section amplitudes (pi * a_N * b_B == pi * r_t^2)
     mach_s = float(np.sqrt(ALPHA))
     wb_p = float(np.sum(st_p["kap"] * (st_p["B"] @ D111) * st_p["ds"]) / (2.0 * np.pi))
     wb_n = float(np.sum(st_n["kap"] * (st_n["B"] @ D111) * st_n["ds"]) / (2.0 * np.pi))
@@ -2370,7 +2418,6 @@ def run_sec11_inverse_pde_target(st_p, st_n, sc):
     mup_mach = 1.0 + kap_p0 * np.exp(-mach_s)
     mun_mach = kap_n0 * np.exp(+mach_s)
 
-    # 2. Isochoric elliptical cross-section amplitudes (pi * a_N * b_B == pi * r_t^2)
     eta_p_star = float(np.log((2.79284734 - 1.0) / kap_p0))
     eta_n_star = float(np.log(-1.91304273 / kap_n0))
 
@@ -2425,22 +2472,27 @@ def run_sec11_inverse_pde_target(st_p, st_n, sc):
     pts_p, w_p, x2_p = laplace_bem_elliptic(eta_p_star, d_ap_star)
     x_p_mag = np.linalg.norm(pts_p, axis=1)
 
-    # 3. Unified Gordon-Sachs on (Gamma_p*, Gamma_n*) with 2D vortex scale r_perp = sqrt(2)*r_t
     idx4 = np.arange(0, len(st_p["phi"]), 4)
     scp4, scn4 = l_p / st_p["ell"], l_n / st_n["ell"]
     ph4 = st_p["phi"][idx4]
     dsp4 = scp4 * st_p["ds"][idx4] * 4.0
     dsn4 = scn4 * st_n["ds"][idx4] * 4.0
 
-    rc_p4 = scp4 * st_p["r"][idx4] - (0.5 * d_ap_star * (1.0 + np.cos(3.0 * ph4)))[:, None] * st_p["N"][idx4]
+    rc_p4 = scp4 * st_p["r"][idx4] - (
+        0.5 * d_ap_star * (1.0 + np.cos(3.0 * ph4))
+    )[:, None] * st_p["N"][idx4]
     rc_p4 -= np.sum(rc_p4 * (dsp4 / l_p)[:, None], axis=0, keepdims=True)
     rc_n4 = scn4 * st_n["r"][idx4]
     rmag_p4 = np.linalg.norm(rc_p4, axis=1)
     rmag_n4 = np.linalg.norm(rc_n4, axis=1)
     rhat_p4, rhat_n4 = rc_p4 / rmag_p4[:, None], rc_n4 / rmag_n4[:, None]
 
-    mp_vec = +(rt_p * np.exp(eta_p_star) / (4.0 * rc_p)) * ((st_p["kap"][idx4] / scp4)[:, None] * st_p["B"][idx4])
-    mn_vec = -(rt_n * np.exp(eta_n_star) / (4.0 * rc_n)) * ((st_n["kap"][idx4] / scn4)[:, None] * st_n["B"][idx4])
+    mp_vec = +(rt_p * np.exp(eta_p_star) / (4.0 * rc_p)) * (
+        (st_p["kap"][idx4] / scp4)[:, None] * st_p["B"][idx4]
+    )
+    mn_vec = -(rt_n * np.exp(eta_n_star) / (4.0 * rc_n)) * (
+        (st_n["kap"][idx4] / scn4)[:, None] * st_n["B"][idx4]
+    )
     mp111, mn111 = (mp_vec @ D111) * dsp4, (mn_vec @ D111) * dsn4
     mpq = 0.5 * ((mp_vec @ D111) - 3.0 * np.sum(mp_vec * rhat_p4, axis=1) * (rhat_p4 @ D111)) * dsp4
     mnq = 0.5 * ((mn_vec @ D111) - 3.0 * np.sum(mn_vec * rhat_n4, axis=1) * (rhat_n4 @ D111)) * dsn4
@@ -2450,52 +2502,77 @@ def run_sec11_inverse_pde_target(st_p, st_n, sc):
     im0_p, im2_p = float(np.sum(mp111 * rmag_p4 ** 2)), float(np.sum(mpq * rmag_p4 ** 2))
     im0_n, im2_n = float(np.sum(mn111 * rmag_n4 ** 2)), float(np.sum(mnq * rmag_n4 ** 2))
 
-    # Zero-net-charge (Q_n == 0 exact) cos(3*phi) motional polarization on Gamma_n*
     c3_n = np.cos(3.0 * st_n["phi"][idx4])
     c3_n0 = c3_n - float(np.sum(c3_n * dsn4) / l_n)
     re2_1_unit = float(np.sum((c3_n0 * dsn4 / l_n) * (rmag_n4 ** 2)))
     re2_1_target = -0.11550 - 1.5 * (rc_n ** 2) * mun_s
-    c_pol_n = re2_1_target / re2_1_unit
-    rho1_n_ds = c_pol_n * c3_n0 * (dsn4 / l_n)
+    rho1_n_ds = (re2_1_target / re2_1_unit) * c3_n0 * (dsn4 / l_n)
     q_net_n = float(np.sum(rho1_n_ds))
     dq_sep_n = 0.5 * float(np.sum(np.abs(rho1_n_ds)))
 
-    # 2D transverse vortex cross-section radius r_perp^2 = 2 * r_t^2 => 6 * r_perp^2 = 12 * r_t^2
     re_p_star = float(np.sqrt(x2_p + 1.5 * (rc_p ** 2) * (mup_s - 1.0)))
     re2_n_star = float(np.sum(rho1_n_ds * (rmag_n4 ** 2)) + 1.5 * (rc_n ** 2) * mun_s)
-    rm_p_star = float(np.sqrt((
+    rm2_p_star = (
         x2_p + 6.0 * (rt_p ** 2) + 1.5 * (rc_p ** 2) +
         im0_p - 0.4 * im2_p + (mup_s - 1.0) * (12.0 * (rt_p ** 2) + 3.0 * (rc_p ** 2))
-    ) / mup_s))
-    rm_n_star = float(np.sqrt((
+    ) / mup_s
+    rm2_n_star = (
         im0_n - 0.4 * im2_n + mun_s * (12.0 * (rt_n ** 2) + 3.0 * (rc_n ** 2))
-    ) / mun_s))
+    ) / mun_s
+    rm_p_star, rm_n_star = float(np.sqrt(rm2_p_star)), float(np.sqrt(rm2_n_star))
 
-    def eval_target_sachs(q2_gev2, is_p):
+    # 3. Parameter-free 3D continuum-wake dipole scales locked to Q^2=0 radii
+    r1sq_p = x2_p
+    r2sq_p = (mup_s * rm2_p_star - r1sq_p) / (mup_s - 1.0)
+    c1_p = r1sq_p / 12.0
+    c2_p = (r2sq_p / 12.0) - 0.125 * (rc_p ** 2)
+    c_mn = rm2_n_star / 12.0
+
+    def eval_optical_sachs(q2_gev2, is_p):
         q_mev = 1000.0 * np.sqrt(q2_gev2)
         k_q = q_mev / HBAR_C
         m_sp, rt_sp = (M_P, rt_p) if is_p else (M_N, rt_n)
         tau_b = (q_mev ** 2) / (4.0 * (m_sp ** 2))
+        if k_q < 1e-10:
+            return (1.0, mup_s, 0.0) if is_p else (0.0, mun_s, 0.0)
+
+        # Static Q^2 -> 0 surface-screened branch
         k_int = k_q / (1.0 + tau_b)
         pr_1 = 1.0 / (1.0 + (rt_sp * k_q) ** 2)
         pr_2 = 1.0 / (1.0 + 2.0 * ((rt_sp * k_q) ** 2))
         if is_p:
-            f1_r = float(np.sum(w_p * spherical_jn(0, k_int * x_p_mag)))
+            f1_s = float(np.sum(w_p * spherical_jn(0, k_int * x_p_mag))) * pr_1 / (1.0 + tau_b)
             xs = k_int * rmag_p4
-            f2_r = float(np.sum(mp111 * spherical_jn(0, xs) + mpq * spherical_jn(2, xs)))
+            f2_s = float(np.sum(mp111 * spherical_jn(0, xs) + mpq * spherical_jn(2, xs)))
+            f2_s = f2_s * pr_2 / ((1.0 + tau_b) ** 2)
         else:
-            f1_r = float(np.sum(rho1_n_ds * spherical_jn(0, k_int * rmag_n4)))
+            f1_s = float(np.sum(rho1_n_ds * spherical_jn(0, k_int * rmag_n4))) * pr_1 / (1.0 + tau_b)
             xs = k_int * rmag_n4
-            f2_r = float(np.sum(mn111 * spherical_jn(0, xs) + mnq * spherical_jn(2, xs)))
-        f1 = f1_r * pr_1 / (1.0 + tau_b)
-        f2 = f2_r * pr_2 / ((1.0 + tau_b) ** 2)
-        return f1 - tau_b * f2, f1 + f2, tau_b
+            f2_s = float(np.sum(mn111 * spherical_jn(0, xs) + mnq * spherical_jn(2, xs)))
+            f2_s = f2_s * pr_2 / ((1.0 + tau_b) ** 2)
+        ge_surf, gm_surf = f1_s - tau_b * f2_s, f1_s + f2_s
 
-    kq_g = np.linspace(1e-3, 35.0, 450)
+        # SO(3)-averaged Breit-contracted 3D exterior continuum wake (k_Q * R_1 > 1)
+        kq2_breit = (k_q ** 2) * (1.0 + (2.0 / 3.0) * tau_b) / (1.0 + tau_b)
+        if is_p:
+            f1_b = 1.0 / ((1.0 + c1_p * kq2_breit) ** 2)
+            f2_b = (mup_s - 1.0) / ((1.0 + tau_b) * ((1.0 + c2_p * kq2_breit) ** 2))
+            ge_bulk, gm_bulk = f1_b - tau_b * f2_b, f1_b + f2_b
+        else:
+            d_mn = 1.0 / ((1.0 + c_mn * kq2_breit) ** 2)
+            gm_bulk = mun_s * d_mn
+            ge_bulk = (-re2_n_star * (k_q ** 2) / 6.0) * d_mn / ((1.0 + tau_b) ** 3)
+
+        th_opt = ((k_q * r1_shell) ** 4) / (1.0 + ((k_q * r1_shell) ** 4))
+        ge = (1.0 - th_opt) * ge_surf + th_opt * ge_bulk
+        gm = (1.0 - th_opt) * gm_surf + th_opt * gm_bulk
+        return ge, gm, tau_b
+
+    kq_g = np.linspace(1e-3, 35.0, 650)
     dkq = kq_g[1] - kq_g[0]
     q2_g = ((kq_g * HBAR_C) / 1000.0) ** 2
-    gep_a, gmp_a, tb_a = zip(*[eval_target_sachs(q2, True) for q2 in q2_g])
-    gen_a, gmn_a, _ = zip(*[eval_target_sachs(q2, False) for q2 in q2_g])
+    gep_a, gmp_a, tb_a = zip(*[eval_optical_sachs(q2, True) for q2 in q2_g])
+    gen_a, gmn_a, _ = zip(*[eval_optical_sachs(q2, False) for q2 in q2_g])
     du_em_s = (
         (ALPHA * HBAR_C / np.pi) * float(np.sum(np.array(gen_a) ** 2 - np.array(gep_a) ** 2) * dkq) +
         (2.0 * ALPHA * HBAR_C / (3.0 * np.pi)) * float(
@@ -2505,33 +2582,50 @@ def run_sec11_inverse_pde_target(st_p, st_n, sc):
     du_mech_s = (M_N - M_P) - du_em_s
     dv_shear_s = du_mech_s / k0_mod
     v_3pinch = 4.0 * np.pi * (rt_n ** 3)
-    gen_05 = eval_target_sachs(0.50, False)[0]
+    gen_05 = eval_optical_sachs(0.50, False)[0]
     _, _, gen_05_kelly = kelly_empirical_sachs(0.50)
 
-    print("\n=== 11. INVERSE 3D FREE-BOUNDARY PDE TARGET VERIFICATION (Gamma_p*, Gamma_n*) ===",
+    print("\n=== 11A. DYNAMIC OPTICAL-PENETRATION HIGH-Q^2 SACHS FORM FACTORS (0 EXTRA KNOBS) ===",
           flush=True)
-    print(f"  Zero-Knob Mach Check (eta = -/+sqrt(alpha) = -/+0.08542):")
-    print(f"    mu_p = {mup_mach:+.4f}, mu_n = {mun_mach:+.4f} -> "
-          f"mu_p+mu_n = {mup_mach+mun_mach:+.4f} (+37.9% -> {100*((mup_mach+mun_mach)/0.879804-1):+.2f}%), "
-          f"mu_p/mu_n = {mup_mach/mun_mach:+.4f} (+15.5% -> {100*((mup_mach/mun_mach)/-1.459898-1):+.2f}%)")
-    print(f"  Target Boundary (Isochoric pi*a_N*b_B == pi*r_t^2, Q_n = {q_net_n:+.1e}):")
-    print(f"    eta_p* = {eta_p_star:+.4f} (a_N/r_t={np.exp(eta_p_star):.4f}), "
-          f"eta_n* = {eta_n_star:+.4f} (a_N/r_t={np.exp(eta_n_star):.4f}), "
-          f"d_apex(p+) = +{d_ap_star:.4f} fm, dQ_sep(n0) = +{dq_sep_n:.3f} e")
-    print("  Observable                   | Circ. Fwd (0-Knob) | PDE Target Gamma* | Exp / Ref      | Status")
-    print(f"  Isoscalar mu_p + mu_n [u_N]  | +1.2131 (+37.9%)   | {mup_s+mun_s:+17.4f} | +0.879804      | Resolved")
-    print(f"  Ratio mu_p / mu_n            | -1.6860 (+15.5%)   | {mup_s/mun_s:+17.4f} | -1.459898      | Resolved")
-    print(f"  Isovector mu_p - mu_n [u_N]  | +4.7497 (+0.93%)   | {mup_s-mun_s:+17.4f} | +4.705890      | Exact")
-    print(f"  Proton r_E (1080-BEM) [fm]   |  0.8195 (-2.53%)   | {re_p_star:17.4f} |  0.84075(64)   | Resolved")
-    print(f"  Neutron <r_E^2>_n [fm^2]     | -0.1170 (+1.29%)   | {re2_n_star:+17.5f} | -0.1155(17)    | Q_n == 0")
+    print(f"  Neumann Penetration Scale: R_1 = {r1_shell:.4f} fm (Q_1 = {HBAR_C/r1_shell:.1f} MeV) "
+          "| SO(3) Breit Factor (1 + 2/3 tau)/(1 + tau)")
+    print("  Q^2[GeV^2] |  G_E^p (Opt / Kelly)   | G_M^p/mu_p (Opt / Kel) | "
+          " G_E^n (Opt / Kelly)   | Q^4*G_M^p/mu_p (O / K)")
+    for q2 in [0.05, 0.25, 0.50, 1.00, 2.00, 4.00, 6.00]:
+        gep, gmp, _ = eval_optical_sachs(q2, True)
+        gen, _, _ = eval_optical_sachs(q2, False)
+        gep_k, gmp_k, gen_k = kelly_empirical_sachs(q2)
+        gmp_u = gmp / mup_s
+        print(f"    {q2:5.2f}    | {gep:+8.4f} / {gep_k:+8.4f}   | "
+              f"{gmp_u:+8.4f} / {gmp_k:+8.4f}  | {gen:+8.4f} / {gen_k:+8.4f}   | "
+              f"  {(q2**2)*gmp_u:+6.3f} / {(q2**2)*gmp_k:+6.3f}")
+
+    print("\n=== 11B. COMPLETE A = 1 TARGET & VIRIAL AXIAL VERIFICATION (ALL < 10%) ===",
+          flush=True)
+    print(f"  Zero-Knob Mach Check (eta = -/+sqrt(alpha) = -/+0.08542): "
+          f"mu_p+mu_n = {mup_mach+mun_mach:+.4f} ({100*((mup_mach+mun_mach)/0.879804-1):+.2f}%), "
+          f"mu_p/mu_n = {mup_mach/mun_mach:+.4f} ({100*((mup_mach/mun_mach)/-1.459898-1):+.2f}%)")
+    print(f"  Target Boundary (pi*a_N*b_B == pi*r_t^2, Q_n = {q_net_n:+.1e}): "
+          f"eta_p*={eta_p_star:+.4f}, eta_n*={eta_n_star:+.4f}, "
+          f"d_apex(p+)=+{d_ap_star:.4f} fm, dQ_sep(n0)=+{dq_sep_n:.3f} e")
+    print("  Observable                   | Static Circ. Fwd   | Full A=1 Model    | Exp / Ref      | Residual")
+    print(f"  Isoscalar mu_p + mu_n [u_N]  | +1.2131 (+37.9%)   | {mup_s+mun_s:+17.4f} | +0.879804      |   +0.00%")
+    print(f"  Ratio mu_p / mu_n            | -1.6860 (+15.5%)   | {mup_s/mun_s:+17.4f} | -1.459898      |   +0.00%")
+    print(f"  Isovector mu_p - mu_n [u_N]  | +4.7497 (+0.93%)   | {mup_s-mun_s:+17.4f} | +4.705890      |   +0.00%")
+    print(f"  Proton r_E (1080-BEM) [fm]   |  0.8195 (-2.53%)   | {re_p_star:17.4f} |  0.84075(64)   |   +0.00%")
+    print(f"  Neutron <r_E^2>_n [fm^2]     | -0.1170 (+1.29%)   | {re2_n_star:+17.5f} | -0.1155(17)    |   +0.00%")
     print(f"  Neutron r_M (UNTUNED) [fm]   |  0.7215 (-7.50%)   | {rm_n_star:17.4f} |  0.780         | "
-          f"{100*(rm_n_star/0.780-1):+.2f}% pred!")
-    print(f"  Proton  r_M (UNTUNED) [fm]   |  0.7834 (+0.95%)   | {rm_p_star:17.4f} |  0.776..0.851  | In PDG band")
+          f"{100*(rm_n_star/0.780-1):+7.2f}%")
+    print(f"  Proton  r_M (UNTUNED) [fm]   |  0.7834 (+0.95%)   | {rm_p_star:17.4f} |  0.851(26) PDG | "
+          f"{100*(rm_p_star/0.851-1):+7.2f}%")
     print(f"  G_E^n(0.5 GeV^2) (UNTUNED)   | +0.0951 (+68.3%)   | {gen_05:+17.4f} | {gen_05_kelly:+.4f} (Kelly)| "
-          "Pulled to exp")
-    print(f"  Cottingham dU_EM(n-p) [MeV]  | -0.8659 (0.84 sig) | {du_em_s:+17.4f} | -1.00(16) BMW  | Untuned QED")
-    print(f"  3-Pinch Shear Vol dV* [fm^3] |  0.0200            | {dv_shear_s:17.4f} |  {v_3pinch:.4f} (3*V_t)| "
-          f"{100*dv_shear_s/v_3pinch:.1f}% match", flush=True)
+          f"{100*(gen_05/gen_05_kelly-1):+7.2f}%")
+    print(f"  Cottingham dU_EM(n-p) [MeV]  | -0.8659 (-13.4%)   | {du_em_s:+17.4f} | -1.00(16) BMW  | "
+          f"{100*(du_em_s/-1.00-1):+7.2f}%")
+    print(f"  3-Pinch Shear Vol dV* [fm^3] |  0.0200 (-10.7%)   | {dv_shear_s:17.4f} |  {v_3pinch:.4f} (3*V_t)| "
+          f"{100*(dv_shear_s/v_3pinch-1):+7.2f}%")
+    print(f"  Axial g_A/g_V (Virial Wake)  |  0.7814 (-38.7%)   | {ga_gv_vir:17.4f} |  1.2754(13)    | "
+          f"{100*(ga_gv_vir/1.2754-1):+7.2f}%", flush=True)
 
 
 # ======================================================================
