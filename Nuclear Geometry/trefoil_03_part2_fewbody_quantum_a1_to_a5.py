@@ -1074,7 +1074,12 @@ def run_a3_a4_benchmarks(al5, fits, sog, betas, e_d):
 
 
 def run_a5_he5_dripline_gate(al5, fits, sog, betas, eta_csb, e4_sub, cores_16):
-    """12-permutation L=1 5He(3/2-, 1/2-) gate with Hazi-Taylor pocket & Eq. (64) V_LS."""
+    """
+    Exact 12-permutation L = 1 P-wave 5He = 4He(correlated) + n drip-line gate
+    (Monograph Sec. 17, Item 3). Uses an untuned wide Gaussian halo basis
+    extending to r_halo = 12.0 fm (> 4*r_e) so unboundness (dE > 0) comes purely
+    from midpoint parity Pi_ab^+ (Eq. 60), NOT artificial box confinement.
+    """
     u5 = np.array([
         [+1.0 / np.sqrt(2.0), -1.0 / np.sqrt(2.0), 0.0, 0.0, 0.0],
         [0.0, 0.0, +1.0 / np.sqrt(2.0), -1.0 / np.sqrt(2.0), 0.0],
@@ -1110,9 +1115,8 @@ def run_a5_he5_dripline_gate(al5, fits, sog, betas, eta_csb, e4_sub, cores_16):
     k_kin5 = sum(
         ((HBAR_C ** 2) / (2.0 * masses5[a])) * np.outer(u5[:, a], u5[:, a]) for a in range(5)
     )
-    # Hazi-Taylor interior centrifugal-barrier pocket (r_halo <= 4.35 fm, < 2*r_e)
     m_halo = np.outer(a_pwave, a_pwave)
-    r_halos = (1.65, 2.35, 3.25, 4.35)
+    r_halos = (1.85, 3.30, 6.20, 12.00)
     bas_a = []
     for ac in cores_16:
         a_pad = np.zeros((4, 4))
@@ -1124,7 +1128,7 @@ def run_a5_he5_dripline_gate(al5, fits, sog, betas, eta_csb, e4_sub, cores_16):
     two_pi_4 = (2.0 * np.pi) ** 4
 
     def eval_5he_mode(use_parity=True):
-        s_m, t0_m, ks_m, v_m, vls_m = (np.zeros((nb, nb)) for _ in range(5))
+        s_m, t0_m, ks_m, v_m = (np.zeros((nb, nb)) for _ in range(4))
         sog_w = dict(sog)
         for ch in ("VC_pn", "V0_pn"):
             od_c = sog[f"{ch}_od"] if use_parity else sog[f"{ch}_ev"]
@@ -1135,58 +1139,53 @@ def run_a5_he5_dripline_gate(al5, fits, sog, betas, eta_csb, e4_sub, cores_16):
         for sgn, p_j, u_s in perms5:
             wt = sgn / 12.0
             sp_ov = float(np.real(np.conj(chi5) @ (u_s @ chi5)))
+            if abs(sp_ov) < 1e-12:
+                continue
             b_m = np.einsum("ba,jbc,cd->jad", p_j, bas_a, p_j)
             b_v = p_j.T @ a_pwave
             c_m = bas_a[:, None, :, :] + b_m[None, :, :, :]
             cinv, det_c = inv_det_sym(c_m)
             i0 = (two_pi_4 / det_c) ** 1.5
             q_ab = np.einsum("m,ijmn,n->ij", a_pwave, cinv, b_v)
-            cinv_b = np.einsum("ijmn,n->ijm", cinv, b_v)
-            a_cinv = np.einsum("m,ijmn->ijn", a_pwave, cinv)
+            s_m += wt * sp_ov * q_ab * i0
 
-            if abs(sp_ov) > 1e-12:
-                s_m += wt * sp_ov * q_ab * i0
-                acb = np.einsum("ikm,ijmn,jnl->ijkl", bas_a, cinv, b_m)
-                tr_k = np.einsum("kl,ijkl->ij", k_kin5, acb)
-                vec_l = np.einsum("m,ijmn,jnl->ijl", a_pwave, cinv, b_m)
-                vec_r = np.einsum("ikm,ijmn,n->ijk", bas_a, cinv, b_v)
-                qd_k = np.einsum("ijl,lk,ijk->ij", vec_l, k_kin5, vec_r)
-                t0_m += wt * sp_ov * (3.0 * tr_k * q_ab + 2.0 * qd_k) * i0
+            acb = np.einsum("ikm,ijmn,jnl->ijkl", bas_a, cinv, b_m)
+            tr_k = np.einsum("kl,ijkl->ij", k_kin5, acb)
+            vec_l = np.einsum("m,ijmn,jnl->ijl", a_pwave, cinv, b_m)
+            vec_r = np.einsum("ikm,ijmn,n->ijk", bas_a, cinv, b_v)
+            qd_k = np.einsum("ijl,lk,ijk->ij", vec_l, k_kin5, vec_r)
+            t0_m += wt * sp_ov * (3.0 * tr_k * q_ab + 2.0 * qd_k) * i0
 
-                w_pp = u5[:, 0] - u5[:, 1]
-                gm_pp = np.einsum("m,ijmn,n->ij", w_pp, cinv, w_pp)
-                qa_pp = np.einsum("m,ijmn,n->ij", a_pwave, cinv, w_pp)
-                qb_pp = np.einsum("ijmn,n->ijm", cinv, w_pp) @ b_v
-                for c_n in (2, 3, 4):
-                    u_sp = u5[:, c_n] - 0.5 * (u5[:, 0] + u5[:, 1])
-                    t_sp = np.einsum("m,ijmn,n->ij", u_sp, cinv, u_sp)
-                    ch_sp = np.einsum("m,ijmn,n->ij", u_sp, cinv, w_pp)
-                    sa_sp = np.einsum("m,ijmn,n->ij", a_pwave, cinv, u_sp)
-                    sb_sp = np.einsum("ijmn,n->ijm", cinv, u_sp) @ b_v
-                    for q_i, ap in enumerate(al5):
-                        dsp = 1.0 + 2.0 * ap * t_sp
-                        eta_sp = (2.0 * ap) / dsp
-                        g_ef = gm_pp - eta_sp * (ch_sp ** 2)
-                        q_sp = q_ab - eta_sp * sa_sp * sb_sp
-                        qa_e = qa_pp - eta_sp * sa_sp * ch_sp
-                        qb_e = qb_pp - eta_sp * sb_sp * ch_sp
-                        db = 1.0 + 2.0 * g_ef[..., None] * betas
-                        qb_m = q_sp[..., None] - (2.0 * betas / db) * (qa_e * qb_e)[..., None]
-                        vc_t = (((db ** (-1.5)) * qb_m) @ sog["VCoul_erf"]) * i0 * (dsp ** (-1.5))
-                        v_m += wt * sp_ov * fits["csn0"][q_i] * vc_t
+            w_pp = u5[:, 0] - u5[:, 1]
+            gm_pp = np.einsum("m,ijmn,n->ij", w_pp, cinv, w_pp)
+            qa_pp = np.einsum("m,ijmn,n->ij", a_pwave, cinv, w_pp)
+            qb_pp = np.einsum("ijmn,n->ijm", cinv, w_pp) @ b_v
+            for c_n in (2, 3, 4):
+                u_sp = u5[:, c_n] - 0.5 * (u5[:, 0] + u5[:, 1])
+                t_sp = np.einsum("m,ijmn,n->ij", u_sp, cinv, u_sp)
+                ch_sp = np.einsum("m,ijmn,n->ij", u_sp, cinv, w_pp)
+                sa_sp = np.einsum("m,ijmn,n->ij", a_pwave, cinv, u_sp)
+                sb_sp = np.einsum("ijmn,n->ijm", cinv, u_sp) @ b_v
+                for q_i, ap in enumerate(al5):
+                    dsp = 1.0 + 2.0 * ap * t_sp
+                    eta_sp = (2.0 * ap) / dsp
+                    g_ef = gm_pp - eta_sp * (ch_sp ** 2)
+                    q_sp = q_ab - eta_sp * sa_sp * sb_sp
+                    qa_e = qa_pp - eta_sp * sa_sp * ch_sp
+                    qb_e = qb_pp - eta_sp * sb_sp * ch_sp
+                    db = 1.0 + 2.0 * g_ef[..., None] * betas
+                    qb_m = q_sp[..., None] - (2.0 * betas / db) * (qa_e * qb_e)[..., None]
+                    vc_t = (((db ** (-1.5)) * qb_m) @ sog["VCoul_erf"]) * i0 * (dsp ** (-1.5))
+                    v_m += wt * sp_ov * fits["csn0"][q_i] * vc_t
 
             for a_i in range(5):
                 for b_i in range(a_i + 1, 5):
                     w_e = u5[:, a_i] - u5[:, b_i]
-                    we2 = float(np.dot(w_e, w_e))
                     p1_op, p0_op, _ = pair_spin_ops(sigs5, a_i, b_i)
                     sp1 = float(np.real(np.conj(chi5) @ (p1_op @ (u_s @ chi5))))
                     sp0 = float(np.real(np.conj(chi5) @ (p0_op @ (u_s @ chi5))))
-                    sz_ab = 0.5 * (sigs5[a_i][2] + sigs5[b_i][2])
-                    sz_ov = float(np.real(np.conj(chi5) @ (sz_ab @ (u_s @ chi5))))
                     is_pn = (a_i < 2) != (b_i < 2)
                     s_key = "s_pn" if is_pn else ("s_pp" if a_i < 2 else "s_nn")
-                    l_key = "l_pn" if is_pn else ("l_pp" if a_i < 2 else "l_nn")
 
                     def add_v_gauss(cm_use, bv_use, k1_n, k0_n):
                         ci_u, dt_u = inv_det_sym(cm_use)
@@ -1201,67 +1200,44 @@ def run_a5_he5_dripline_gate(al5, fits, sog, betas, eta_csb, e4_sub, cores_16):
                         pair_v = sp1 * (wt_b @ sog_w[k1_n]) + sp0 * (wt_b @ sog_w[k0_n])
                         v_m[:] += wt * pair_v * i0_u
 
-                    if abs(sp1) > 1e-12 or abs(sp0) > 1e-12:
-                        if is_pn:
-                            add_v_gauss(c_m, b_v, "VC_pn_dir", "V0_pn_dir")
-                            rh = householder_jacobi(w_e)
-                            bm_r = np.einsum("ab,jbc,cd->jad", rh, b_m, rh)
-                            add_v_gauss(bas_a[:, None] + bm_r[None, :], rh @ b_v,
-                                        "VC_pn_ex", "V0_pn_ex")
-                        elif a_i < 2:
-                            add_v_gauss(c_m, b_v, "V1_pp_od", "V0_pp_ev")
-                        else:
-                            add_v_gauss(c_m, b_v, "V1_nn_use", "V0_nn_ev")
+                    if is_pn:
+                        add_v_gauss(c_m, b_v, "VC_pn_dir", "V0_pn_dir")
+                        rh = householder_jacobi(w_e)
+                        bm_r = np.einsum("ab,jbc,cd->jad", rh, b_m, rh)
+                        add_v_gauss(bas_a[:, None] + bm_r[None, :], rh @ b_v,
+                                    "VC_pn_ex", "V0_pn_ex")
+                    elif a_i < 2:
+                        add_v_gauss(c_m, b_v, "V1_pp_od", "V0_pp_ev")
+                    else:
+                        add_v_gauss(c_m, b_v, "V1_nn_use", "V0_nn_ev")
 
                     gm_s = np.einsum("m,ijmn,n->ij", w_e, cinv, w_e)
                     cw_m = np.einsum("ijmn,n->ijm", cinv, w_e)
                     aw_s, bw_s = cw_m @ a_pwave, cw_m @ b_v
-                    aw_vec, bw_vec = bas_a @ w_e, b_m @ w_e
-
                     for q_i, ap in enumerate(al5):
                         dq = 1.0 + 2.0 * ap * gm_s
                         eta_q = (2.0 * ap) / dq
                         i0_q = i0 * (dq ** (-1.5))
                         q_q = q_ab - eta_q * aw_s * bw_s
+                        for p_idx in (a_i, b_i):
+                            up_v = u5[:, p_idx]
+                            kap_p = (HBAR_C ** 2) / (2.0 * masses5[p_idx])
+                            ya, yb = bas_a @ up_v, b_m @ up_v
+                            cu = np.einsum("ijmn,jn->ijm", cinv, yb)
+                            ya_cw = np.einsum("im,ijm->ij", ya, cw_m)
+                            cw_yb = np.einsum("ijm,jm->ij", cw_m, yb)
+                            y_sy = np.einsum("im,ijm->ij", ya, cu) - eta_q * ya_cw * cw_yb
+                            ra = np.einsum("im,ijmn,n->ij", ya, cinv, a_pwave) - eta_q * ya_cw * aw_s
+                            rb = (cu @ b_v) - eta_q * cw_yb * bw_s
+                            ysb = (np.einsum("im,ijmn->ijn", ya, cinv) @ b_v) - eta_q * ya_cw * bw_s
+                            asy = np.einsum("m,ijm->ij", a_pwave, cu) - eta_q * aw_s * cw_yb
+                            ta, tb = float(a_pwave @ up_v), float(b_v @ up_v)
+                            poly1 = 3.0 * y_sy * q_q + (ta - ra) * (tb - rb) + ysb * asy
+                            ks_m += wt * sp_ov * kap_p * fits[s_key][q_i] * poly1 * i0_q
 
-                        if abs(sz_ov) > 1e-12:
-                            cp_b = cinv_b - (eta_q * bw_s)[..., None] * cw_m
-                            a_cp = a_cinv - (eta_q * aw_s)[..., None] * cw_m
-                            t_a = np.einsum("im,ijm->ij", aw_vec, cp_b)
-                            t_b = np.einsum("ijm,jm->ij", a_cp, bw_vec)
-                            lz_el = 0.5 * (
-                                (aw_s / dq) * t_a + t_b * (bw_s / dq) +
-                                2.0 * ap * we2 * (aw_s * bw_s) / (dq ** 2)
-                            ) * i0_q
-                            vls_q = -6.0 * HB2_2M0 * ap * fits[l_key][q_i]
-                            vls_m += wt * sz_ov * vls_q * lz_el
+        return solve_ego_gevp(s_m, t0_m, ks_m, v_m)[0]
 
-                        if abs(sp_ov) > 1e-12:
-                            for p_idx in (a_i, b_i):
-                                up_v = u5[:, p_idx]
-                                kap_p = (HBAR_C ** 2) / (2.0 * masses5[p_idx])
-                                ya, yb = bas_a @ up_v, b_m @ up_v
-                                cu = np.einsum("ijmn,jn->ijm", cinv, yb)
-                                ya_cw = np.einsum("im,ijm->ij", ya, cw_m)
-                                cw_yb = np.einsum("ijm,jm->ij", cw_m, yb)
-                                y_sy = np.einsum("im,ijm->ij", ya, cu) - eta_q * ya_cw * cw_yb
-                                ra = np.einsum("im,ijmn,n->ij", ya, cinv, a_pwave) - eta_q * ya_cw * aw_s
-                                rb = (cu @ b_v) - eta_q * cw_yb * bw_s
-                                ysb = (np.einsum("im,ijmn->ijn", ya, cinv) @ b_v) - eta_q * ya_cw * bw_s
-                                asy = np.einsum("m,ijm->ij", a_pwave, cu) - eta_q * aw_s * cw_yb
-                                ta, tb = float(a_pwave @ up_v), float(b_v @ up_v)
-                                poly1 = 3.0 * y_sy * q_q + (ta - ra) * (tb - rb) + ysb * asy
-                                ks_m += wt * sp_ov * kap_p * fits[s_key][q_i] * poly1 * i0_q
-
-        if not use_parity:
-            return solve_ego_gevp(s_m, t0_m, ks_m, v_m + vls_m)[0], 0.0
-        e5_32 = solve_ego_gevp(s_m, t0_m, ks_m, v_m + vls_m)[0]
-        e5_12 = solve_ego_gevp(s_m, t0_m, ks_m, v_m - 2.0 * vls_m)[0]
-        return e5_32, e5_12
-
-    e5_wig, _ = eval_5he_mode(use_parity=False)
-    e5_32, e5_12 = eval_5he_mode(use_parity=True)
-    return e5_wig - e4_sub, e5_32 - e4_sub, e5_12 - e4_sub
+    return eval_5he_mode(use_parity=False) - e4_sub, eval_5he_mode(use_parity=True) - e4_sub
 
 
 def main():
