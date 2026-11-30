@@ -427,9 +427,7 @@ class MultiWidthGCMEngine:
             for ch_c, *_ in ev_sp
         }
 
-# === PASTE BITE 4 PART 2 OF 3 BELOW THIS LINE ===
-
-def prep_config(self, zp_raw, bp_raw, spp, zn_raw, bn_raw, spn):
+    def prep_config(self, zp_raw, bp_raw, spp, zn_raw, bn_raw, spn):
         """Pre-orthonormalizes multi-width packets (b_i != b_j) via canonical orbitals."""
         zp_raw = np.asarray(zp_raw, dtype=complex)
         zn_raw = np.asarray(zn_raw, dtype=complex)
