@@ -727,21 +727,41 @@ def build_ego_cg_matrices(u_jac, masses, bas_s, bas_d, perms, edges, spec_coul,
                 f_q = (ds_q ** (-1.5)) * i0_ss
                 if p_share > 0.0:
                     lam_mat[:ns, :ns] += wt_p * p_share * c_lab[q_i] * sp_ov * f_q
-                for p_idx in (a_i, b_i):
-                    up_v = u_jac[:, p_idx]
-                    kap_p = (HBAR_C ** 2) / (2.0 * masses[p_idx])
-                    ya_s = np.einsum("imk,k->im", as_m, up_v)
-                    yb_s = np.einsum("jmk,k->jm", bs_m, up_v)
-                    t0_s = np.einsum("im,ijmn,jn->ij", ya_s, cinv_ss, yb_s)
-                    ca_s = np.einsum("im,ijmn,n->ij", ya_s, cinv_ss, w_e)
-                    cb_s = np.einsum("m,ijmn,jn->ij", w_e, cinv_ss, yb_s)
-                    tq_s = t0_s - eta_s * ca_s * cb_s
-                    ks_mat[:ns, :ns] += wt_p * 3.0 * kap_p * c_sab[q_i] * tq_s * sp_ov * f_q
+                mu_ab = (masses[a_i] * masses[b_i]) / (masses[a_i] + masses[b_i])
+            u_rel = (mu_ab / masses[a_i]) * u_jac[:, a_i] - (mu_ab / masses[b_i]) * u_jac[:, b_i]
+            kap_rel = (HBAR_C ** 2) / (2.0 * mu_ab)
+
+            gam_s = np.einsum("m,ijmn,n->ij", w_e, cinv_ss, w_e)
+            c_sab, c_lab = fits[s_key], fits[l_key]
+            ya_s = np.einsum("imk,k->im", as_m, u_rel)
+            yb_s = np.einsum("jmk,k->jm", bs_m, u_rel)
+            t0_s = np.einsum("im,ijmn,jn->ij", ya_s, cinv_ss, yb_s)
+            ca_s = np.einsum("im,ijmn,n->ij", ya_s, cinv_ss, w_e)
+            cb_s = np.einsum("m,ijmn,jn->ij", w_e, cinv_ss, yb_s)
+            for q_i, ap in enumerate(al5):
+                ds_q = 1.0 + 2.0 * ap * gam_s
+                eta_s = (2.0 * ap) / ds_q
+                f_q = (ds_q ** (-1.5)) * i0_ss
+                if p_share > 0.0:
+                    lam_mat[:ns, :ns] += wt_p * p_share * c_lab[q_i] * sp_ov * f_q
+                tq_s = t0_s - eta_s * ca_s * cb_s
+                ks_mat[:ns, :ns] += wt_p * 3.0 * kap_rel * c_sab[q_i] * tq_s * sp_ov * f_q
 
             if nd > 0:
                 gam_d = np.einsum("m,ijmn,n->ij", w_e, cinv_dd, w_e)
                 aw_d = np.einsum("im,ijmn,n->ij", ad_v, cinv_dd, w_e)
                 bw_d = np.einsum("m,ijmn,jn->ij", w_e, cinv_dd, bd_p)
+                ya_d = np.einsum("imk,k->im", ad_m, u_rel)
+                yb_d = np.einsum("jmk,k->jm", bd_m, u_rel)
+                t0_d = np.einsum("im,ijmn,jn->ij", ya_d, cinv_dd, yb_d)
+                ca_d = np.einsum("im,ijmn,n->ij", ya_d, cinv_dd, w_e)
+                cb_d = np.einsum("m,ijmn,jn->ij", w_e, cinv_dd, yb_d)
+                pa_0 = np.einsum("im,ijmn,jn->ij", ad_v, cinv_dd, yb_d)
+                pb_0 = np.einsum("im,ijmn,jn->ij", ya_d, cinv_dd, bd_p)
+                ra_0 = np.einsum("im,ijmn,in->ij", ad_v, cinv_dd, ya_d)
+                rb_0 = np.einsum("jm,ijmn,jn->ij", yb_d, cinv_dd, bd_p)
+                alu = ad_v @ u_rel
+                btu = bd_p @ u_rel
                 for q_i, ap in enumerate(al5):
                     dd_q = 1.0 + 2.0 * ap * gam_d
                     eta_d = (2.0 * ap) / dd_q
@@ -750,25 +770,14 @@ def build_ego_cg_matrices(u_jac, masses, bas_s, bas_d, perms, edges, spec_coul,
                     if p_share > 0.0:
                         lam_mat[ns:, ns:] += (wt_p * p_share * c_lab[q_i] *
                                               2.0 * (q_q ** 2) * m_dd * fd_q)
-                    for p_idx in (a_i, b_i):
-                        up_v = u_jac[:, p_idx]
-                        kap_p = (HBAR_C ** 2) / (2.0 * masses[p_idx])
-                        ya_d = np.einsum("imk,k->im", ad_m, up_v)
-                        yb_d = np.einsum("jmk,k->jm", bd_m, up_v)
-                        t0_d = np.einsum("im,ijmn,jn->ij", ya_d, cinv_dd, yb_d)
-                        ca_d = np.einsum("im,ijmn,n->ij", ya_d, cinv_dd, w_e)
-                        cb_d = np.einsum("m,ijmn,jn->ij", w_e, cinv_dd, yb_d)
-                        tq_d = t0_d - eta_d * ca_d * cb_d
-                        pa_q = np.einsum("im,ijmn,jn->ij", ad_v, cinv_dd, yb_d) - eta_d * aw_d * cb_d
-                        pb_q = np.einsum("im,ijmn,jn->ij", ya_d, cinv_dd, bd_p) - eta_d * ca_d * bw_d
-                        ra_q = np.einsum("im,ijmn,in->ij", ad_v, cinv_dd, ya_d) - eta_d * aw_d * ca_d
-                        rb_q = np.einsum("jm,ijmn,jn->ij", yb_d, cinv_dd, bd_p) - eta_d * cb_d * bw_d
-                        alu = ad_v @ up_v
-                        btu = bd_p @ up_v
-                        cross_ab = pa_q * pb_q + (alu[:, None] - ra_q) * (btu[None, :] - rb_q)
-                        poly_k = 6.0 * tq_d * (q_q ** 2) + 4.0 * q_q * cross_ab
-                        ks_mat[ns:, ns:] += wt_p * kap_p * c_sab[q_i] * poly_k * m_dd * fd_q
-
+                    tq_d = t0_d - eta_d * ca_d * cb_d
+                    pa_q = pa_0 - eta_d * aw_d * cb_d
+                    pb_q = pb_0 - eta_d * ca_d * bw_d
+                    ra_q = ra_0 - eta_d * aw_d * ca_d
+                    rb_q = rb_0 - eta_d * cb_d * bw_d
+                    cross_ab = pa_q * pb_q + (alu[:, None] - ra_q) * (btu[None, :] - rb_q)
+                    poly_k = 6.0 * tq_d * (q_q ** 2) + 4.0 * q_q * cross_ab
+                    ks_mat[ns:, ns:] += wt_p * kap_rel * c_sab[q_i] * poly_k * m_dd * fd_q
         for w_pp, u_sp, c_sp in spec_coul:
             gam_pp = np.einsum("m,ijmn,n->ij", w_pp, cinv_ss, w_pp)
             tau_sp = np.einsum("m,ijmn,n->ij", u_sp, cinv_ss, u_sp)
@@ -1219,21 +1228,31 @@ def run_a5_he5_dripline_gate(al5, fits, sog, betas, eta_csb, e4_sub, cores_16):
                         eta_q = (2.0 * ap) / dq
                         i0_q = i0 * (dq ** (-1.5))
                         q_q = q_ab - eta_q * aw_s * bw_s
-                        for p_idx in (a_i, b_i):
-                            up_v = u5[:, p_idx]
-                            kap_p = (HBAR_C ** 2) / (2.0 * masses5[p_idx])
-                            ya, yb = bas_a @ up_v, b_m @ up_v
-                            cu = np.einsum("ijmn,jn->ijm", cinv, yb)
-                            ya_cw = np.einsum("im,ijm->ij", ya, cw_m)
-                            cw_yb = np.einsum("ijm,jm->ij", cw_m, yb)
-                            y_sy = np.einsum("im,ijm->ij", ya, cu) - eta_q * ya_cw * cw_yb
-                            ra = np.einsum("im,ijmn,n->ij", ya, cinv, a_pwave) - eta_q * ya_cw * aw_s
-                            rb = (cu @ b_v) - eta_q * cw_yb * bw_s
-                            ysb = (np.einsum("im,ijmn->ijn", ya, cinv) @ b_v) - eta_q * ya_cw * bw_s
-                            asy = np.einsum("m,ijm->ij", a_pwave, cu) - eta_q * aw_s * cw_yb
-                            ta, tb = float(a_pwave @ up_v), float(b_v @ up_v)
-                            poly1 = 3.0 * y_sy * q_q + (ta - ra) * (tb - rb) + ysb * asy
-                            ks_m += wt * sp_ov * kap_p * fits[s_key][q_i] * poly1 * i0_q
+                        mu_ab = (masses5[a_i] * masses5[b_i]) / (masses5[a_i] + masses5[b_i])
+                    u_rel = (mu_ab / masses5[a_i]) * u5[:, a_i] - (mu_ab / masses5[b_i]) * u5[:, b_i]
+                    kap_rel = (HBAR_C ** 2) / (2.0 * mu_ab)
+                    ya, yb = bas_a @ u_rel, b_m @ u_rel
+                    cu = np.einsum("ijmn,jn->ijm", cinv, yb)
+                    ya_cw = np.einsum("im,ijm->ij", ya, cw_m)
+                    cw_yb = np.einsum("ijm,jm->ij", cw_m, yb)
+                    y_sy0 = np.einsum("im,ijm->ij", ya, cu)
+                    ra0 = np.einsum("im,ijmn,n->ij", ya, cinv, a_pwave)
+                    rb0 = cu @ b_v
+                    ysb0 = np.einsum("im,ijmn->ijn", ya, cinv) @ b_v
+                    asy0 = np.einsum("m,ijm->ij", a_pwave, cu)
+                    ta, tb = float(a_pwave @ u_rel), float(b_v @ u_rel)
+                    for q_i, ap in enumerate(al5):
+                        dq = 1.0 + 2.0 * ap * gm_s
+                        eta_q = (2.0 * ap) / dq
+                        i0_q = i0 * (dq ** (-1.5))
+                        q_q = q_ab - eta_q * aw_s * bw_s
+                        y_sy = y_sy0 - eta_q * ya_cw * cw_yb
+                        ra = ra0 - eta_q * ya_cw * aw_s
+                        rb = rb0 - eta_q * cw_yb * bw_s
+                        ysb = ysb0 - eta_q * ya_cw * bw_s
+                        asy = asy0 - eta_q * aw_s * cw_yb
+                        poly1 = 3.0 * y_sy * q_q + (ta - ra) * (tb - rb) + ysb * asy
+                        ks_m += wt * sp_ov * kap_rel * fits[s_key][q_i] * poly1 * i0_q
 
         return solve_ego_gevp(s_m, t0_m, ks_m, v_m)[0]
 
