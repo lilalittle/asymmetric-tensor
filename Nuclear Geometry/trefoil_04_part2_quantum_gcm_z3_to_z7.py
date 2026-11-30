@@ -49,6 +49,10 @@ K_0_MOD = (ALPHA * (M_N ** 3) / (HBAR_C ** 2)) / (
     HBAR_C / ((ALPHA ** 3) * (M_N ** 3) / (9.0 * (M_E ** 2)))
 )
 
+R_CN = HBAR_C / M_N
+P_BIHARM_N = HBAR_C / (4.0 * np.pi * (R_CN ** 4))
+ETA_CAV_PKT = K_0_MOD / P_BIHARM_N  # = 0.01338 (~2*alpha, zero free parameters)
+
 R2_EP, RE2_N = 0.8195 ** 2, -0.11699
 MU_P_EMP, MU_N_EMP = +2.79284734, -1.91304273
 MU_P_MOD, MU_N_MOD = +2.9814, -1.7683
@@ -279,21 +283,12 @@ class FastPolyGCMEngine:
             m_g = 76
             dr = dc / m_g
             rc = (np.arange(m_g) + 0.5) * dr
-            gmc = np.exp(-(rc[:, None] ** 2) * self.betas[None, :])
+            rc_sc = rc / lam_bal
+            gmc = np.exp(-(rc_sc[:, None] ** 2) * self.betas[None, :])
             sub = self.sog["VCoul_erf"] if "pp" in ch_c else 0.0
-            vc_c = gmc @ (self.sog[ch_c] - sub)
-            # Biharmonic Balloon Expansion (Manual Box 16 Eq. 59 & Box 28 Eq. 121):
-            # lower pocket static pressure swells the repulsive steric core by lam_bal
-            if lam_bal > 1.0 + 1e-12:
-                od_key = ("VC_pn_od" if ch_t is not None else
-                          ("V0_pn_od" if "pn" in ch_c else
-                           ("V1_nn_od" if "nn" in ch_c else "V1_pp_od")))
-                od_sub = self.sog["VCoul_erf"] if "pp" in od_key else 0.0
-                gmc_b = np.exp(-((rc / lam_bal)[:, None] ** 2) * self.betas[None, :])
-                v_core_0 = np.maximum(0.0, gmc @ (self.sog[od_key] - od_sub))
-                v_core_b = np.maximum(0.0, gmc_b @ (self.sog[od_key] - od_sub))
-                vc_c = vc_c + (v_core_b - v_core_0)
-            f2_c = eval_f2(rc, fk)
+            # Conformal biharmonic scaling V_bal(r) = (1/lam_bal) * V(r / lam_bal)
+            vc_c = (gmc @ (self.sog[ch_c] - sub)) / lam_bal
+            f2_c = eval_f2(rc_sc, fk)
             rf_i, f2_i = (np.arange(m_g - 1) + 1.0) * dr, 0.5 * (f2_c[:-1] + f2_c[1:])
 
             if ch_t is None:
@@ -419,7 +414,7 @@ class FastPolyGCMEngine:
 
         for idx, sig in enumerate(self.sig_grid):
             as_s, qd = 1.0 / np.sqrt(1.0 + sig), 1.0 / (1.0 + sig)
-            lam_b = (1.0 + sig) ** 0.125
+            lam_b = (1.0 - ETA_CAV_PKT * (sig / (1.0 + sig))) ** (-0.25)
             for ch_c, ch_t, fk, d0 in ev_sp:
                 dc_s = max(1.05, d0 * as_s)
                 _, rc_s, vin_s = solve_neumann_even(dc_s, ch_c, ch_t, fk, qd, lam_b)
