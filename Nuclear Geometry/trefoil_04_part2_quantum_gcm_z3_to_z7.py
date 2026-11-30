@@ -239,7 +239,7 @@ def det_and_minors(b_m):
 
 
 class FastPolyGCMEngine:
-    """Orthonormal AQCM / Brink-GCM engine with Neumann LOCV, V_LS, & strain meter."""
+    """Orthonormal AQCM / Brink-GCM engine with n LOCV, V_LS, & strain meter."""
 
     def __init__(self, b_osc=1.43):
         # b_osc = 1.43 fm: variational minimum dE(4He)/db = 0 of a (0s)^4 packet
@@ -275,13 +275,25 @@ class FastPolyGCMEngine:
             g5 = np.exp(-(r_arr[:, None] ** 2) * self.al5[None, :])
             return 1.0 / (1.0 + np.maximum(0.0, g5 @ self.fits[fk]))
 
-        def solve_neumann_even(dc, ch_c, ch_t, fk, q_d):
+        def solve_neumann_even(dc, ch_c, ch_t, fk, q_d, lam_bal=1.0):
             m_g = 76
             dr = dc / m_g
             rc = (np.arange(m_g) + 0.5) * dr
             gmc = np.exp(-(rc[:, None] ** 2) * self.betas[None, :])
             sub = self.sog["VCoul_erf"] if "pp" in ch_c else 0.0
-            vc_c, f2_c = gmc @ (self.sog[ch_c] - sub), eval_f2(rc, fk)
+            vc_c = gmc @ (self.sog[ch_c] - sub)
+            # Biharmonic Balloon Expansion (Manual Box 16 Eq. 59 & Box 28 Eq. 121):
+            # lower pocket static pressure swells the repulsive steric core by lam_bal
+            if lam_bal > 1.0 + 1e-12:
+                od_key = ("VC_pn_od" if ch_t is not None else
+                          ("V0_pn_od" if "pn" in ch_c else
+                           ("V1_nn_od" if "nn" in ch_c else "V1_pp_od")))
+                od_sub = self.sog["VCoul_erf"] if "pp" in od_key else 0.0
+                gmc_b = np.exp(-((rc / lam_bal)[:, None] ** 2) * self.betas[None, :])
+                v_core_0 = np.maximum(0.0, gmc @ (self.sog[od_key] - od_sub))
+                v_core_b = np.maximum(0.0, gmc_b @ (self.sog[od_key] - od_sub))
+                vc_c = vc_c + (v_core_b - v_core_0)
+            f2_c = eval_f2(rc, fk)
             rf_i, f2_i = (np.arange(m_g - 1) + 1.0) * dr, 0.5 * (f2_c[:-1] + f2_c[1:])
 
             if ch_t is None:
@@ -407,9 +419,10 @@ class FastPolyGCMEngine:
 
         for idx, sig in enumerate(self.sig_grid):
             as_s, qd = 1.0 / np.sqrt(1.0 + sig), 1.0 / (1.0 + sig)
+            lam_b = (1.0 + sig) ** 0.125
             for ch_c, ch_t, fk, d0 in ev_sp:
                 dc_s = max(1.05, d0 * as_s)
-                _, rc_s, vin_s = solve_neumann_even(dc_s, ch_c, ch_t, fk, qd)
+                _, rc_s, vin_s = solve_neumann_even(dc_s, ch_c, ch_t, fk, qd, lam_b)
                 sub = self.sog["VCoul_erf"] if "pp" in ch_c else 0.0
                 vf_r = self.gm_f @ (self.sog[ch_c] - sub)
                 tm = 0.5 * (1.0 + np.tanh((self.rf - dc_s) / 0.10))
@@ -421,7 +434,6 @@ class FastPolyGCMEngine:
             ch_c: np.polyfit(self.sig_grid, self.tab[ch_c], deg=4)[::-1].copy()
             for ch_c, *_ in ev_sp
         }
-
     def prep_config(self, zp_raw, spp, zn_raw, spn):
         """Pre-orthonormalizes via Lowdin B^(-1/2) & builds Galilean pocket kinetics."""
         zp_raw = np.asarray(zp_raw, dtype=complex)
@@ -725,28 +737,34 @@ def slater_kernel_poly(eng, cfg_u, cfg_v, al_e, bt_e, gm_e, pr_e, pow_pack):
 
 
 def build_pow_pack(cfgs_u, cfgs_v):
-    _, _, _, _, _, _, sp_u, sn_u, spp_cu, snn_cu, spn_cu, *_ = cfgs_u
-    _, _, _, _, _, _, sp_v, sn_v, spp_cv, snn_cv, spn_cv, *_ = cfgs_v
+    """Evaluates exact per-spectator 3D shadow-contour pocket Sum_{c != a,b} sqrt(s_ac s_bc)."""
+    _, _, _, _, _, _, _, _, spp_u, snn_u, spn_u, *_ = cfgs_u
+    _, _, _, _, _, _, _, _, spp_v, snn_v, spn_v, *_ = cfgs_v
 
-    def gneck(sa, sb, sab):
-        return np.sqrt(np.maximum(0.0, sa[:, None] - sab) * np.maximum(0.0, sb[None, :] - sab))
+    def shadow_maps(spp, snn, spn):
+        rt_pp = np.sqrt(np.maximum(0.0, spp))
+        rt_nn = np.sqrt(np.maximum(0.0, snn))
+        rt_pn = np.sqrt(np.maximum(0.0, spn))
+        np.fill_diagonal(rt_pp, 0.0)
+        np.fill_diagonal(rt_nn, 0.0)
+        sh_pp = (rt_pp @ rt_pp.T) + (rt_pn @ rt_pn.T)
+        sh_nn = (rt_nn @ rt_nn.T) + (rt_pn.T @ rt_pn)
+        sh_pn = (rt_pp @ rt_pn) + (rt_pn @ rt_nn)
+        sh_coul = rt_pn @ rt_pn.T
+        np.fill_diagonal(sh_pp, 0.0)
+        np.fill_diagonal(sh_nn, 0.0)
+        np.fill_diagonal(sh_coul, 0.0)
+        return sh_pp, sh_nn, sh_pn, sh_coul
+
+    pp_u, nn_u, pn_u, cl_u = shadow_maps(spp_u, snn_u, spn_u)
+    pp_v, nn_v, pn_v, cl_v = shadow_maps(spp_v, snn_v, spn_v)
 
     def mk_pows(su, sv):
         s4 = np.clip(np.sqrt(su[:, :, None, None] * sv[None, None, :, :]), 0.0, 3.6)
         return np.stack([np.ones_like(s4), s4, s4 ** 2, s4 ** 3, s4 ** 4], axis=0)
 
-    spn_u_p, spn_v_p = np.sum(spn_cu, axis=1), np.sum(spn_cv, axis=1)
-    prod_4 = (
-        spn_u_p[:, None, None, None] * spn_u_p[None, :, None, None] *
-        spn_v_p[None, None, :, None] * spn_v_p[None, None, None, :]
-    )
-    spn_4 = np.sqrt(np.maximum(0.0, prod_4)) ** 0.5
-    return (
-        mk_pows(gneck(sp_u, sp_u, spp_cu), gneck(sp_v, sp_v, spp_cv)),
-        mk_pows(gneck(sn_u, sn_u, snn_cu), gneck(sn_v, sn_v, snn_cv)),
-        mk_pows(gneck(sp_u, sn_u, spn_cu), gneck(sp_v, sn_v, spn_cv)),
-        spn_4,
-    )
+    coul_4 = np.sqrt(np.maximum(0.0, cl_u[:, :, None, None] * cl_v[None, None, :, :]))
+    return mk_pows(pp_u, pp_v), mk_pows(nn_u, nn_v), mk_pows(pn_u, pn_v), coul_4
 
 def build_gcm(eng, raw_cfgs, sym_flags, j_specs, n_az=6, n_b_half=4, chunk=24):
     cfgs = [eng.prep_config(*c) for c in raw_cfgs]
@@ -835,10 +853,12 @@ def solve_hw_spectrum(n_mat, h_base_mat, vls_mat, rp2_mat, ilam_mat, n_p, n_n, s
     c_st = np.zeros(len(n_h), dtype=complex)
     c_st[act] = u_sub @ evecs[:, idx]
 
-    rp2_v = float(np.real(c_st.conj() @ (0.5 * (rp2_mat + rp2_mat.conj().T)) @ c_st))
-    re_lab = float(np.sqrt(max(0.1, rp2_v + R2_EP + (n_n / n_p) * RE2_N)))
-    vls_v = float(np.real(c_st.conj() @ vl_h @ c_st))
     ilam_v = float(np.real(c_st.conj() @ (0.5 * (ilam_mat + ilam_mat.conj().T)) @ c_st))
+    sig_bar = max(0.0, 2.0 * ilam_v / (n_p + n_n))
+    lam_bal_sq = (1.0 + sig_bar) ** 0.25
+    rp2_v = float(np.real(c_st.conj() @ (0.5 * (rp2_mat + rp2_mat.conj().T)) @ c_st))
+    re_lab = float(np.sqrt(max(0.1, rp2_v + lam_bal_sq * (R2_EP + (n_n / n_p) * RE2_N))))
+    vls_v = float(np.real(c_st.conj() @ vl_h @ c_st))
     return float(evals[idx]), re_lab, vls_v, ilam_v
 
 
