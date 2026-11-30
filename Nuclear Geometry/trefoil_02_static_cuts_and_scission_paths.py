@@ -1,18 +1,20 @@
 """
-trefoil_part2a_structural_tournaments.py  [SECTIONS 11-13 MEMORY ARCHIVE]
-=========================================================================
-Post-Part-1 3D Structural Tournament, Exhaustive Weakest-Link Min-Cut, &
-Continuous Decay/Scission Rearrangement Memory Module (extending V3.2).
+trefoil_02_static_cuts_and_scission_paths.py  [STATIC CUTS & SCISSION SUITE]
+============================================================================
+Companion Code (Module 2 of 4) to:
+  B. T. Bair-Mosheh, "Continuum Mechanics and Dynamic Geometry of (2,3) Trefoil
+  Nucleons" (V3.3 Unified Monograph, Section 14.1, November 2026)
+  ORCID: 0000-0003-4329-7740 | Reference Anchor: doi:10.5281/zenodo.20466167
 
-  - Sec 11: Z=3 Lithium Ring Discovery (6Li 1+/0+/3+, 7Li, mirror 7Be,
-            11Li polar vs outer 2n) & 12C (Closed 3a vs Hoyle vs 6d).
-  - Sec 12: Z=4..7 Ring-to-Alpha Crossover (9Be 5 modes, 10B 7 modes) &
-            14C(0+) -> 14N*(trans) -> 14N(1+ cis) within-family audit.
-  - Sec 13: Continuous 3D Rearrangement & Scission Tracers:
-              Path 1: 14C -> 14N meridional rim-climb barrier V(theta),
-              Path 2: 10B(2a+d) + n_th -> [11B*] -> 4He + 7Li* unfolding,
-              Path 3: 9Be - n_b -> 8Be(2a) scission across r_e = 2.82 fm.
-  - Exports all optimized geometries & cuts to `trefoil_part2a_memory.json`.
+Evaluates 3D static cluster tournaments, exhaustive 2^(A-1)-1 weakest-link
+graph min-cuts (W_cut), and continuous rearrangement/scission paths:
+  (1) Z = 3 Lithium Ring Tournament (6Li 1+/0+/3+, 7Li, mirror 7Be, 11Li
+      polar vs. outer 2n) and 12C (Closed 3a vs. Hoyle vs. 6d).
+  (2) Z = 4..7 Ring-to-Alpha Crossover (9Be, 10B) and within-family static
+      14C(0+) -> 14N*(trans) -> 14N(1+ cis) rearrangement audit.
+  (3) Continuous 3D Rearrangement & Scission Tracers (14C -> 14N rim climb,
+      10B + n_th -> 4He + 7Li* unfolding, 9Be - n -> 8Be scission) and JSON
+      archive export (`trefoil_part2a_memory.json`).
 """
 
 import json
