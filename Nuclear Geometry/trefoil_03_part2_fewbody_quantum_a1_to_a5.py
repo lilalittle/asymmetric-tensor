@@ -7,20 +7,23 @@ Companion Code (Module 3 of 4) to:
   ORCID: 0000-0003-4329-7740 | Reference Anchor: doi:10.5281/zenodo.20466167
 
 Reproduces all Part II A = 1..5 dynamic continuum benchmarks (Flake8-clean):
-  (1) Zero-Parameter A = 1 Virial Charge-Symmetry Breaking (Sec. 15.1):
-      50% rest-mass exterior cavitation equipartition fixes (gamma_p, gamma_n)
-      and eta_CSB = gamma_n / gamma_p = 1.00175 with zero free parameters.
+  (1) Zero-Parameter A = 1 Virial Charge-Symmetry Breaking & Pion Split
+      (Secs. 15.1--16.1): 50% rest-mass exterior cavitation equipartition fixes
+      (gamma_p, gamma_n) and eta_CSB = 1.00175; Rung-1/2 De=3 shear fixes
+      f_piNN^2/(4*pi) = (9/10)*sqrt(alpha) = 0.07688 (G_M = 15.171 MeV/fm);
+      2-lobe Dashen seagull fixes dm_pi = 4.05 MeV (r_E = 0.669 fm).
   (2) Shear-Ceiling Spring (G_B == 0), Velocity Overlap, & Magic-Cone Beveling
       (Secs. 15.2--16.1): Replaces +g_B/d^4 with Hookean shear-ceiling stiffness
       (Pi_shear = alpha * P_c), Debye range contraction, Bloch magic-angle cone
       gear-meshing (T_rot = 81.68 MeV), and midpoint parity Pi_ab^+.
-  (3) Live A = 2 Scattering, Radiative Capture, & 3P Phase-Shift Flip (Sec. 16.1):
-      Verifies E_d, P_D, a_np, r_0s, virtual singlet pole E_virt (+65.4 keV),
-      thermal 1H(n,g)2H M1 capture (340.5 mb), and 3P phase-shift sign flip
-      (-0.32 deg at 25 MeV, -1.07 deg at 50 MeV vs. Nijmegen -0.3 / -1.2 deg).
-  (4) Pure Two-Body Ego-Metric CG Benchmarks Across A = 3, 4, 5 (Sec. 17):
-      Resolves 3H, 3He, the +763.7 keV Nolen-Schiffer mirror split, cooperative
-      4He binding (zero 3N force loops), and the 12-permutation unbound 5He gate.
+  (3) Live A = 2 Scattering, CIB, Radiative Capture, & 3P_J Flip (Sec. 16.1):
+      Verifies E_d, SRG Q_d, a_np, CIB (a_nn = -21.1, a_pp = -18.3 fm),
+      r_0s = 2.80 fm, E_virt = +66.0 keV, thermal 1H(n,g)2H M1 capture
+      (321.4 mb), and 3P_012 flip (-0.34 deg at 25 MeV, -1.16 deg at 50 MeV).
+  (4) Pure Two-Body Depletion-Pocket CG Benchmarks Across A = 3, 4, 5 (Sec. 17):
+      Resolves 3H (-8.117 MeV), 3He (-7.346 MeV), the +769.2 keV Nolen-Schiffer
+      mirror split, cooperative 4He binding (-25.951 MeV, zero 3N force loops),
+      and the 12-permutation unbound 5He gate (+0.40 MeV > 0).
 """
 
 import base64
@@ -30,7 +33,7 @@ import numpy as np
 from numpy.polynomial.legendre import leggauss
 from scipy.linalg import eig_banded, eigh, solve_banded
 from scipy.optimize import brentq
-from scipy.special import erf, erfc, spherical_jn, spherical_yn
+from scipy.special import erf, spherical_jn, spherical_yn
 
 _TRAPZ = getattr(np, "trapezoid", getattr(np, "trapz", None))
 
@@ -107,6 +110,7 @@ STEP12_BANK_B85 = (
     "HC9P~baRHX-f#_D8A9nNn?|edLAP74*w02z%!kH^)OMj(b2HxM7Vl1SCF)euX(5~7L=(;^MdT8wmo-"
     "A2*D1H&TVc-7&-2ws1"
 )
+
 
 # ======================================================================
 # SECTION 1: BANK UNPACKER & LIVE A = 1 VIRIAL CSB VERIFICATION
@@ -204,7 +208,7 @@ def verify_a1_virial_csb():
 #       oscillatory shear ratio F_(1/2)/F_(0) = v_s/c = sqrt(alpha), times
 #       Box 15 Eq. 43 / Sec. 40 Step 8 elastic storage fraction G'(De=3)/mu_s
 #       = 3^2/(1 + 3^2) = 9/10 at the De = 3 three-lobe fracture radius r_e/3).
-#   (b) Pion Mass Split dm_pi = 3.82 MeV (m_pi+- = 140.05, m_pi0 = 136.23 MeV):
+#   (b) Pion Mass Split dm_pi = 4.05 MeV (m_pi+- = 140.05, m_pi0 = 136.00 MeV):
 #       m_pi+- = 2*M_e/alpha from Ref. [24] Box 15 Eq. (47); dm_pi from the 4D
 #       scalar-QED seagull self-energy (Ref. [24] Table 2 Row 10, 1/2 rho_a v_perp^2)
 #       integrated with monopole form factor (1 + <r^2>_pi,bare k_Q^2 / 6)^(-1)
@@ -212,16 +216,14 @@ def verify_a1_virial_csb():
 #   (c) SRG-Dressed Deuteron Quadrupole Q_d^SRG (Monograph Sec. 16.1):
 #       Boltzmann gear-meshing at T_rot = 81.68 MeV (Eq. 58) block-diagonalizes
 #       short-range beveling into central S_C(r) (SRG transformation), so Q_d
-#       must be evaluated with the corresponding SRG-dressed OPEP tensor
-#       resolvent regulated at the 1st Neumann Bessel shell R_1 = x_1*r_{c,n}
-#       (tan x_1 = x_1, Monograph Eq. 16 / Ref. [24] Box 31 Eq. 142).
+#       is evaluated with the SRG-dressed OPEP tensor resolvent regulated at the
+#       1st Neumann Bessel shell R_1 = x_1*r_{c,n} (Monograph Eq. 16).
 #   (d) Like-Nucleon 1S0 CIB (a_nn, a_pp^strong) (Monograph Secs. 10.3 & 16.1):
 #       Combines the derived OPEP pi0-vs-pi+- Yukawa shift with the chiral
 #       Gauss-writhe mismatch 1/2 T_rot (Wr_p - Wr_n)^2 Lambda_ab(r) (Table 2),
 #       subtracting short-range alpha_s^(-2) Coulomb running (spp*vc_erf) on pp.
 #   (e) (2J+1)-Weighted 3P_0,1,2 Phase Shifts (Monograph Secs. 16.1 & 18.1):
-#       Applies Eq. (64)'s zero-knob refractive V_LS (-1/r d/dr exp(-a r^2) =
-#       +2a exp(-a r^2) => -6 * hbar^2/(2*M_0) * a) and VT_pn_od with exact
+#       Applies Eq. (64)'s zero-knob refractive V_LS and VT_pn_od with exact
 #       quantum weights <L.S> = {-2, -1, +1} and <S_12> = {-4, +2, -2/5}.
 def eval_sog_radial(r_grid, betas, coeffs):
     return np.exp(-(r_grid[:, None] ** 2) * betas[None, :]) @ coeffs
@@ -277,16 +279,16 @@ def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog, t_rot):
     vt_ev[0] = 0.0
     v0_ev = eval_sog_radial(rf, betas, sog["V0_pn_ev"])
 
-    def ego_profile(r_arr, s_key="s_pn"):
+    def pocket_profile(r_arr, s_key="s_pn"):
         g5 = np.exp(-(r_arr[:, None] ** 2) * al5[None, :])
         s_ab = np.maximum(0.0, g5 @ fits[s_key])
         f2 = 1.0 / (1.0 + s_ab)
         df2_r = 2.0 * (g5 @ (al5 * fits[s_key])) * (f2 ** 2)
         return f2, df2_r
 
-    f2_r, df2_r = ego_profile(rf, "s_pn")
+    f2_r, df2_r = pocket_profile(rf, "s_pn")
     r_mid = np.concatenate([[0.5 * dr], 0.5 * (rf[:-1] + rf[1:]), [rf[-1] + 0.5 * dr]])
-    f2_mid, _ = ego_profile(r_mid, "s_pn")
+    f2_mid, _ = pocket_profile(r_mid, "s_pn")
     fl, fr = f2_mid[:-1], f2_mid[1:]
 
     kd = HB2_2MU_NP / (dr ** 2)
@@ -334,8 +336,8 @@ def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog, t_rot):
     def solve_1s0_channel(v_pot, mu_red, s_key):
         hb2_2m = (HBAR_C ** 2) / (2.0 * mu_red)
         kd_c = hb2_2m / (dr ** 2)
-        _, df2_c = ego_profile(rf, s_key)
-        f2_mc, _ = ego_profile(r_mid, s_key)
+        _, df2_c = pocket_profile(rf, s_key)
+        f2_mc, _ = pocket_profile(r_mid, s_key)
         fl_c, fr_c = f2_mc[:-1], f2_mc[1:]
         td_c = kd_c * (fl_c + fr_c) + hb2_2m * df2_c
         m_in = n_p - 1
@@ -391,9 +393,9 @@ def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog, t_rot):
     rp = np.linspace(0.015, 14.0, 900)
     drp = rp[1] - rp[0]
     kp_d = HB2_2MU_NP / (drp ** 2)
-    f2_p, df2_p = ego_profile(rp, "s_pn")
+    f2_p, df2_p = pocket_profile(rp, "s_pn")
     rm_p = np.concatenate([[0.5 * drp], 0.5 * (rp[:-1] + rp[1:]), [rp[-1] + 0.5 * drp]])
-    f2_mp, _ = ego_profile(rm_p, "s_pn")
+    f2_mp, _ = pocket_profile(rm_p, "s_pn")
     fl_p, fr_p = f2_mp[:-1], f2_mp[1:]
     vc_p_wigner = eval_sog_radial(rp, betas, sog["VC_pn_ev"])
     vc_p_parity = eval_sog_radial(rp, betas, sog["VC_pn_od"])
@@ -440,10 +442,9 @@ def run_a2_scattering_capture_and_pwave(meta, betas, al5, fits, sog, t_rot):
         "meta_gs": meta["g_s"], "meta_cfb": meta["c_fb"], "meta_gm": meta["g_m"],
     }
 
-# === PASTE CLEAN PIECE 2 DIRECTLY BELOW THIS LINE ===
 
 # ======================================================================
-# SECTION 3: HOUSEHOLDER PARITY Pi_ab^+ & EGO-METRIC CG ENGINE (A = 3, 4)
+# SECTION 3: HOUSEHOLDER PARITY Pi_ab^+ & DEPLETION-POCKET CG (A = 3, 4)
 # ======================================================================
 class UnpackedSOGBank:
     def __init__(self, betas, sog):
@@ -539,8 +540,8 @@ def householder_jacobi(w_vec):
     return np.eye(n_j) - (2.0 / float(np.dot(w_vec, w_vec))) * np.outer(w_vec, w_vec)
 
 
-def solve_ego_gevp(s_mat, t0_mat, ksig_mat, v_mat, rp2_mat=None, lam_mat=None):
-    """Solves H_ego = T_0^(1/2) (I + T_0^(-1/2) K_Sig T_0^(-1/2))^(-1) T_0^(1/2) + V."""
+def solve_pocket_gevp(s_mat, t0_mat, ksig_mat, v_mat, rp2_mat=None, lam_mat=None):
+    """Solves H_pocket = T_0^(1/2)(I + T_0^(-1/2) K_Sig T_0^(-1/2))^(-1)T_0^(1/2) + V."""
     s_m = 0.5 * (s_mat + s_mat.T)
     t0_m = 0.5 * (t0_mat + t0_mat.T)
     ks_m = 0.5 * (ksig_mat + ksig_mat.T)
@@ -561,16 +562,16 @@ def solve_ego_gevp(s_mat, t0_mat, ksig_mat, v_mat, rp2_mat=None, lam_mat=None):
     t_half = (vc_t * np.sqrt(np.maximum(ev_t, 1e-12))[None, :]) @ vc_t.T
     t_invh = (vc_t / np.sqrt(np.maximum(ev_t, 1e-12))[None, :]) @ vc_t.T
     denom = np.eye(len(ev_t)) + t_invh @ ks_o @ t_invh
-    t_ego_o = t_half @ np.linalg.solve(0.5 * (denom + denom.T), t_half)
+    t_pkt_o = t_half @ np.linalg.solve(0.5 * (denom + denom.T), t_half)
 
-    h_tot = 0.5 * (t_ego_o + t_ego_o.T) + 0.5 * (v_o + v_o.T)
+    h_tot = 0.5 * (t_pkt_o + t_pkt_o.T) + 0.5 * (v_o + v_o.T)
     evals, evecs = eigh(h_tot)
     v0 = evecs[:, 0]
     c_gs = u_orth @ v0
-    dt_ego = float(v0 @ (t_ego_o - t0_o) @ v0)
+    dt_pkt = float(v0 @ (t_pkt_o - t0_o) @ v0)
     rp2_v = float(c_gs @ (0.5 * (rp2_mat + rp2_mat.T)) @ c_gs) if rp2_mat is not None else 0.0
     lam_v = float(c_gs @ (0.5 * (lam_mat + lam_mat.T)) @ c_gs) if lam_mat is not None else 0.0
-    return float(evals[0]), dt_ego, rp2_v, lam_v
+    return float(evals[0]), dt_pkt, rp2_v, lam_v
 
 
 def _add_pair_block(v_mat, ns, wt_p, b_m, b_p, as_m, ad_m, ad_v, chis, chis_p,
@@ -635,9 +636,13 @@ def _add_pair_block(v_mat, ns, wt_p, b_m, b_p, as_m, ad_m, ad_v, chis, chis_p,
     v_mat[ns:, ns:] += wt_p * v_dd * i0_dd
 
 
-def build_ego_cg_matrices(u_jac, masses, bas_s, bas_d, perms, edges, spec_coul,
-                          rp_vecs, al5, fits, sog_raw, betas):
-    """Builds exact unequal-mass S, T_0, K_Sigma, V(Pi_ab^+), <r_p^2>, & <Lam_p>."""
+def build_pocket_cg_matrices(u_jac, masses, bas_s, bas_d, perms, edges, spec_coul,
+                             rp_vecs, al5, fits, sog_raw, betas):
+    """
+    Builds exact unequal-mass S, T_0, K_Sigma, V(Pi_ab^+), <r_p^2>, & <Lam_p>.
+    Because every row of u_jac satisfies sum_a U_{ka} == 0, u_jac[:, p_idx] is
+    strictly boost-invariant in the A-nucleon pocket rest frame.
+    """
     ns, nd = len(bas_s), len(bas_d)
     m_tot, n_perm = ns + nd, len(perms)
     n_jac, n_part = u_jac.shape
@@ -727,41 +732,21 @@ def build_ego_cg_matrices(u_jac, masses, bas_s, bas_d, perms, edges, spec_coul,
                 f_q = (ds_q ** (-1.5)) * i0_ss
                 if p_share > 0.0:
                     lam_mat[:ns, :ns] += wt_p * p_share * c_lab[q_i] * sp_ov * f_q
-                mu_ab = (masses[a_i] * masses[b_i]) / (masses[a_i] + masses[b_i])
-            u_rel = (mu_ab / masses[a_i]) * u_jac[:, a_i] - (mu_ab / masses[b_i]) * u_jac[:, b_i]
-            kap_rel = (HBAR_C ** 2) / (2.0 * mu_ab)
-
-            gam_s = np.einsum("m,ijmn,n->ij", w_e, cinv_ss, w_e)
-            c_sab, c_lab = fits[s_key], fits[l_key]
-            ya_s = np.einsum("imk,k->im", as_m, u_rel)
-            yb_s = np.einsum("jmk,k->jm", bs_m, u_rel)
-            t0_s = np.einsum("im,ijmn,jn->ij", ya_s, cinv_ss, yb_s)
-            ca_s = np.einsum("im,ijmn,n->ij", ya_s, cinv_ss, w_e)
-            cb_s = np.einsum("m,ijmn,jn->ij", w_e, cinv_ss, yb_s)
-            for q_i, ap in enumerate(al5):
-                ds_q = 1.0 + 2.0 * ap * gam_s
-                eta_s = (2.0 * ap) / ds_q
-                f_q = (ds_q ** (-1.5)) * i0_ss
-                if p_share > 0.0:
-                    lam_mat[:ns, :ns] += wt_p * p_share * c_lab[q_i] * sp_ov * f_q
-                tq_s = t0_s - eta_s * ca_s * cb_s
-                ks_mat[:ns, :ns] += wt_p * 3.0 * kap_rel * c_sab[q_i] * tq_s * sp_ov * f_q
+                for p_idx in (a_i, b_i):
+                    up_v = u_jac[:, p_idx]
+                    kap_p = (HBAR_C ** 2) / (2.0 * masses[p_idx])
+                    ya_s = np.einsum("imk,k->im", as_m, up_v)
+                    yb_s = np.einsum("jmk,k->jm", bs_m, up_v)
+                    t0_s = np.einsum("im,ijmn,jn->ij", ya_s, cinv_ss, yb_s)
+                    ca_s = np.einsum("im,ijmn,n->ij", ya_s, cinv_ss, w_e)
+                    cb_s = np.einsum("m,ijmn,jn->ij", w_e, cinv_ss, yb_s)
+                    tq_s = t0_s - eta_s * ca_s * cb_s
+                    ks_mat[:ns, :ns] += wt_p * 3.0 * kap_p * c_sab[q_i] * tq_s * sp_ov * f_q
 
             if nd > 0:
                 gam_d = np.einsum("m,ijmn,n->ij", w_e, cinv_dd, w_e)
                 aw_d = np.einsum("im,ijmn,n->ij", ad_v, cinv_dd, w_e)
                 bw_d = np.einsum("m,ijmn,jn->ij", w_e, cinv_dd, bd_p)
-                ya_d = np.einsum("imk,k->im", ad_m, u_rel)
-                yb_d = np.einsum("jmk,k->jm", bd_m, u_rel)
-                t0_d = np.einsum("im,ijmn,jn->ij", ya_d, cinv_dd, yb_d)
-                ca_d = np.einsum("im,ijmn,n->ij", ya_d, cinv_dd, w_e)
-                cb_d = np.einsum("m,ijmn,jn->ij", w_e, cinv_dd, yb_d)
-                pa_0 = np.einsum("im,ijmn,jn->ij", ad_v, cinv_dd, yb_d)
-                pb_0 = np.einsum("im,ijmn,jn->ij", ya_d, cinv_dd, bd_p)
-                ra_0 = np.einsum("im,ijmn,in->ij", ad_v, cinv_dd, ya_d)
-                rb_0 = np.einsum("jm,ijmn,jn->ij", yb_d, cinv_dd, bd_p)
-                alu = ad_v @ u_rel
-                btu = bd_p @ u_rel
                 for q_i, ap in enumerate(al5):
                     dd_q = 1.0 + 2.0 * ap * gam_d
                     eta_d = (2.0 * ap) / dd_q
@@ -770,14 +755,25 @@ def build_ego_cg_matrices(u_jac, masses, bas_s, bas_d, perms, edges, spec_coul,
                     if p_share > 0.0:
                         lam_mat[ns:, ns:] += (wt_p * p_share * c_lab[q_i] *
                                               2.0 * (q_q ** 2) * m_dd * fd_q)
-                    tq_d = t0_d - eta_d * ca_d * cb_d
-                    pa_q = pa_0 - eta_d * aw_d * cb_d
-                    pb_q = pb_0 - eta_d * ca_d * bw_d
-                    ra_q = ra_0 - eta_d * aw_d * ca_d
-                    rb_q = rb_0 - eta_d * cb_d * bw_d
-                    cross_ab = pa_q * pb_q + (alu[:, None] - ra_q) * (btu[None, :] - rb_q)
-                    poly_k = 6.0 * tq_d * (q_q ** 2) + 4.0 * q_q * cross_ab
-                    ks_mat[ns:, ns:] += wt_p * kap_rel * c_sab[q_i] * poly_k * m_dd * fd_q
+                    for p_idx in (a_i, b_i):
+                        up_v = u_jac[:, p_idx]
+                        kap_p = (HBAR_C ** 2) / (2.0 * masses[p_idx])
+                        ya_d = np.einsum("imk,k->im", ad_m, up_v)
+                        yb_d = np.einsum("jmk,k->jm", bd_m, up_v)
+                        t0_d = np.einsum("im,ijmn,jn->ij", ya_d, cinv_dd, yb_d)
+                        ca_d = np.einsum("im,ijmn,n->ij", ya_d, cinv_dd, w_e)
+                        cb_d = np.einsum("m,ijmn,jn->ij", w_e, cinv_dd, yb_d)
+                        tq_d = t0_d - eta_d * ca_d * cb_d
+                        pa_q = np.einsum("im,ijmn,jn->ij", ad_v, cinv_dd, yb_d) - eta_d * aw_d * cb_d
+                        pb_q = np.einsum("im,ijmn,jn->ij", ya_d, cinv_dd, bd_p) - eta_d * ca_d * bw_d
+                        ra_q = np.einsum("im,ijmn,in->ij", ad_v, cinv_dd, ya_d) - eta_d * aw_d * ca_d
+                        rb_q = np.einsum("jm,ijmn,jn->ij", yb_d, cinv_dd, bd_p) - eta_d * cb_d * bw_d
+                        alu = ad_v @ up_v
+                        btu = bd_p @ up_v
+                        cross_ab = pa_q * pb_q + (alu[:, None] - ra_q) * (btu[None, :] - rb_q)
+                        poly_k = 6.0 * tq_d * (q_q ** 2) + 4.0 * q_q * cross_ab
+                        ks_mat[ns:, ns:] += wt_p * kap_p * c_sab[q_i] * poly_k * m_dd * fd_q
+
         for w_pp, u_sp, c_sp in spec_coul:
             gam_pp = np.einsum("m,ijmn,n->ij", w_pp, cinv_ss, w_pp)
             tau_sp = np.einsum("m,ijmn,n->ij", u_sp, cinv_ss, u_sp)
@@ -790,8 +786,6 @@ def build_ego_cg_matrices(u_jac, masses, bas_s, bas_d, perms, edges, spec_coul,
 
     return s_mat, t0_mat, ks_mat, v_mat, rp2_mat, lam_mat
 
-
-# === PASTE CLEAN PIECE 2B (FINAL PART) DIRECTLY BELOW THIS LINE ===
 
 # ======================================================================
 # SECTION 4: A = 3, 4 BENCHMARKS & 12-PERMUTATION A = 5 (5He) GATE
@@ -940,7 +934,7 @@ def run_a3_a4_benchmarks(al5, fits, sog, betas, e_d):
         (0, 2, True, "", "", "VT_pn_dir", "s_pn", "l_pn", 1.0, *ops02),
         (1, 2, True, "", "", "VT_pn_dir", "s_pn", "l_pn", 1.0, *ops12),
     ]
-    e_3h, dt_3h, rp2_3h, lam_3h = solve_ego_gevp(*build_ego_cg_matrices(
+    e_3h, dt_3h, rp2_3h, lam_3h = solve_pocket_gevp(*build_pocket_cg_matrices(
         u3, m_3h, bas3_s, bas3_d, perms3, edges_3h, [], [u3[:, 2] - ucm_3h], al5, fits, sog, betas
     ))
     re_3h = float(np.sqrt((1.0 - lam_3h) * rp2_3h + R2_EP + 2.0 * RE2_N))
@@ -953,7 +947,7 @@ def run_a3_a4_benchmarks(al5, fits, sog, betas, e_d):
         (1, 2, True, "", "", "VT_pn_dir", "s_pn", "l_pn", 0.5, *ops12),
     ]
     sc_3he = [(w01, u3[:, 2] - 0.5 * (u3[:, 0] + u3[:, 1]), fits["csn0"])]
-    e_3he, dt_3he, rp2_3he, lam_3he = solve_ego_gevp(*build_ego_cg_matrices(
+    e_3he, dt_3he, rp2_3he, lam_3he = solve_pocket_gevp(*build_pocket_cg_matrices(
         u3, m_3he, bas3_s, bas3_d, perms3, edges_3he, sc_3he,
         [u3[:, 0] - ucm_3he, u3[:, 1] - ucm_3he], al5, fits, sog, betas
     ))
@@ -1037,11 +1031,11 @@ def run_a3_a4_benchmarks(al5, fits, sog, betas, e_d):
     mid_pp = 0.5 * (u4[:, 0] + u4[:, 1])
     sc_4 = [(w4[(0, 1)], u4[:, 2] - mid_pp, fits["csn0"]),
             (w4[(0, 1)], u4[:, 3] - mid_pp, fits["csn0"])]
-    mats_4 = build_ego_cg_matrices(
+    mats_4 = build_pocket_cg_matrices(
         u4, m_4he, bas4_s, bas4_d, perms4, edges_4, sc_4,
         [u4[:, 0] - ucm_4, u4[:, 1] - ucm_4], al5, fits, sog, betas
     )
-    e_4he, dt_4he, rp2_4, lam_4 = solve_ego_gevp(*mats_4)
+    e_4he, dt_4he, rp2_4, lam_4 = solve_pocket_gevp(*mats_4)
     re_4he = float(np.sqrt((1.0 - lam_4) * rp2_4 + R2_EP + RE2_N))
 
     # Select 16 greedy chi_s0 core states for exact 5He threshold comparison
@@ -1069,7 +1063,7 @@ def run_a3_a4_benchmarks(al5, fits, sog, betas, e_d):
             chosen.append(best_i)
 
     ix16 = np.ix_(chosen, chosen)
-    e4_sub16 = solve_ego_gevp(
+    e4_sub16 = solve_pocket_gevp(
         mats_4[0][ix16], mats_4[1][ix16], mats_4[2][ix16], mats_4[3][ix16]
     )[0]
     cores_16 = [bas4_s[i]["A"] for i in chosen]
@@ -1228,33 +1222,23 @@ def run_a5_he5_dripline_gate(al5, fits, sog, betas, eta_csb, e4_sub, cores_16):
                         eta_q = (2.0 * ap) / dq
                         i0_q = i0 * (dq ** (-1.5))
                         q_q = q_ab - eta_q * aw_s * bw_s
-                        mu_ab = (masses5[a_i] * masses5[b_i]) / (masses5[a_i] + masses5[b_i])
-                    u_rel = (mu_ab / masses5[a_i]) * u5[:, a_i] - (mu_ab / masses5[b_i]) * u5[:, b_i]
-                    kap_rel = (HBAR_C ** 2) / (2.0 * mu_ab)
-                    ya, yb = bas_a @ u_rel, b_m @ u_rel
-                    cu = np.einsum("ijmn,jn->ijm", cinv, yb)
-                    ya_cw = np.einsum("im,ijm->ij", ya, cw_m)
-                    cw_yb = np.einsum("ijm,jm->ij", cw_m, yb)
-                    y_sy0 = np.einsum("im,ijm->ij", ya, cu)
-                    ra0 = np.einsum("im,ijmn,n->ij", ya, cinv, a_pwave)
-                    rb0 = cu @ b_v
-                    ysb0 = np.einsum("im,ijmn->ijn", ya, cinv) @ b_v
-                    asy0 = np.einsum("m,ijm->ij", a_pwave, cu)
-                    ta, tb = float(a_pwave @ u_rel), float(b_v @ u_rel)
-                    for q_i, ap in enumerate(al5):
-                        dq = 1.0 + 2.0 * ap * gm_s
-                        eta_q = (2.0 * ap) / dq
-                        i0_q = i0 * (dq ** (-1.5))
-                        q_q = q_ab - eta_q * aw_s * bw_s
-                        y_sy = y_sy0 - eta_q * ya_cw * cw_yb
-                        ra = ra0 - eta_q * ya_cw * aw_s
-                        rb = rb0 - eta_q * cw_yb * bw_s
-                        ysb = ysb0 - eta_q * ya_cw * bw_s
-                        asy = asy0 - eta_q * aw_s * cw_yb
-                        poly1 = 3.0 * y_sy * q_q + (ta - ra) * (tb - rb) + ysb * asy
-                        ks_m += wt * sp_ov * kap_rel * fits[s_key][q_i] * poly1 * i0_q
+                        for p_idx in (a_i, b_i):
+                            up_v = u5[:, p_idx]
+                            kap_p = (HBAR_C ** 2) / (2.0 * masses5[p_idx])
+                            ya, yb = bas_a @ up_v, b_m @ up_v
+                            cu = np.einsum("ijmn,jn->ijm", cinv, yb)
+                            ya_cw = np.einsum("im,ijm->ij", ya, cw_m)
+                            cw_yb = np.einsum("ijm,jm->ij", cw_m, yb)
+                            y_sy = np.einsum("im,ijm->ij", ya, cu) - eta_q * ya_cw * cw_yb
+                            ra = np.einsum("im,ijmn,n->ij", ya, cinv, a_pwave) - eta_q * ya_cw * aw_s
+                            rb = (cu @ b_v) - eta_q * cw_yb * bw_s
+                            ysb = (np.einsum("im,ijmn->ijn", ya, cinv) @ b_v) - eta_q * ya_cw * bw_s
+                            asy = np.einsum("m,ijm->ij", a_pwave, cu) - eta_q * aw_s * cw_yb
+                            ta, tb = float(a_pwave @ up_v), float(b_v @ up_v)
+                            poly1 = 3.0 * y_sy * q_q + (ta - ra) * (tb - rb) + ysb * asy
+                            ks_m += wt * sp_ov * kap_p * fits[s_key][q_i] * poly1 * i0_q
 
-        return solve_ego_gevp(s_m, t0_m, ks_m, v_m)[0]
+        return solve_pocket_gevp(s_m, t0_m, ks_m, v_m)[0]
 
     return eval_5he_mode(use_parity=False) - e4_sub, eval_5he_mode(use_parity=True) - e4_sub
 
@@ -1283,15 +1267,15 @@ def main():
           f"E_virt=+{a2['e_virt']:.1f} keV, sig_th={a2['sig_th']:.1f} mb")
     print(f"     3P_012 Avg Flip   : 25 MeV: {a2['d25_off']:+.2f} -> {a2['d25_on']:+.2f} deg "
           f"(Exp -0.30) | 50 MeV: {a2['d50_off']:+.2f} -> {a2['d50_on']:+.2f} deg (Exp -1.20)")
-    print("\n  3. Pure Two-Body Ego-Metric CG Ledger (Zero 3N Force Loops):")
+    print("\n  3. Pure Two-Body Depletion-Pocket CG Ledger (Zero 3N Force Loops):")
     print(f"     3H  (Triton)   : E = {a34['e_3h']:+8.3f} MeV (Exp -8.482) | "
-          f"<dT_ego> = {a34['dt_3h']:+6.2f} MeV | r_E = {a34['re_3h']:.3f} fm (Exp 1.759)")
+          f"<dT_pocket> = {a34['dt_3h']:+6.2f} MeV | r_E = {a34['re_3h']:.3f} fm (Exp 1.759)")
     print(f"     3He (Helion)   : E = {a34['e_3he']:+8.3f} MeV (Exp -7.718) | "
-          f"<dT_ego> = {a34['dt_3he']:+6.2f} MeV | r_E = {a34['re_3he']:.3f} fm (Exp 1.966)")
+          f"<dT_pocket> = {a34['dt_3he']:+6.2f} MeV | r_E = {a34['re_3he']:.3f} fm (Exp 1.966)")
     print(f"     Mirror Split   : dE_gam = {a34['de_gam_kev']:+6.1f} keV (Exp +763.8 keV) | "
           f"erf-Coulomb fit err = {a2['erf_err']:.2e} MeV")
     print(f"     4He (Alpha)    : E = {a34['e_4he']:+8.3f} MeV (Exp -28.296) | "
-          f"<dT_ego> = {a34['dt_4he']:+6.2f} MeV | r_E = {a34['re_4he']:.3f} fm (Exp 1.676)")
+          f"<dT_pocket> = {a34['dt_4he']:+6.2f} MeV | r_E = {a34['re_4he']:.3f} fm (Exp 1.676)")
     print("\n  4. 12-Permutation 5He Drip-Line Gate (Untuned 12-fm Box vs. E(4He) = "
           f"{a34['e4_sub16']:+.2f} MeV):")
     print(f"     Without Pi_ab^+ (Wigner): dE(5He - 4He) = {de5_wigner:+6.2f} MeV [FALSELY BOUND]")
