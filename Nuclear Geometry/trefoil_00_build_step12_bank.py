@@ -16,7 +16,7 @@ five CODATA constants (HBAR_C, ALPHA, M_P, M_N, M_E) and r_Ep = 0.8195 fm
   (3) 16-state Bloch magic-angle cone (theta_m = 54.7356 deg) x C_3 rotor
       ensemble (Eq. 45) for S = 1 (<3 s_a.s_b> = +1, <S_12> = 2 P_2(mu)) and
       antiparallel S = 0 (<3 s_a.s_b> = -3).
-  (4) Sturm-Liouville Ego-Metric A = 2 calibration of (G_S, C_FB) at G_M = 15,
+  (4) Sturm-Liouville Ego-Metric A = 2 calibration of (G_S, C_FB) at G_M = 15.171 MeV/fm,
       asymptotically clamped 28-Gaussian SOG fit on [0, 28] fm, and export.
 """
 
@@ -528,6 +528,7 @@ def calibrate_pack_and_verify(eta_csb, al5, fits, d_grid, ch):
         "d25_off": d25_off, "d25_on": d25_on, "d50_off": d50_off, "d50_on": d50_on,
         "max_rms": max_rms, "nuc_dict": nuc_dict,
     }
+
 
 def main():
     t0 = time.time()
