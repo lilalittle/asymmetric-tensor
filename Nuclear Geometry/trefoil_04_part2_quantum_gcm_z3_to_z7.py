@@ -8,7 +8,7 @@ Companion Code (Module 4 of 4) to:
 
 Implements the Asymmetric Metric-Tensor (AMT) compliance law directly across
 Z = 3..7 (A = 4..14) with zero retuned Hamiltonian parameters (Flake8-clean):
-  * Metric Depletion Identity (AMT Secs. 2 & 4.1): Dimensionless Cauchy stress
+- Metric Depletion Identity (AMT Secs. 2 & 4.1): Dimensionless Cauchy stress
     Sigma = S_ii - 1 = alpha_s^(-2) - 1 fixes scalar admittance alpha_s^2 =
     (1 + Sigma)^(-1) and bounded Almansi load Lambda = Sigma / (1 + Sigma).
   (1) Multi-Width AQCM / Coupled-Mode Wavepacket Engine (b_i != b_j, N_q = 1..8):
@@ -25,9 +25,9 @@ Z = 3..7 (A = 4..14) with zero retuned Hamiltonian parameters (Flake8-clean):
       bent a--n--a V-hinge in 9Be (S_n > 0 at converged quadrature) while 8Be
       remains spontaneously unbound (S_weak < 0), resolves 10B 3+ < 1+, pairs
       the 1S0 dineutron cap in 14C, and locks the 14C -> 14N beta-decay doorway.
-  (4) Volumetric-Strain Gamma Meter (dI_Lambda) & Lab Spectroscopy Ledger:
-      Computes recoil-corrected laboratory photon energies E_gam_lab [keV],
-      residuals vs. experiment, pair-production escape energies, and E0/2a gates.
+  (4) Volumetric-Strain Gamma Meter (dI_Lambda), Lab Spectroscopy, & Plebanski
+      B(E2): Computes recoil-corrected laboratory photon energies E_gam_lab,
+      pair-production escape energies, E0/2a gates, and cavity B(E2) strengths.
 """
 
 import base64
@@ -876,7 +876,6 @@ def solve_hw_spectrum(n_mat, h_base_mat, vls_mat, rp2_mat, ilam_mat, n_p, n_n, s
     vls_v = float(np.real(c_st.conj() @ vl_h @ c_st))
     return float(evals[idx]), re_lab, vls_v, ilam_v
 
-# === PASTE BITE 4 PART 3 OF 3 BELOW THIS LINE ===
 
 def make_2alpha_dumbbell(r_aa):
     return np.array([
@@ -915,6 +914,23 @@ def make_magic_aqcm_3alpha(r_tri, q_shift):
         sp_list.append(np.array([ch, 1.0j * np.exp(1.0j * ph) * sh], complex))
         sp_list.append(np.array([1.0j * np.exp(-1.0j * ph) * sh, ch], complex))
     return np.array(pts, complex), np.array(sp_list, complex)
+
+
+def make_12c_bound_cfgs(bc):
+    """Bound 12C AQCM + 3a configurations including compact 0p_{3/2} closure."""
+    up = np.array([1.0, 0.0], complex)
+    dn = np.array([0.0, 1.0], complex)
+    sp_6 = np.array([up, dn, up, dn, up, dn])
+    b6_c = np.full(6, bc)
+    cfgs = []
+    for r, q, bw in [(0.65, 0.26, 1.35), (0.95, 0.20, 1.37),
+                     (1.05, 0.15, bc), (1.55, 0.12, bc), (2.20, 0.09, bc)]:
+        zq, sq = make_magic_aqcm_3alpha(r, q)
+        b6_w = np.full(6, bw)
+        cfgs.append((zq, b6_w, sq, zq.copy(), b6_w.copy(), sq.copy()))
+    for r in (1.25, 1.90, 2.65):
+        cfgs.append((make_3alpha_ring(r), b6_c, sp_6, make_3alpha_ring(r), b6_c, sp_6))
+    return cfgs
 
 
 def make_nd_ring(n_d, r_ring, dz_alt=0.32):
@@ -1137,7 +1153,9 @@ def main():
     )
     e9_gs, re9_gs, _, il9_gs = solve_hw_spectrum(*m9_gs, 4, 5, 0)
 
-    # 10B(3+ gs, 1+ exc): Cis 2a + multi-width d halo spanning pocket to S-wave tail
+    # 10B(3+ gs, 1+ exc): Cis 2a + multi-width d halo + AQCM (0p_3/2)^2_{J=1} subshell
+    chi_m12 = np.array([np.sqrt(1.0 / 3.0), np.sqrt(2.0 / 3.0)], complex)
+    sp_5_j1n = np.array([up, dn, up, dn, chi_m12])
     cfgs_10b = [
         (np.vstack([make_2alpha_dumbbell(r), [[xd, 0.0, -zd]]]), np.append(b4_c, bd), sp_5,
          np.vstack([make_2alpha_dumbbell(r), [[xd, 0.0, +zd]]]), np.append(b4_c, bd), sp_5)
@@ -1148,6 +1166,12 @@ def main():
          np.append(b4_c, 1.95), sp_5,
          np.vstack([make_2alpha_dumbbell(4.10), [[2.20, 0.0, +0.80]]]),
          np.append(b4_c, 1.95), sp_5)
+    ] + [
+        (np.vstack([make_2alpha_dumbbell(r).astype(complex), [[xd, +1.0j * qv, 0.0]]]),
+         np.append(b4_c, bv), sp_5,
+         np.vstack([make_2alpha_dumbbell(r).astype(complex), [[xd, -0.5j * qv, +0.35]]]),
+         np.append(b4_c, bv), sp_5_j1n)
+        for r, xd, qv, bv in [(1.85, 0.95, 0.30, bc), (2.45, 1.25, 0.24, 1.65)]
     ]
     m10_3p, m10_1p = build_gcm(
         eng, cfgs_10b, ["gen"] * len(cfgs_10b),
@@ -1158,15 +1182,8 @@ def main():
     print(f"[Stage 2/3 | +{time.time() - t0:5.2f}s] Z=4,5 (8Be, 9Be, 10B) done...",
           flush=True)
 
-    # Z=6, 7: 12C (3D magic-angle AQCM + 3a rings + 6-coord 8Be+a Hoyle path)
-    cfgs_12c_bnd = [
-        (zq, b6_c, sq, zq.copy(), b6_c.copy(), sq.copy())
-        for r, q in [(1.05, 0.15), (1.55, 0.12), (2.20, 0.09)]
-        for zq, sq in [make_magic_aqcm_3alpha(r, q)]
-    ] + [
-        (make_3alpha_ring(r), b6_c, sp_6, make_3alpha_ring(r), b6_c, sp_6)
-        for r in (1.25, 1.90, 2.65)
-    ]
+    # Z=6, 7: 12C (compact + ring 3D magic-angle AQCM + 6-coord 8Be+a Hoyle path)
+    cfgs_12c_bnd = make_12c_bound_cfgs(bc)
     nb_12 = len(cfgs_12c_bnd)
     cfgs_hoyle = []
     for d_8be in (2.45, 3.85, 5.40):
@@ -1601,14 +1618,7 @@ def run_be2_amt_probe():
     q_sh = q2_slater_batch(c_sh, c_sh, z_ang, z_ang, z_ang, np.array([1.0]), [0])[0][0][0]
 
     # 2. 12C(2+_1 -> 0+_1) + Reciprocity Check 5*B(E2; 2->0) == B(E2; 0->2)
-    cfgs_12 = [
-        (zq, b6_c, sq, zq.copy(), b6_c.copy(), sq.copy())
-        for r, q in [(1.05, 0.15), (1.55, 0.12), (2.20, 0.09)]
-        for zq, sq in [make_magic_aqcm_3alpha(r, q)]
-    ] + [
-        (make_3alpha_ring(r), b6_c, sp_6, make_3alpha_ring(r), b6_c, sp_6)
-        for r in (1.25, 1.90, 2.65)
-    ]
+    cfgs_12 = make_12c_bound_cfgs(bc)
     n12 = len(cfgs_12)
     m12_0, m12_2 = build_gcm(
         eng, cfgs_12, ["c3"] * n12,
