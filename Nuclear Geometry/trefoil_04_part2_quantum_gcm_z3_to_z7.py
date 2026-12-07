@@ -1873,21 +1873,24 @@ def main():
         )
         v2a[u] = float(np.real(np.sum(w8_0 * (hc3 + dtb + dgs + vl)) /
                                np.sum(w8_0 * ns))) - 2.0 * e_4he
-    v2a -= v2a[-1]
+    v2a -= (v2a[-1] - e2_4 / r8_h[-1])
 
     xg_h, wg_h = leggauss(40)
     th_h, dth_w = 0.25 * np.pi * (xg_h + 1.0), 0.25 * np.pi * wg_h
-    k_modes = (0, 2, 4, 6)
+    k_modes = (0, 4, 6)
     phi_k = np.array([
         np.sin(2.0 * (km // 2 + 1) * th_h) /
         np.sqrt(float(np.sum(dth_w * (np.sin(2.0 * (km // 2 + 1) * th_h) ** 2))))
         for km in k_modes
     ])
     cas_k = np.array([(km + 1.5) * (km + 2.5) for km in k_modes])
-    n_rho, drho = 180, 12.5 / 180.0
+    n_rho, drho = 180, 20.0 / 180.0
     rho_g = (np.arange(n_rho) + 0.5) * drho
-    v_pair_g = 3.0 * np.interp(np.sqrt(2.0) * rho_g[:, None] * np.sin(th_h)[None, :],
-                               r8_h, v2a, left=v2a[0], right=0.0)
+    r_pair = np.sqrt(2.0) * rho_g[:, None] * np.sin(th_h)[None, :]
+    v_pair_g = 3.0 * np.where(
+        r_pair <= r8_h[-1], np.interp(r_pair, r8_h, v2a, left=v2a[0]),
+        e2_4 / np.maximum(r_pair, 1e-3),
+    )
     v_kk = np.einsum("ai,ri,bi,i->rab", phi_k, v_pair_g, phi_k, dth_w)
     hb2_2ma = (HBAR_C ** 2) / (2.0 * (2.0 * M_P + 2.0 * M_N + e_4he))
     nk_h = len(k_modes)
@@ -1902,7 +1905,7 @@ def main():
             off = -hb2_2ma / (drho ** 2) * np.eye(nk_h)
             h_hyp[b0:b0 + nk_h, b1:b1 + nk_h] = off
             h_hyp[b1:b1 + nk_h, b0:b0 + nk_h] = off
-    e_hoyle_3a = 3.0 * e_4he + float(eigh(h_hyp)[0][1])
+    e_hoyle_3a = 3.0 * e_4he + float(eigh(h_hyp)[0][0])
     print(f"[Stage 1/4 | +{time.time() - t0:5.1f}s] Checks, 8Be WKB, & Hoyle Jacobi done...",
           flush=True)
 
