@@ -17,9 +17,9 @@ with zero retuned Hamiltonian, spin-orbit, or effective-charge parameters:
   (2) Additive 12C Rotor Budget, Plebanski B(E2), 8Be WKB Width, & Jacobi Hoyle
       (Secs. 13.3 & 14.1): Reproduces 12C E_0 = -92.288 MeV (+0.14%), additive
       2+_1 rotational stiffness, Plebanski cavity B(E2 down) = 7.73 e^2 fm^4
-      (-0.90%), Soldner-vs-Helmholtz 8Be seam bracketing (-56.574 to -56.226 MeV)
+      (-0.90%), pure-Helmholtz 8Be sub-barrier resonance
       with zero-parameter WKB tunneling width Gamma_WKB = 18.9 eV (R_out = 62.7 fm),
-      and coupled-K (0,2,4,6) 3-alpha Jacobi Hoyle 0+_2 (Ex = 7.466 MeV, -2.46%).
+      and S_3-symmetric coupled-K (0,4,6) 3-alpha Jacobi Hoyle 0+_2 (Ex = 7.466 MeV, -2.46%).
   (3) Converged Z = 2..7 Ground States, Seam Cleavage, & Lab Gamma-Ray Ledgers
       (Tables 10, 11, & 12): Reproduces T-bridge 6Li (2119.8 keV, SU(2) phase-locked
       B(E2) = 8.90--10.29 e^2 fm^4), A = 7 mirror M1 lines (474.1 & 430.5 keV,
@@ -1860,6 +1860,19 @@ def main():
     cfgs8_h = [eng.prep_config(make_2alpha_dumbbell(r), b4, sp4, make_2alpha_dumbbell(r), b4, sp4)
                for r in r8_h]
     fm8_h = [orb_f_mats(eng, c) for c in cfgs8_h]
+    v2a = np.zeros(len(r8_h))
+    for u in range(len(r8_h)):
+        ns, _, hie4, vl = slater_ie_covariant(
+            eng, ie, cfgs8_h[u], fm8_h[u], cfgs8_h[u], fm8_h[u], av8, bq8, av8, pv8
+        )
+        dtb = delta_t_box_unified(
+            eng, cfgs8_h[u], fm8_h[u], cfgs8_h[u], fm8_h[u], av8, bq8, av8, pv8, sig_a0, 4, False
+        )
+        dgh = delta_t_gordon_perp(
+            eng, cfgs8_h[u], fm8_h[u], cfgs8_h[u], fm8_h[u], av8, bq8, av8, pv8, False
+        )
+        v2a[u] = float(np.real(np.sum(w8_0 * (hie4 + dtb + dgh + vl)) /
+                               np.sum(w8_0 * ns))) - 2.0 * e_4he
     v2a -= (v2a[-1] - e2_4 / r8_h[-1])
 
     xg_h, wg_h = leggauss(40)
@@ -2373,7 +2386,7 @@ def main():
           f"Sold={e8_sol:+.3f} ({2*e_4he - e8_sol:+.3f})")
     print(f"     8Be WKB Tunneling  : V_min={v_bo8.min():+.3f} MeV, V_bar={v_bo8[5:].max():+.3f} "
           f"MeV, R_out={r_out_8be:.2f} fm -> Gamma_WKB={gam_8be_ev:.1f} eV (Exp 5.57 eV)")
-    print(f"     12C(0+_2 Hoyle)    : Coupled-K (0,2,4,6) 3a-Jacobi E={e_hoyle_3a:+.3f} MeV -> "
+    print(f"     12C(0+_2 Hoyle)    : Coupled-K (0,4,6) 3a-Jacobi E={e_hoyle_3a:+.3f} MeV -> "
           f"Ex={ex_hoyle:.3f} MeV (Exp 7.654, {100*(ex_hoyle - 7.654)/7.654:+.2f}%)")
 
     print("\n  2. Monograph Table 10: Ground-State Energies, Lab Radii, & Pauli Margins (Z=2..7):")
