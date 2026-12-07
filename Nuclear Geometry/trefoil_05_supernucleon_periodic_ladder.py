@@ -601,8 +601,9 @@ def prep_su4_cfg(eng, centers_raw, b_w=1.43):
 #         z=-1.75s 3-fold hollow neck) + C_3-exact (6,5,6) O(3) grid wins 20Ne
 #         by +7.74 MeV over D_3h (E_C3=-160.58, E_LOCV4=-161.87 vs -160.65 exp).
 # [M11-14] Bounded degree-4 LOCV polynomial saturation E_LOCV4 (#105) matches
-#         4He (-28.243248 MeV) to 15 digits, lands 56Ni near -484.00 MeV exp,
-#         and preserves Stage 3B Sigma_surf(2p) < 0.3647 (B_2p UNBOUND).
+#         4He (-28.243248 MeV) to 15 digits, lands 56Ni at E_C3=-480.28 /
+#         E_LOCV4=-490.55 MeV (vs -484.00 exp), and restores Stage 3B Borromean
+#         gate Sigma_surf(2p) = 0.351 < 0.3647 (B_2p UNBOUND, B_2n BOUND).
 # =============================================================================
 
 _TOURNAMENT_WINNERS = {}
@@ -1051,7 +1052,7 @@ def run_stage2_macro_cores(eng, use_gcm=False):
         ("36Ar",  9, (2.18, 2.32, 2.48), -306.717, 3.390),
         ("40Ca", 10, (2.32, 2.45, 2.60), -342.052, 3.478),
         ("52Fe", 13, (2.55, 2.68, 2.82), -447.698, 3.600),
-        ("56Ni", 14, (2.74, 2.82, 2.92), -483.996, 3.750),
+        ("56Ni", 14, (2.68, 2.75, 2.85), -483.996, 3.750),
     ]
     t_lbl = "Exhaustive O(3) Tournament" if full_scan else "Symmetry-Matched O(3) Tournament"
     if use_gcm:
