@@ -1,0 +1,186 @@
+=== MODULE 05: SUPER-NUCLEON PERIODIC LADDER & CONTINUUM DECAY SUITE 
+===
+  [Checks] d_LOCV(3S1) = 2.364 fm (~R_3 = 2.290 fm) | 2H(1+) E0 = -2.
+231 MeV | 4He(0+) E0 = -28.243249 MeV, rE = 1.690 fm
+           Poincare-Steklov B_alpha EOS (Eq. 64): chi_1 = -9.439 MeV,
+ chi_2 = -40.531 MeV, <V_C^pp>_a = +0.728 MeV
+           Borromean 1S0 Phase Switch   (Eq. 68): Sigma_crit(B_2n) = 
+0.1621 vs Sigma_crit(B_2p) = 0.3647
+
+  1. Stage 1: Environmentally Dressed Boundary Super-Nucleons B_I[Sig
+ma_ext]:
+     Sigma_ext | E_alpha^int  b_alf   d_c  |  E_2n^int (r_rms) |  E_2
+p^int (r_rms) |  E_d^int  (r_rms)
+     ----------------------------------------------------------------
+---------------------------
+        0.00   |   -28.243   1.431  2.147 |  +0.3690 ( 9.24) |  +0.63
+60 ( 9.93) |   -2.231 ( 4.14)
+        0.15   |   -29.592   1.431  2.025 |  +0.0314 ( 7.82) |  +0.41
+75 ( 8.92) |   -3.865 ( 3.29)
+        0.30   |   -30.758   1.432  1.922 |  -0.4163 ( 6.16) |  +0.14
+44 ( 7.49) |   -5.545 ( 2.84)
+        0.50   |   -32.228   1.432  1.806 |  -1.1977 ( 4.48) |  -0.35
+96 ( 5.47) |   -7.729 ( 2.49)
+        0.75   |   -34.071   1.432  1.687 |  -2.3485 ( 3.42) |  -1.17
+66 ( 3.91) |  -10.277 ( 2.24)
+
+  2A. Stage 2A: Pauli-Safe 3D O(3) 0+ Architecture Tournament [2-Roun
+d O(3) Tournament]:
+      Core (N_a) | Winning Architecture       |  E_C3     E_IE4   E_e
+xp  | dE_2nd | rE Mod / Exp
+      ---------------------------------------------------------------
+-----------------------------
+      16O  ( 4a) | T_d Tetrahedron            | -119.72  -124.19 -127
+.62 | +16.55 | 2.472 / 2.699
+      20Ne ( 5a) | D_3h Trigonal Bipyramid    | -155.39  -160.64 -160
+.65 | + 0.32 | 2.721 / 3.006
+      24Mg ( 6a) | D_2h Prolate Bitetrahedron | -188.75  -195.93 -198
+.26 | + 8.64 | 2.845 / 3.057
+      28Si ( 7a) | C_3v Capped Octahedron     | -223.63  -234.59 -236
+.54 | + 0.10 | 2.968 / 3.122
+      32S  ( 8a) | D_2d Bisdisphenoid         | -296.38  -308.70 -271
+.78 | +18.12 | 3.071 / 3.261
+      36Ar ( 9a) | D_3h Tricapped Prism       | -330.94  -340.16 -306
+.72 | +38.01 | 3.294 / 3.390
+      40Ca (10a) | D_4d Bicapped Antiprism    | -370.17  -385.81 -342
+.05 | +95.61 | 3.302 / 3.478
+      52Fe (13a) | I_h Icosahedral 1a+12a     | -498.09  -521.06 -447
+.70 | + 8.31 | 3.573 / 3.600
+      56Ni (14a) | O_h Unrelaxed FCC Cube     | -529.50  -569.88 -484
+.00 | +11.45 | 3.589 / 3.750
+
+  2B. Stage 2B: 3N Immersion EOS (#106 Q11) & Multi-Alpha Pauli Jump 
+(Q21):
+      3N Immersion (b_3N=1.48 fm)          : 3H chi=(-10.63, -17.57) 
+| 3He chi=(-10.90, -16.64), <V_C>=+0.707 MeV
+      Folded Spectator Wake Sigma_alpha(d) : d=0.0fm:0.3874, d=1.5fm:
+0.2330, d=2.5fm:0.0965, d=3.0fm:0.0536, d=4.2fm:0.0094
+      Wildermuth-Saito Floor G_min(N_a)    : 3a:G_min=8(+0) | 4a:G_mi
+n=12(+0) | 5a:G_min=20(+4) | 6a:G_min=28(+8) | 7a:G_min=36(+12)
+
+  3. Stage 3A: Two-Body Particle (+) & Vacancy-Hole (-) Spin-Orbit La
+dder:
+     System (Core +/- B_I)  | Orbital (J^pi) |  Mod [MeV]   Exp [MeV]
+ | r_rms | e_eff(E2)
+     ----------------------------------------------------------------
+-----------------------
+     17O  (16O + B_n)       | 0d_5/2 (5/2+)  |    -4.038     -4.143 |
+ 3.61  | 0.149 e
+     17O* (16O + B_n)       | 1s_1/2 (1/2+)  |    -4.474     -3.272 |
+ 4.22  | 0.149 e
+     17O* (16O + B_n)       | 0d_3/2 (3/2+)  |    +0.530     +0.941 |
+ 5.50  | Unb. res.
+     17F  (16O + B_p)       | 0d_5/2 (5/2+)  |    -0.510     -0.600 |
+ 3.92  | 0.910 e
+     15N  (16O - B_p)       | 0p_1/2^-1 gs   |    +7.396    +12.128 |
+ 3.11  | Ex3/2-=+4.68
+     15O  (16O - B_n)       | 0p_1/2^-1 gs   |   +11.200    +15.664 |
+ 2.96  | Inv. SO
+     41Ca (40Ca + B_n)      | 0f_7/2 (7/2-)  |   -11.672     -8.363 |
+ 3.86  | 0.142 e
+     41Ca*(40Ca + B_n)      | 1p_3/2 (3/2-)  |   -10.427     -6.420 |
+ 4.28  | 0.142 e
+     41Sc (40Ca + B_p)      | 0f_7/2 (7/2-)  |    -3.962     -1.085 |
+ 4.04  | 0.948 e
+     39K  (40Ca - B_p)      | 0d_3/2^-1 gs   |    +9.627     +8.328 |
+ 3.54  | Inv. SO
+     39Ca (40Ca - B_n)      | 0d_3/2^-1 gs   |   +18.400    +15.643 |
+ 3.34  | Inv. SO
+
+  4. Stage 3B: Two-Body Iron-Peak Closure (56Ni - B_2p -> 54Fe + B_2n
+ -> 56Fe):
+     ----------------------------------------------------------------
+-----------------------
+     Surface Borromean Gate : Sigma_surf(2p) = 0.406 (< 0.365: E_2p^i
+nt = -0.102 MeV UNBOUND)
+                              Sigma_surf(2n) = 0.334 (> 0.162: E_2n^i
+nt = -0.537 MeV BOUND!)
+     Step 1 (56Ni - B_2p)   : dE(-2p, 0f7/2^-2) = +30.33 MeV | Step 2
+ (54Fe + B_2n): dE(+2n, 1p3/2^2) = -39.15 MeV
+     Net Mass Shift (A=56)  : M(56Fe) - M(56Ni) = 2*(M_n-M_p) (+2.59)
+ + dE_bind (-8.82) = -6.23 MeV (< 0: 56Fe min!)
+     Nuclide / Step         |   M(A,Z)/A Mod [MeV/u]  |   M(A,Z)/A Ex
+p [MeV/u]
+     ----------------------------------------------------------------
+--------------
+     4He  (1a, Z=2, N=2)   |         931.8579        |         931.84
+48
+     16O  (4a, Z=8, N=8)   |         931.1569        |         930.94
+26
+     40Ca (10a,Z=20,N=20)  |         929.2735        |         930.36
+75
+     56Ni (14a,Z=28,N=28)  |         929.4633        |         930.27
+60
+     54Fe (56Ni - B_2p)    |         929.6987        |         930.20
+63
+     56Fe (54Fe + B_2n)    |         929.3520        |         930.17
+47
+
+  5. Stage 4A: Spatial Valley-to-Crest WKB Tunneling (Centrifugal n &
+ Alpha):
+     Decay Channel        |  Q [MeV]  V_max |  R_in -> R_out  |  2S/h
+b | T_1/2 Mod     T_1/2 Exp
+     ----------------------------------------------------------------
+---------------------------
+     17O*(3/2+) -> 16O+n  |   0.530    2.20 |  4.93 -> 15.79  |   3.5
+1 |  2.52e-21 s   4.75e-21 s
+     212Po -> 208Pb + a   |   8.954   19.32 |  8.16 -> 26.37  |  31.8
+4 |  2.42e-08 s   2.99e-07 s
+     216Rn -> 212Po + a   |   8.200   19.75 |  8.04 -> 29.50  |  38.2
+9 |  1.52e-05 s   4.50e-05 s
+     220Ra -> 216Rn + a   |   7.592   20.18 |  7.93 -> 32.62  |  44.6
+1 |  8.29e-03 s   1.79e-02 s
+     224Th -> 220Ra + a   |   7.304   20.61 |  7.86 -> 34.69  |  48.9
+2 |  6.17e-01 s   1.05e+00 s
+     238U  -> 234Th + a   |   4.270   20.79 |  7.59 -> 60.70  |  90.2
+9 |  5.33e+17 s   1.41e+17 s
+
+  6. Stage 4B: Bulk-Cavitation Weak Beta Half-Lives (E_act = 2*O_np*M
+_n/alpha = 250.11 GeV):
+     Weak Transition      | Q_kin [keV] | |M_F|^2  |M_GT|^2 | T_1/2 M
+od      T_1/2 Exp    Ratio
+     ----------------------------------------------------------------
+--------------------------
+     n^0  -> p^+ + e^-   |    782.33   |  1.00     3.00    |  6.417e+
+02 s    6.089e+02 s   1.05x
+     3H   -> 3He + e^-   |     18.59   |  1.00     3.00    |  4.318e+
+08 s    3.888e+08 s   1.11x
+     15O  -> 15N + e^+   |   1732.00   |  1.00     0.33    |  1.326e+
+02 s    1.222e+02 s   1.08x
+     17F  -> 17O + e^+   |   1738.40   |  1.00     1.40    |  6.578e+
+01 s    6.449e+01 s   1.02x
+     39Ca -> 39K + e^+   |   5490.00   |  1.00     0.60    |  8.178e-
+01 s    8.596e-01 s   0.95x
+     41Sc -> 41Ca + e^+  |   5472.70   |  1.00     1.29    |  5.540e-
+01 s    5.962e-01 s   0.93x
+
+  7. Stage 4C: Bernoulli-Tidal E2 Lifetimes & Multi-Channel Harmonic 
+Ledger:
+     17F*(1/2+ -> 5/2+) E2  : B(E2) =  46.8 e^2 fm^4 (Exp 64.9) -> T_
+1/2(gamma) = 405.6 ps (Exp 286.0 ps)
+     17O*(1/2+ -> 5/2+) E2  : B(E2) =  1.00 e^2 fm^4 (bare 0.0) -> T_
+1/2(gamma) = 1135.7 ps (Exp 178.6 ps)
+     Nuclide / State      |   T_1/2^(n)    |  T_1/2^(alpha) |   T_1/2
+^(beta)  | Dominant Mode & T_1/2^obs
+     ----------------------------------------------------------------
+-------------------------------
+     17O*(0d_3/2 res)    |   2.52e-21 s   |     inf (Q<0)  |     inf 
+(Q<0)    | n-tunnel (2.52e-21 s)
+     16O (4a tetrahedron) |     inf (Q<0)  |     inf (Q<0)  |     inf
+ (Q<0)    | Valley floor (STABLE)
+     17F (0d_5/2 gs)     |     inf (Q<0)  |     inf (Q<0)  |    6.58e
++01 s   | beta^+   (65.8 s)
+     39Ca(0d_3/2^-1 gs)  |     inf (Q<0)  |     inf (Q<0)  |    8.18e
+-01 s   | beta^+   (0.818 s)
+     56Fe(13a + 2 B_2n)  |     inf (Q<0)  |     inf (Q<0)  |     inf 
+(Q<0)    | Global min M/A (STABLE)
+     212Po(208Pb + B_a)  |     inf (Q<0)  |   2.42e-08 s   |     inf 
+(Q<0)    | alpha    (2.42e-08 s)
+     238U (234Th + B_a)  |     inf (Q<0)  |   5.33e+17 s   |     inf 
+(Q<0)    | alpha    (5.33e+17 s)
+
+=== MODULE 05 COMPLETE (Elapsed: 299.53 s) ===
+
+
+** Process exited - Return Code: 0 **
+
