@@ -39,7 +39,7 @@ from numpy.polynomial.legendre import leggauss
 from scipy.linalg import eigh
 from scipy.optimize import brentq
 from scipy.integrate import quad
-from scipy.special import erf
+from scipy.special import erf, kv, spherical_jn, spherical_yn
 
 HBAR_C = 197.3269804
 HBAR_MEV_S = 6.582119569e-22
@@ -450,6 +450,72 @@ class SuperNucleonEngine:
         r_rms = float(np.sqrt(np.sum((rc ** 2) * (u_s ** 2))))
         return float(evals[0]), r_rms
 
+def singlet_zero_energy_flux(eng, sig_ext, is_pp=False, r_match=18.0, n_grid=1080):
+    """Exact R_box = inf zero-energy (E == 0) outward Sturm-Liouville threshold."""
+    dr = r_match / n_grid
+    lam_b = (1.0 - ETA_CAV_PKT * (sig_ext / (1.0 + sig_ext))) ** (-0.25)
+    rc = (np.arange(n_grid) + 0.5) * dr
+    rf_i = (np.arange(n_grid) + 1.0) * dr
+    gmc = np.exp(-((rc / lam_b)[:, None] ** 2) * eng.betas[None, :])
+    g5i = np.exp(-((rf_i / lam_b)[:, None] ** 2) * eng.al5[None, :])
+    ch_ev, fk = ("V0_pp_ev", "s_pp") if is_pp else ("V0_nn_ev", "s_nn")
+    sub = eng.sog["VCoul_erf"] if is_pp else 0.0
+    vc = (gmc @ (eng.sog[ch_ev] - sub)) / lam_b + (
+        (1.0 + sig_ext) * (gmc @ eng.sog["VCoul_erf"]) if is_pp else 0.0
+    )
+    hb2 = (HBAR_C ** 2) / (M_P if is_pp else M_N)
+    fi = 1.0 / ((1.0 + np.maximum(0.0, g5i @ eng.fits[fk])) * (1.0 + sig_ext))
+
+    r_val, flux = 1.0, 0.0
+    for j in range(n_grid):
+        flux += (rc[j] ** 2) * dr * (vc[j] / hb2) * r_val
+        dr_dr = flux / ((rf_i[j] ** 2) * fi[j])
+        if j < n_grid - 1:
+            r_val += dr * dr_dr
+        else:
+            r_end = r_val + 0.5 * dr * dr_dr
+    u_end, du_dr = r_match * r_end, r_end + r_match * dr_dr
+    if not is_pp:
+        return du_dr
+    kc = ((1.0 + sig_ext) * E2_COUL) / hb2
+    x_c = 2.0 * np.sqrt(kc * r_match)
+    return du_dr + np.sqrt(kc / r_match) * float(kv(0, x_c) / kv(1, x_c)) * u_end
+
+
+def d32_breit_wigner_pole(eng, m_16o, r_match=18.0, n_g=900):
+    """Box-free 17O*(0d_3/2) scattering phase-shift pole (E_res, Gamma_n)."""
+    dr = r_match / n_g
+    rc = (np.arange(n_g) + 0.5) * dr
+    rfi = (np.arange(n_g) + 1.0) * dr
+    vpn, _, vcpn, _, sgn, dln = build_core_quasiparticle_fields(eng, rc, 4, 1.60, False)
+    mu = (M_N * m_16o) / (M_N + m_16o)
+    hb = (HBAR_C ** 2) / (2.0 * mu)
+    dsg = np.abs(np.gradient(sgn, dr))
+    fr = 1.0 / (1.0 + ((dsg / max(float(np.max(dsg)), 1e-12)) ** 2) * np.maximum(0.0, sgn))
+    fi = np.interp(rfi, rc, fr)
+    v_st = hb * fr * 6.0 / (rc ** 2) + vpn + vcpn - 3.0 * HB2_2M0 * (-dln / rc) * (-1.5)
+
+    def phase_at(e_mev):
+        r_curr = rc[1] ** 2
+        flux = (rfi[0] ** 2) * fi[0] * (r_curr - (rc[0] ** 2)) / dr
+        for j in range(1, n_g):
+            flux += (rc[j] ** 2) * dr * ((v_st[j] - e_mev) / hb) * r_curr
+            dr_v = flux / ((rfi[j] ** 2) * fi[j])
+            if j < n_g - 1:
+                r_curr += dr * dr_v
+            else:
+                r_end, dr_end = r_curr + 0.5 * dr * dr_v, dr_v
+        k = np.sqrt(e_mev / hb)
+        kr = k * r_match
+        j2, dj2 = float(spherical_jn(2, kr)), float(k * spherical_jn(2, kr, derivative=True))
+        y2, dy2 = float(spherical_yn(2, kr)), float(k * spherical_yn(2, kr, derivative=True))
+        return float(np.arctan2(dr_end * j2 - r_end * dj2, dr_end * y2 - r_end * dy2))
+
+    e_scan = np.linspace(0.15, 1.80, 60)
+    dd_de = np.gradient(np.unwrap([phase_at(e) for e in e_scan]), e_scan[1] - e_scan[0])
+    idx = int(np.argmax(dd_de))
+    return float(e_scan[idx]), float(2.0 / dd_de[idx])
+
 
 def run_stage1_supernucleon_eos(eng):
     """Prints Stage 1 verification checks & Poincare-Steklov super-nucleon tables."""
@@ -478,6 +544,10 @@ def run_stage1_supernucleon_eos(eng):
     print(f"           Borromean 1S0 Phase Switch   (Eq. 68): Sigma_crit(B_2n) = "
           f"{sig_crit_2n:.4f} vs Sigma_crit(B_2p) = {sig_crit_2p:.4f}")
 
+    sc_2n_inf = float(brentq(lambda s: singlet_zero_energy_flux(eng, s, False), 0.0, 0.8))
+    sc_2p_inf = float(brentq(lambda s: singlet_zero_energy_flux(eng, s, True), 0.0, 1.5))
+    print(f"           Box-Free Continuum (R=inf)   : Sigma_crit^inf(B_2n) = "
+          f"{sc_2n_inf:.5f} vs Sigma_crit^inf(B_2p) = {sc_2p_inf:.5f}")
     print("\n  1. Stage 1: Environmentally Dressed Boundary Super-Nucleons B_I[Sigma_ext]:")
     print("     Sigma_ext | E_alpha^int  b_alf   d_c  |  E_2n^int (r_rms) |  "
           "E_2p^int (r_rms) |  E_d^int  (r_rms)")
@@ -1055,7 +1125,7 @@ def run_stage2_macro_cores(eng, use_gcm=False):
     rm_q_c3, w0_q_c3 = euler_grid_o3(3, 3, 3)
     rm_q_oh, w0_q_oh = fast_qualifier_grid_oh()
     rm_f_c3, w0_f_c3 = euler_grid_o3(6, 5, 6)
-    rm_f_c4, w0_f_c4 = euler_grid_o3(4, 5, 4)
+    rm_f_c4, w0_f_c4 = euler_grid_o3(6, 6, 6)
 
     specs = [
         ("16O ",  4, (1.45, 1.60, 1.75), -127.619, 2.699),
@@ -1614,6 +1684,10 @@ def run_stage4_continuum_halflife_mapper(eng, core_out):
     print(f"     17O*(3/2+) -> 16O+n  |  {qn_17o:6.3f}   {v_pk_17:5.2f} | "
           f"{rin_17:5.2f} -> {rout_17:5.2f}  |  {s2_17o:5.2f} | "
           f"{t12_17o_n:9.2e} s   4.75e-21 s")
+
+    eres_17, gam_17 = d32_breit_wigner_pole(eng, m_16o)
+    print(f"     [Box-Free BW Pole]   |  E_res = +{eres_17:.3f} MeV (Exp +0.941) | "
+          f"Gamma_n = {1e3 * gam_17:.1f} keV (Exp 96.0 keV)")
 
     alpha_specs = [
         ("212Po -> 208Pb + a", 208, 82, 22, 8.9541, 2.99e-7),
