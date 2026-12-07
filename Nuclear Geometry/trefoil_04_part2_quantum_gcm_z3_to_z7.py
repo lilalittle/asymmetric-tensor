@@ -1860,19 +1860,6 @@ def main():
     cfgs8_h = [eng.prep_config(make_2alpha_dumbbell(r), b4, sp4, make_2alpha_dumbbell(r), b4, sp4)
                for r in r8_h]
     fm8_h = [orb_f_mats(eng, c) for c in cfgs8_h]
-    v2a = np.zeros(len(r8_h))
-    for u in range(len(r8_h)):
-        ns, hc3, _, vl = slater_ie_covariant(
-            eng, ie, cfgs8_h[u], fm8_h[u], cfgs8_h[u], fm8_h[u], av8, bq8, av8, pv8
-        )
-        dtb = delta_t_box_unified(
-            eng, cfgs8_h[u], fm8_h[u], cfgs8_h[u], fm8_h[u], av8, bq8, av8, pv8, sig_a0, 4, False
-        )
-        dgs, _ = delta_t_gordon_perp(
-            eng, cfgs8_h[u], fm8_h[u], cfgs8_h[u], fm8_h[u], av8, bq8, av8, pv8
-        )
-        v2a[u] = float(np.real(np.sum(w8_0 * (hc3 + dtb + dgs + vl)) /
-                               np.sum(w8_0 * ns))) - 2.0 * e_4he
     v2a -= (v2a[-1] - e2_4 / r8_h[-1])
 
     xg_h, wg_h = leggauss(40)
