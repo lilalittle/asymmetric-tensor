@@ -1198,14 +1198,22 @@ def bernoulli_tidal_eeff(q_i, b_i, a_0, z_0, sig_core):
     return float(t2 * (recoil + tidal))
 
 
-def build_core_quasiparticle_fields(eng, rc, na_core, sc_core, is_proton=False):
+def build_core_quasiparticle_fields(eng, rc, na_core, sc_core, is_proton=False,
+                                    z_core=None, n_core=None):
     """
     Constructs zero-parameter particle (+) and vacancy-hole (-) radial fields around
-    an antisymmetrized N_alpha macro-core directly from eng.ie & eng.odd_rad.
+    an antisymmetrized macro-core with explicit nucleon counts (z_core, n_core).
+    Defaults to symmetric N = Z = 2*na_core; passing (z_core=26, n_core=28) evaluates
+    the exact 54Fe residual spectator core without self-wake double-counting.
     """
     r1_g = np.linspace(0.015, 12.0, 300)
     pts = polyhedron_alpha(na_core, sc_core)
     rho_c = exact_pauli_core_rho(r1_g, pts, eng.b_core)
+
+    z_c = float(2 * na_core if z_core is None else z_core)
+    n_c = float(2 * na_core if n_core is None else n_core)
+    np_same = 0.5 * (z_c if is_proton else n_c)
+    np_opp = 0.5 * (n_c if is_proton else z_c)
 
     rf = eng.rf
     drf = eng.dr_f
@@ -1222,10 +1230,10 @@ def build_core_quasiparticle_fields(eng, rc, na_core, sc_core, is_proton=False):
     p_ex = np.exp(-(rf ** 2) / (2.0 * eng.b2))
     s_key = "s_pp" if is_proton else "s_nn"
     l_key = "l_pp" if is_proton else "l_nn"
-    s_rf = (2.0 - p_ex) * (g5_f @ eng.fits[s_key]) + 2.0 * (g5_f @ eng.fits["s_pn"])
-    l_rf = (2.0 - p_ex) * (g5_f @ eng.fits[l_key]) + 2.0 * (g5_f @ eng.fits["l_pn"])
-    sg_r = float(na_core) * fold_sm(s_rf)
-    lm_r = float(na_core) * fold_sm(l_rf)
+    sg_r = (np_same * fold_sm((2.0 - p_ex) * (g5_f @ eng.fits[s_key])) +
+            np_opp * fold_sm(2.0 * (g5_f @ eng.fits["s_pn"])))
+    lm_r = (np_same * fold_sm((2.0 - p_ex) * (g5_f @ eng.fits[l_key])) +
+            np_opp * fold_sm(2.0 * (g5_f @ eng.fits["l_pn"])))
     dl_dr = np.gradient(lm_r, rc[1] - rc[0])
 
     ie = eng.ie
@@ -1236,19 +1244,17 @@ def build_core_quasiparticle_fields(eng, rc, na_core, sc_core, is_proton=False):
     dv_s = gm_f @ (ie["dv_pp"] if is_proton else ie["dv_nn"])
     odd_s = eng.odd_rad["V1_pp_od" if is_proton else "V1_nn_od"]
 
-    vp2 = (w_ev_s * v0_s + w_od_s * odd_s +
-           1.5 * (w_ev_pn * (gm_f @ ie["v0_c1"]) + w_od_pn * eng.odd_rad["VC_pn_od"]) +
-           0.5 * (w_ev_pn * (gm_f @ ie["v0_c0"]) + w_od_pn * eng.odd_rad["V0_pn_od"]))
-    vp3 = w_ev_s * dv_s + 1.5 * w_ev_pn * (gm_f @ ie["dv_c1"]) + 0.5 * w_ev_pn * (
-        gm_f @ ie["dv_c0"]
-    )
+    vp2_same = w_ev_s * v0_s + w_od_s * odd_s
+    vp2_opp = (1.5 * (w_ev_pn * (gm_f @ ie["v0_c1"]) + w_od_pn * eng.odd_rad["VC_pn_od"]) +
+               0.5 * (w_ev_pn * (gm_f @ ie["v0_c0"]) + w_od_pn * eng.odd_rad["V0_pn_od"]))
+    vp3_same = w_ev_s * dv_s
+    vp3_opp = 1.5 * w_ev_pn * (gm_f @ ie["dv_c1"]) + 0.5 * w_ev_pn * (gm_f @ ie["dv_c0"])
 
-    u2 = float(na_core) * fold_sm(vp2)
-    u3 = float(na_core) * fold_sm(vp3)
+    u2 = np_same * fold_sm(vp2_same) + np_opp * fold_sm(vp2_opp)
+    u3 = np_same * fold_sm(vp3_same) + np_opp * fold_sm(vp3_opp)
     vc_f = fold_sm(gm_f @ eng.sog["VCoul_erf"])
     v_part = u2 + 2.0 * sg_r * u3
     v_hole = u2 + 1.5 * sg_r * u3
-    z_c = float(2 * na_core)
     vcp = z_c * (1.0 + 0.5 * sg_r) * vc_f if is_proton else (0.25 * z_c * sg_r * vc_f)
     vch = (z_c - 1.0) * (1.0 + 0.5 * sg_r) * vc_f if is_proton else np.zeros_like(rc)
     return v_part, v_hole, vcp, vch, sg_r, dl_dr
@@ -1376,29 +1382,37 @@ def run_stage3_particle_hole_and_iron_peak(eng, core_out):
         print(f"     {sys_s:22s} | {orb_s:14s} | {em:+9.3f}  {ex:+9.3f} | "
               f"{rr:4.2f}  | {note}")
 
-    # Stage 3B: Iron-Peak Two-Body Closure 56Ni (-B_2p) -> 54Fe (+B_2n) -> 56Fe (Eq. 95)
+    # Stage 3B: Iron-Peak Two-Body Closure 56Ni (-B_2p) -> 54Fe (+B_2n) -> 56Fe (Eq. 95).
+    # Self-interaction exclusion: singlet_pair_eos() already includes the internal p-p
+    # (or n-n) compliance s_pp (s_nn) of the 2-nucleon pair microscopically, so the
+    # external spectator core dressing BOTH B_2p (56Ni <-> 54Fe + B_2p) and B_2n
+    # (54Fe + B_2n <-> 56Fe) is the 54Fe residual core (Z_core = 26, N_core = 28).
     e_56ni_mod = core_out["56Ni"][0]
     m_56ni_mod = 28.0 * (M_P + M_N) + e_56ni_mod
     muh_co = (M_P * (m_56ni_mod - M_P)) / m_56ni_mod
-    vpn56, _, vcpn56, _, sgn56, dln56 = build_core_quasiparticle_fields(
-        eng, rc, 14, 2.68, False
-    )
     _, vhp56, _, vchp56, sgp56, dlp56 = build_core_quasiparticle_fields(
-        eng, rc, 14, 2.68, True
+        eng, rc, 14, 2.68, is_proton=True, z_core=28, n_core=28
     )
     eh_f72_p, r_co = solve_quasiparticle_sturm_liouville(
         rc, muh_co, 3, 3.5, 0, vhp56, vchp56, sgp56, dlp56
     )
-    sig_surf_2p = float(np.interp(r_co, rc, sgp56))
+
+    _, _, _, _, sgp_54fe, _ = build_core_quasiparticle_fields(
+        eng, rc, 14, 2.68, is_proton=True, z_core=26, n_core=28
+    )
+    vpn_54fe, _, vcpn_54fe, _, sgn_54fe, dln_54fe = build_core_quasiparticle_fields(
+        eng, rc, 14, 2.68, is_proton=False, z_core=26, n_core=28
+    )
+    sig_surf_2p = float(np.interp(r_co, rc, sgp_54fe))
     e_int_2p, _ = eng.singlet_pair_eos(sig_surf_2p, True)
     de_step1_2p = -2.0 * eh_f72_p - e_int_2p
 
     m_54fe_mod = 26.0 * M_P + 28.0 * M_N + (e_56ni_mod + de_step1_2p)
     mup_fe = (M_N * m_54fe_mod) / (M_N + m_54fe_mod)
     en_p32_n, r_fe = solve_quasiparticle_sturm_liouville(
-        rc, mup_fe, 1, 1.5, 1, vpn56, vcpn56, sgn56, dln56
+        rc, mup_fe, 1, 1.5, 1, vpn_54fe, vcpn_54fe, sgn_54fe, dln_54fe
     )
-    sig_surf_2n = float(np.interp(r_fe, rc, sgn56))
+    sig_surf_2n = float(np.interp(r_fe, rc, sgn_54fe))
     e_int_2n, _ = eng.singlet_pair_eos(sig_surf_2n, False)
     de_step2_2n = +2.0 * en_p32_n + e_int_2n
     dm_56fe_vs_56ni = 2.0 * (M_N - M_P) + de_step1_2p + de_step2_2n
