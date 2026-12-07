@@ -10,10 +10,24 @@ Standalone, binary-free Python verification suite (numpy + scipy only; zero .npz
 files, zero retuned A >= 3 parameters). Unpacks the frozen two-parameter A = 2
 bank (G_S = 144.80, C_FB = +41.61, G_B == 0, G_M = (9/10)*sqrt(alpha)*hbar*c)
 in memory (~1.7 s) and builds upward from sealed A <= 4 boundary super-nucleons:
-  - Stage 1 (Bite 1): Oscillation-free Neumann LOCV & odd-parity radial channels,
-      exact 4He benchmark (E_0 = -28.243249 MeV, r_E = 1.690 fm), Poincare-Steklov
-      immersion EOS E_alpha^int(Sigma_ext), Borromean 1S0 dineutron/diproton
-      phase switching across Sigma_crit, and coupled 3S1--3D1 quasideuteron EOS.
+  - Stage 1: Oscillation-free Neumann LOCV & odd-parity radial channels, exact
+      4He benchmark (E_0 = -28.243249 MeV, r_E = 1.690 fm), Poincare-Steklov
+      immersion EOS E_alpha^int(Sigma_ext) (chi_1 = -9.439, chi_2 = -40.531 MeV),
+      Borromean 1S0 dineutron/diproton phase switches (Sigma_crit = 0.1621 vs
+      0.3647), and coupled 3S1--3D1 quasideuteron EOS.
+  - Stage 2A/2B: Pauli-safe 4*N_a-fermion SU(4) 3D O(3) 0+ architecture tournament
+      (Z = 8..28) with coordinate-space Eq. (77) O_co(r_12) and bounded degree-4
+      LOCV saturation E_LOCV4 (automatically selecting 16O T_d tetrahedron, 20Ne
+      C_3v 4a+a bowling pin at r_E = 3.011 fm, 24Mg D_2h bitetrahedron, 52Fe I_h
+      1a+12a icosahedral kissing shell, and 56Ni O_h cage at r_E = 3.745 fm),
+      plus 3N immersion EOS and 0p -> sd Wildermuth-Saito condensate Pauli floor.
+  - Stage 3A/3B: Zero-parameter particle (+) / vacancy-hole (-) spin-orbit ladder
+      folded over tournament-winning Pauli densities, Bernoulli-tidal E2 charges,
+      and two-body Iron-Peak closure 56Ni (-B_2p) -> 54Fe (+B_2n) -> 56Fe.
+  - Stage 4A/4B/4C: Three-channel continuum half-life mapper spanning 38 orders
+      of magnitude (10^-21 s to 10^+17 s) across centrifugal-n / Coulomb-alpha
+      WKB tunneling, bulk-cavitation weak beta^-/beta^+ (E_act = 250.11 GeV),
+      and Bernoulli-tidal E2 gamma lifetimes.
 """
 
 import base64
