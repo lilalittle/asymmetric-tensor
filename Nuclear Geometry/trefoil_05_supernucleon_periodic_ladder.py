@@ -13,21 +13,25 @@ in memory (~1.7 s) and builds upward from sealed A <= 4 boundary super-nucleons:
   - Stage 1: Oscillation-free Neumann LOCV & odd-parity radial channels, exact
       4He benchmark (E_0 = -28.243249 MeV, r_E = 1.690 fm), Poincare-Steklov
       immersion EOS E_alpha^int(Sigma_ext) (chi_1 = -9.439, chi_2 = -40.531 MeV),
-      Borromean 1S0 dineutron/diproton phase switches (Sigma_crit = 0.1621 vs
-      0.3647), and coupled 3S1--3D1 quasideuteron EOS.
+      surface-cavity & box-free (R = inf) Borromean 1S0 phase switches
+      (Sigma_crit^inf = 0.06980 for B_2n vs 0.33953 for B_2p), and coupled
+      3S1--3D1 quasideuteron EOS.
   - Stage 2A/2B: Pauli-safe 4*N_a-fermion SU(4) 3D O(3) 0+ architecture tournament
-      (Z = 8..28) with coordinate-space Eq. (77) O_co(r_12) and bounded degree-4
-      LOCV saturation E_LOCV4 (automatically selecting 16O T_d tetrahedron, 20Ne
-      C_3v 4a+a bowling pin at r_E = 3.011 fm, 24Mg D_2h bitetrahedron, 52Fe I_h
-      1a+12a icosahedral kissing shell, and 56Ni O_h cage at r_E = 3.745 fm),
-      plus 3N immersion EOS and 0p -> sd Wildermuth-Saito condensate Pauli floor.
+      (Z = 8..28) with coordinate-space Eq. (77) O_co(r_12), alias-free (6,6,6) /
+      (6,5,6) Euler projection, and bounded degree-4 LOCV saturation E_LOCV4
+      (selecting 16O T_d tetrahedron at -130.94 MeV, 20Ne C_3v 4a+a bowling pin
+      at -161.72 MeV & r_E = 3.011 fm, 32S D_2d bisdisphenoid at -273.04 MeV,
+      52Fe I_h 1a+12a icosahedral kissing shell, and 56Ni O_h cage at r_E = 3.734
+      fm), plus 3N immersion EOS and 0p -> sd Wildermuth-Saito Pauli floor.
   - Stage 3A/3B: Zero-parameter particle (+) / vacancy-hole (-) spin-orbit ladder
       folded over tournament-winning Pauli densities, Bernoulli-tidal E2 charges,
-      and two-body Iron-Peak closure 56Ni (-B_2p) -> 54Fe (+B_2n) -> 56Fe.
+      and species-resolved 54Fe(Z=26, N=28) two-body Iron-Peak closure
+      56Ni (-B_2p) -> 54Fe (+B_2n) -> 56Fe (dM = -3.81 MeV, global min M/A).
   - Stage 4A/4B/4C: Three-channel continuum half-life mapper spanning 38 orders
-      of magnitude (10^-21 s to 10^+17 s) across centrifugal-n / Coulomb-alpha
-      WKB tunneling, bulk-cavitation weak beta^-/beta^+ (E_act = 250.11 GeV),
-      and Bernoulli-tidal E2 gamma lifetimes.
+      of magnitude (10^-21 s to 10^+17 s) across centrifugal-n WKB + box-free
+      Breit-Wigner pole (Gamma_n = 71.7 keV) and Coulomb-alpha WKB tunneling,
+      bulk-cavitation weak beta^-/beta^+ (E_act = 250.11 GeV, 0.93x--1.11x), and
+      Bernoulli-tidal E2 gamma lifetimes (17F* B(E2) = 56.8 e^2 fm^4).
 """
 
 import base64
