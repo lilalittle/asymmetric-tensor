@@ -44,8 +44,8 @@ nd | rE Mod / Exp
 .52 | 3.361 / 3.478
       52Fe (13a) | I_h Icosahedral 1a+12a     | -460.79  -468.69 -447.70 | +11.
 30 | 3.667 / 3.600
-      56Ni (14a) | O_h FCC Cage (6a+8a)       | -481.21  -491.72 -484.00 | +12.
-01 | 3.792 / 3.750
+      56Ni (14a) | O_h FCC Cage (6a+8a)       | -486.22  -498.29 -484.00 | +11.
+11 | 3.745 / 3.750
 
   2B. Stage 2B: 3N Immersion EOS (#106 Q11) & Multi-Alpha Pauli Jump (Q21):
       3N Immersion (b_3N=1.48 fm)          : 3H chi=(-10.63, -17.57) | 3He chi=
@@ -86,23 +86,23 @@ nv. SO
   4. Stage 3B: Two-Body Iron-Peak Closure (56Ni - B_2p -> 54Fe + B_2n -> 56Fe):
      --------------------------------------------------------------------------
 -------------
-     Surface Borromean Gate : Sigma_surf(2p) = 0.353 (< 0.365: E_2p^int = +0.02
-7 MeV UNBOUND)
-                              Sigma_surf(2n) = 0.297 (> 0.162: E_2n^int = -0.40
-7 MeV BOUND!)
-     Step 1 (56Ni - B_2p)   : dE(-2p, 0f7/2^-2) = +24.57 MeV | Step 2 (54Fe + B
-_2n): dE(+2n, 1p3/2^2) = -35.24 MeV
+     Surface Borromean Gate : Sigma_surf(2p) = 0.366 (< 0.365: E_2p^int = -0.00
+3 MeV UNBOUND)
+                              Sigma_surf(2n) = 0.307 (> 0.162: E_2n^int = -0.43
+9 MeV BOUND!)
+     Step 1 (56Ni - B_2p)   : dE(-2p, 0f7/2^-2) = +25.98 MeV | Step 2 (54Fe + B
+_2n): dE(+2n, 1p3/2^2) = -36.26 MeV
      Net Mass Shift (A=56)  : M(56Fe) - M(56Ni) = 2*(M_n-M_p) (+2.59) + dE_bind
- (-10.67) = -8.09 MeV (< 0: 56Fe min!)
+ (-10.28) = -7.69 MeV (< 0: 56Fe min!)
      Nuclide / Step         |   M(A,Z)/A Mod [MeV/u]  |   M(A,Z)/A Exp [MeV/u]
      --------------------------------------------------------------------------
 ----
      4He  (1a, Z=2, N=2)   |         931.8579        |         931.8448
      16O  (4a, Z=8, N=8)   |         931.3271        |         930.9426
      40Ca (10a,Z=20,N=20)  |         929.8686        |         930.3675
-     56Ni (14a,Z=28,N=28)  |         930.3258        |         930.2760
-     54Fe (56Ni - B_2p)    |         930.4864        |         930.2063
-     56Fe (54Fe + B_2n)    |         930.1814        |         930.1747
+     56Ni (14a,Z=28,N=28)  |         930.2363        |         930.2760
+     54Fe (56Ni - B_2p)    |         930.4198        |         930.2063
+     56Fe (54Fe + B_2n)    |         930.0989        |         930.1747
 
   5. Stage 4A: Spatial Valley-to-Crest WKB Tunneling (Centrifugal n & Alpha):
      Decay Channel        |  Q [MeV]  V_max |  R_in -> R_out  |  2S/hb | T_1/2 
@@ -165,7 +165,7 @@ beta^+   (0.818 s)
      238U (234Th + B_a)  |     inf (Q<0)  |   5.33e+17 s   |     inf (Q<0)    |
  alpha    (5.33e+17 s)
 
-=== MODULE 05 COMPLETE (Elapsed: 310.72 s) ===
+=== MODULE 05 COMPLETE (Elapsed: 370.79 s) ===
 
 
 ** Process exited - Return Code: 0 **
