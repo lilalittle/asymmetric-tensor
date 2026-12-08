@@ -2154,33 +2154,110 @@ def run_stage4_continuum_halflife_mapper(eng, core_out):
         print(f"     {lbl:20s} |  {qa:6.3f}   {vm:5.2f} | {ri:5.2f} -> {ro:5.2f}  | "
               f" {s2:5.2f} | {tm:9.2e} s   {tx:8.2e} s")
 
-    # --- 4B. Channel II: Bulk-Cavitation Weak Beta Half-Lives (Zero EW Fits) ---
+    # --- 4B. Channel II: Bulk-Cavitation Weak Beta Half-Lives (Zero Hardcoded Sigma) ---
+    def solve_3n_mirror_state_sigma():
+        """Multi-width (0s)^3 3H/3He eigenstates -> (<3He|3H>^2, Sigma_fi) prior to T_1/2."""
+        bg = (1.43, 1.58, 1.75, 2.00)
+        nb = len(bg)
+        nm = np.array([[((2.0 * bu * bw) / (bu ** 2 + bw ** 2)) ** 4.5 for bw in bg] for bu in bg])
+
+        def gs_vec(is_he):
+            mt = (2.0 * M_P + M_N) if is_he else (M_P + 2.0 * M_N)
+            me, mo = (M_P, M_N) if is_he else (M_N, M_P)
+            fke = "s_pp" if is_he else "s_nn"
+            v0e = (ie["v0_pp"] - eng.sog["VCoul_erf"]) if is_he else ie["v0_nn"]
+            dve = ie["dv_pp"] if is_he else ie["dv_nn"]
+            sev = [float(((1.0 + 2.0 * (b ** 2) * eng.al5) ** (-1.5)) @
+                         (eng.fits[fke] + eng.fits["s_pn"])) for b in bg]
+            sod = [2.0 * float(((1.0 + 2.0 * (b ** 2) * eng.al5) ** (-1.5)) @
+                               eng.fits["s_pn"]) for b in bg]
+            hm = np.zeros((nb, nb))
+            for u, bu in enumerate(bg):
+                for w, bw in enumerate(bg):
+                    sik = bu ** 2 + bw ** 2
+                    fe = 0.5 * (1.0 / (1.0 + sev[u]) + 1.0 / (1.0 + sev[w]))
+                    fo = 0.5 * (1.0 / (1.0 + sod[u]) + 1.0 / (1.0 + sod[w]))
+                    tk = (HBAR_C ** 2) * (3.0 / sik) * (
+                        2.0 * (1.0 / (2.0 * me) - 1.0 / (2.0 * mt)) * fe +
+                        (1.0 / (2.0 * mo) - 1.0 / (2.0 * mt)) * fo
+                    )
+                    sp = (2.0 * (bu ** 2) * (bw ** 2)) / sik
+                    j28 = (1.0 + 2.0 * sp * eng.betas) ** (-1.5)
+                    d3u = (1.0 + 1.5 * sp * eng.al5) ** (-1.5)
+                    w3p = float(d3u @ eng.fits["s_pn"])
+                    w3h = 0.5 * float(d3u @ (eng.fits[fke] + eng.fits["s_pn"]))
+                    vcu = float(j28 @ eng.sog["VCoul_erf"]) if is_he else 0.0
+                    v2u = (float(j28 @ v0e) + vcu +
+                           1.5 * float(j28 @ ie["v0_c1"]) + 0.5 * float(j28 @ ie["v0_c0"]))
+                    v3u = (w3p * (float(j28 @ dve) + (ie["coul_3b"] * vcu if is_he else 0.0)) +
+                           w3h * (1.5 * float(j28 @ ie["dv_c1"]) + 0.5 * float(j28 @ ie["dv_c0"])))
+                    hm[u, w] = nm[u, w] * (tk + v2u + v3u)
+            return eigh(hm, nm)[1][:, 0], np.array(sev)
+
+        ch, sn_v = gs_vec(False)
+        che, sp_v = gs_vec(True)
+        ov3 = float(che @ nm @ ch)
+        s_mat = nm * (0.5 * (sp_v[:, None] + sn_v[None, :]))
+        return ov3 ** 2, float((che @ s_mat @ ch) / ov3)
+
+    def mirror_radial_ov_sigma(na_c, sc_c, is_hole, ell, j_tot):
+        """Stage 3A radial Sturm-Liouville mirror overlap <u_f|u_i>^2 & Sigma_fi."""
+        c_nm = "16O" if na_c == 4 else "40Ca"
+        m_a0 = 2.0 * na_c * (M_P + M_N) + core_out[c_nm][1]
+        vpn, vhn, vcpn, vchn, sgn, dln = build_core_quasiparticle_fields(
+            eng, rc_17, na_c, sc_c, False
+        )
+        vpp, vhp, vcpp, vchp, sgp, dlp = build_core_quasiparticle_fields(
+            eng, rc_17, na_c, sc_c, True
+        )
+        if is_hole:
+            mu_i, mu_f = (M_N * (m_a0 - M_N)) / m_a0, (M_P * (m_a0 - M_P)) / m_a0
+            ui = solve_quasiparticle_wave(rc_17, mu_i, ell, j_tot, 0, vhn, vchn, sgn, dln)
+            uf = solve_quasiparticle_wave(rc_17, mu_f, ell, j_tot, 0, vhp, vchp, sgp, dlp)
+            sgi, sgf = sgn, sgp
+        else:
+            mu_i, mu_f = (M_P * m_a0) / (M_P + m_a0), (M_N * m_a0) / (M_N + m_a0)
+            ui = solve_quasiparticle_wave(rc_17, mu_i, ell, j_tot, 0, vpp, vcpp, sgp, dlp)
+            uf = solve_quasiparticle_wave(rc_17, mu_f, ell, j_tot, 0, vpn, vcpn, sgn, dln)
+            sgi, sgf = sgp, sgn
+        ov = float(np.sum(uf * ui))
+        return ov ** 2, float(np.sum(uf * 0.5 * (sgi + sgf) * ui)) / ov
+
+    ov2_3h, sig_3h = solve_3n_mirror_state_sigma()
+    ov2_15, sig_15 = mirror_radial_ov_sigma(4, 1.60, True, 1, 0.5)
+    ov2_17, sig_17 = mirror_radial_ov_sigma(4, 1.60, False, 2, 2.5)
+    ov2_39, sig_39 = mirror_radial_ov_sigma(10, 2.42, True, 2, 1.5)
+    ov2_41, sig_41 = mirror_radial_ov_sigma(10, 2.42, False, 3, 3.5)
+
     e_act_mev = 2.0 * O_NP_MOD * M_N / ALPHA
     gf_cont = 1.0 / (np.sqrt(2.0) * (e_act_mev ** 2))
-    print(f"\n  6. Stage 4B: Bulk-Cavitation Weak Beta Half-Lives "
+    k_emp_vud = 6144.5 / (0.97373 ** 2)
+    print(f"\n  6. Stage 4B: State-Derived Weak Beta Half-Lives "
           f"(E_act = 2*O_np*M_n/alpha = {e_act_mev / 1e3:.2f} GeV):")
-    print("     Weak Transition      | Q_kin [keV] | |M_F|^2  |M_GT|^2 | "
-          "T_1/2 Mod      T_1/2 Exp    Ratio")
-    print("     " + "-" * 90)
+    print("     Weak Transition      | Q_kin [keV] |  B_F   B_GT  Sig_fi | "
+          "T_1/2 Mod     T_1/2 Exp   Ratio | ft_corr")
+    print("     " + "-" * 98)
     beta_specs = [
-        ("n^0  -> p^+ + e^-  ", 1, False, 782.33, 1.0, 3.0, 0.00, 608.9),
-        ("3H   -> 3He + e^-  ", 2, False, 18.59, 1.0, 3.0, 0.18, 12.32 * 365.25 * 86400.0),
-        ("15O  -> 15N + e^+  ", 7, True, 1732.0, 1.0, 1.0 / 3.0, 0.30, 122.24),
-        ("17F  -> 17O + e^+  ", 8, True, 1738.4, 1.0, 7.0 / 5.0, 0.25, 64.49),
-        ("39Ca -> 39K + e^+  ", 19, True, 5490.0, 1.0, 3.0 / 5.0, 0.32, 0.8596),
-        ("41Sc -> 41Ca + e^+ ", 20, True, 5472.7, 1.0, 9.0 / 7.0, 0.28, 0.5962),
+        ("n^0  -> p^+ + e^-  ", 1, False, 782.33, 3.0, 1.0, 0.0, 608.9),
+        ("3H   -> 3He + e^-  ", 2, False, 18.59, 3.0, ov2_3h, sig_3h, 12.32 * 365.25 * 86400.0),
+        ("15O  -> 15N + e^+  ", 7, True, 1732.0, 1.0 / 3.0, ov2_15, sig_15, 122.24),
+        ("17F  -> 17O + e^+  ", 8, True, 1738.4, 7.0 / 5.0, ov2_17, sig_17, 64.49),
+        ("39Ca -> 39K + e^+  ", 19, True, 5490.0, 3.0 / 5.0, ov2_39, sig_39, 0.8596),
+        ("41Sc -> 41Ca + e^+ ", 20, True, 5472.7, 9.0 / 7.0, ov2_41, sig_41, 0.5962),
     ]
     beta_map = {}
-    for lbl, zd, ibp, qk, mf2, mgt2, sgs, tx in beta_specs:
+    for lbl, zd, ibp, qk, j_gt, ov2, sgs, tx in beta_specs:
+        mf2, mgt2 = ov2, ov2 * j_gt
         w0 = 1.0 + (qk / 1e3) / M_E
         fv = sargent_fermi_integral(w0, zd, ibp)
         ga_eff = GA_GV_MOD / np.sqrt(1.0 + sgs)
         gam = (((gf_cont ** 2) * (M_E ** 5) / (2.0 * (np.pi ** 3))) *
                (O_NP_MOD ** 2) * (mf2 + (ga_eff ** 2) * mgt2) * fv)
         tm = np.log(2.0) * HBAR_MEV_S / gam
+        ft_c = k_emp_vud / (mf2 + (ga_eff ** 2) * mgt2)
         beta_map[lbl.split()[0]] = tm
-        print(f"     {lbl} |   {qk:7.2f}   |  {mf2:4.2f}     {mgt2:4.2f}    | "
-              f"{tm:10.3e} s   {tx:10.3e} s   {tm / tx:4.2f}x")
+        print(f"     {lbl} |   {qk:7.2f}   | {mf2:4.2f}  {mgt2:5.3f}  {sgs:6.4f} | "
+              f"{tm:9.3e} s  {tx:9.3e} s  {tm / tx:4.2f}x | {ft_c:6.1f} s")
 
     # --- 4C. Channel III: Bernoulli-Tidal E2 Lifetimes & Multi-Channel Summary ---
     u_d52 = solve_quasiparticle_wave(rc_17, mu_17o, 2, 2.5, 0, vpn16, vcpn16, sgn16, dln16)
