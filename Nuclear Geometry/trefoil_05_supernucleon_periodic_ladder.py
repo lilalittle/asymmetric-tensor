@@ -16,13 +16,14 @@ in memory (~1.7 s) and builds upward from sealed A <= 4 boundary super-nucleons:
       surface-cavity & box-free (R = inf) Borromean 1S0 phase switches
       (Sigma_crit^inf = 0.06980 for B_2n vs 0.33953 for B_2p), and coupled
       3S1--3D1 quasideuteron EOS.
-  - Stage 2A/2B: Pauli-safe 4*N_a-fermion SU(4) 3D O(3) 0+ architecture tournament
-      (Z = 8..28) with coordinate-space Eq. (77) O_co(r_12), alias-free (6,6,6) /
-      (6,5,6) Euler projection, and bounded degree-4 LOCV saturation E_LOCV4
-      (selecting 16O T_d tetrahedron at -130.94 MeV, 20Ne C_3v 4a+a bowling pin
-      at -161.72 MeV & r_E = 3.011 fm, 32S D_2d bisdisphenoid at -273.04 MeV,
-      52Fe I_h 1a+12a icosahedral kissing shell, and 56Ni O_h cage at r_E = 3.734
-      fm), plus 3N immersion EOS and 0p -> sd Wildermuth-Saito Pauli floor.
+  - Stage 2A/2B/2C: Pauli-safe 4*N_a SU(4) & 56-fermion SU(2)_p x SU(2)_n 3D O(3)
+      0+ architecture tournaments (Z = 8..28) with unit shell P_tan, Eq. (77)
+      O_co(r_12), alias-free (6,6,6) / (6,5,6) Euler projection, and bounded
+      degree-4 LOCV saturation E_LOCV4 (16O T_d at -129.31/-130.79 MeV, 20Ne
+      C_3v 4a+a pin at -160.72 MeV [+0.04%] & r_E = 3.011 fm, 32S D_2d at
+      -266.86 MeV, 40Ca D_4d at -339.35 MeV [-0.79%], 56Ni O_h cage at -476.28/
+      -488.76 MeV & r_E = 3.734 fm, and 56Fe D_3d centered 1a+12a+2B_2n
+      icosahedron defeating the hollow cage by +27.88 MeV at r_E = 3.689 fm).
   - Stage 3A/3B: Zero-parameter particle (+) / vacancy-hole (-) spin-orbit ladder
       folded over tournament-winning Pauli densities, Bernoulli-tidal E2 charges,
       and species-resolved 54Fe(Z=26, N=28) two-body Iron-Peak closure
