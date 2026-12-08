@@ -531,7 +531,15 @@ class MultiWidthGCMEngine:
         np.fill_diagonal(s_nn, 0.0)
         sig_p = np.maximum(0.0, np.sum(s_pp, axis=1) + np.sum(s_pn, axis=1))
         sig_n = np.maximum(0.0, np.sum(s_nn, axis=1) + np.sum(s_pn, axis=0))
-        return zp, bp, spp, zn, bn, spn, cp, cn, sig_p, sig_n, s_pp, s_nn, s_pn
+
+        sp_mat = (np.einsum("abcbk,k->ac", j_pp - np.swapaxes(j_pp, 2, 3), self.fits["s_pp"]) +
+                  np.einsum("abcbk,k->ac", j_pn, self.fits["s_pn"]))
+        sp_mat = 0.5 * (sp_mat + sp_mat.conj().T)
+        ev_sp, vc_sp = np.linalg.eigh(sp_mat)
+        ev_pos = np.maximum(0.0, ev_sp)
+        dwh_p = (vc_sp * (np.sqrt(1.0 + ev_pos) - 1.0)[None, :]) @ vc_sp.conj().T
+        dwf_p = (vc_sp * ev_pos[None, :]) @ vc_sp.conj().T
+        return zp, bp, spp, zn, bn, spn, cp, cn, sig_p, sig_n, s_pp, s_nn, s_pn, dwh_p, dwf_p
 
 
 def batch_euler_states(zp, spp, zn, spn, alphas, betas, gammas, parities):
@@ -744,9 +752,12 @@ def cg_and_wigner_d(j_i, k_i, j_f, k_f, betas):
 
 
 def q2_slater_batch(cfg_u, cfg_v, al_e, bt_e, gm_e, pr_e, nu_list):
-    """Returns exact CM-subtracted Q_{2,nu} for bare, sqrt(1+Sig_p), & (1+Sig_p)."""
-    zp_u, bp_u, spp_u, zn_u, bn_u, spn_u, cp_u, cn_u, sp_u, *_ = cfg_u
-    zp_v0, bp_v, spp_v0, zn_v0, bn_v, spn_v0, cp_v, cn_v, sp_v, *_ = cfg_v
+    """
+    Exact U(N_q)-invariant, CM-subtracted Q_{2,nu} for bare, covariant AMT sqrt(I+S_p),
+    and covariant (I+S_p) Jordan-symmetrized proton stress operators (GitHub #115).
+    """
+    zp_u, bp_u, spp_u, zn_u, bn_u, spn_u, cp_u, cn_u, *_, dwh_u, dwf_u = cfg_u
+    zp_v0, bp_v, spp_v0, zn_v0, bn_v, spn_v0, cp_v, cn_v, *_, dwh_v, dwf_v = cfg_v
     n_p, n_n = len(zp_u), len(zn_u)
     m_tot = n_p * M_P + n_n * M_N
     zpu_c, znu_c = zp_u.conj(), zn_u.conj()
@@ -780,15 +791,15 @@ def q2_slater_batch(cfg_u, cfg_v, al_e, bt_e, gm_e, pr_e, nu_list):
 
     rp_orb = np.einsum("ia,eijm,jc->eacm", cp_u.conj(), bp_raw[..., None] * mp_ik, cp_v)
     rn_orb = np.einsum("ia,eijm,jc->eacm", cn_u.conj(), bn_raw[..., None] * mn_ik, cn_v)
+    rp_h = 0.5 * (np.einsum("ab,ebcm->eacm", dwh_u, rp_orb) +
+                  np.einsum("eabm,bc->eacm", rp_orb, dwh_v))
+    rp_f = 0.5 * (np.einsum("ab,ebcm->eacm", dwf_u, rp_orb) +
+                  np.einsum("eabm,bc->eacm", rp_orb, dwf_v))
+    tr_h = 0.5 * float(np.real(np.trace(dwh_u) + np.trace(dwh_v)))
+    tr_f = 0.5 * float(np.real(np.trace(dwf_u) + np.trace(dwf_v)))
+    c_1p = 1.0 - 2.0 * M_P / m_tot
+    c_pp, c_pn = -2.0 * M_P / m_tot, -2.0 * M_N / m_tot
 
-    al_p = 1.0 - 2.0 * M_P / m_tot + n_p * (M_P ** 2) / (m_tot ** 2)
-    al_n = n_p * (M_N ** 2) / (m_tot ** 2)
-    bt_pp = -2.0 * M_P / m_tot + n_p * (M_P ** 2) / (m_tot ** 2)
-    bt_nn = al_n
-    bt_pn = -2.0 * M_N / m_tot + 2.0 * n_p * M_P * M_N / (m_tot ** 2)
-
-    w_full = 1.0 + 0.5 * (sp_u[:, None] + sp_v[None, :])
-    w_half = np.sqrt(w_full)
     out = {}
     for nu in nu_list:
         cm = _C2_MATS[nu]
@@ -802,13 +813,26 @@ def q2_slater_batch(cfg_u, cfg_v, al_e, bt_e, gm_e, pr_e, nu_list):
         q_pp = np.einsum("eabcd,eacm,mn,ebdn->e", cof_pp, rp_orb, cm, rp_orb)
         q_nn = np.einsum("eabcd,eacm,mn,ebdn->e", cof_nn, rn_orb, cm, rn_orb)
         q_pn = np.einsum("eabcd,eacm,mn,ebdn->e", cof_pn, rp_orb, cm, rn_orb)
+        q_rcm2 = (((M_P ** 2) / (m_tot ** 2)) * (q_1p_bare + q_pp) +
+                  ((M_N ** 2) / (m_tot ** 2)) * (q_1n_bare + q_nn) +
+                  (2.0 * M_P * M_N / (m_tot ** 2)) * q_pn)
+        q_bare = c_1p * q_1p_bare + c_pp * q_pp + c_pn * q_pn + n_p * q_rcm2
 
-        q_bare = al_p * q_1p_bare + al_n * q_1n_bare + bt_pp * q_pp + bt_nn * q_nn + bt_pn * q_pn
-        dq_half = det_n * np.einsum("eac,ac,eac->e", c1_p, w_half - 1.0, yp_orb)
-        dq_full = det_n * np.einsum("eac,ac,eac->e", c1_p, w_full - 1.0, yp_orb)
+        yp_h = 0.5 * (np.einsum("ab,ebc->eac", dwh_u, yp_orb) +
+                      np.einsum("eab,bc->eac", yp_orb, dwh_v))
+        dq_half = (c_1p * det_n * np.einsum("eac,eac->e", c1_p, yp_h) +
+                   c_pp * np.einsum("eabcd,eacm,mn,ebdn->e", cof_pp, rp_h, cm, rp_orb) +
+                   c_pn * np.einsum("eabcd,eacm,mn,ebdn->e", cof_pn, rp_h, cm, rn_orb) +
+                   tr_h * q_rcm2)
+
+        yp_f = 0.5 * (np.einsum("ab,ebc->eac", dwf_u, yp_orb) +
+                      np.einsum("eab,bc->eac", yp_orb, dwf_v))
+        dq_full = (c_1p * det_n * np.einsum("eac,eac->e", c1_p, yp_f) +
+                   c_pp * np.einsum("eabcd,eacm,mn,ebdn->e", cof_pp, rp_f, cm, rp_orb) +
+                   c_pn * np.einsum("eabcd,eacm,mn,ebdn->e", cof_pn, rp_f, cm, rn_orb) +
+                   tr_f * q_rcm2)
         out[nu] = (q_bare, q_bare + dq_half, q_bare + dq_full)
     return out
-
 def eval_be2_gcm(eng, raw_cfgs, sym_flags, n_p, n_n, m_i, j_i, k_i, pm_i, n_i_cut,
                  m_f, j_f, k_f, pm_f, n_f_cut, n_az=9, n_b_half=5):
     """Evaluates CM-subtracted bare & Plebanski cavity B(E2) on C_3 / axial states."""
@@ -1766,7 +1790,8 @@ def main():
     cu = eng.prep_config(zqu, b6, squ, zqu.copy(), b6, squ.copy())
     cv = eng.prep_config(zqv, np.full(6, 1.37), sqv, zqv.copy(), np.full(6, 1.37), sqv.copy())
     qu, _ = np.linalg.qr(rng.normal(size=(6, 6)) + 1.0j * rng.normal(size=(6, 6)))
-    c_rot = (*cu[:6], cu[6] @ qu, cu[7] @ qu, *cu[8:])
+    c_rot = (*cu[:6], cu[6] @ qu, cu[7] @ qu, *cu[8:13],
+             qu.conj().T @ cu[13] @ qu, qu.conj().T @ cu[14] @ qu)
     fu, fv, fr = orb_f_mats(eng, cu), orb_f_mats(eng, cv), orb_f_mats(eng, c_rot)
 
     c4 = eng.prep_config(np.zeros((2, 3)), b2, sp2, np.zeros((2, 3)), b2, sp2)
@@ -1792,9 +1817,15 @@ def main():
     u_err = float(abs(tot_r / nr[0] - tot_f / nf[0]))
     h_err = float(abs(tot_f - np.conj(tot_b)))
 
-    q_ref = q2_slater_batch(cu, cu, za, za, za, pa, [0])[0][0][0]
+    q_ref = np.array([x[0] for x in q2_slater_batch(cu, cv, za, za, za, pa, [0])[0]])
+    q_rot = np.array([x[0] for x in q2_slater_batch(c_rot, cv, za, za, za, pa, [0])[0]])
+    n_q0 = slater_ie_covariant(eng, ie, cu, fu, cv, fv, za, za, za, pa, False)[0][0]
+    n_qr = slater_ie_covariant(eng, ie, c_rot, fr, cv, fv, za, za, za, pa, False)[0][0]
     cu_sh = (cu[0] + [1.7, -0.9, 2.3], *cu[1:3], cu[3] + [1.7, -0.9, 2.3], *cu[4:])
-    cm_q2_err = float(abs(q2_slater_batch(cu_sh, cu_sh, za, za, za, pa, [0])[0][0][0] - q_ref))
+    cv_sh = (cv[0] + [1.7, -0.9, 2.3], *cv[1:3], cv[3] + [1.7, -0.9, 2.3], *cv[4:])
+    q_sh = np.array([x[0] for x in q2_slater_batch(cu_sh, cv_sh, za, za, za, pa, [0])[0]])
+    cm_q2_err = max(float(np.max(np.abs(q_sh - q_ref))),
+                    float(np.max(np.abs(q_rot / n_qr - q_ref / n_q0))))
 
     n4, h4, _, vl4 = slater_ie_covariant(eng, ie, c4, f4, c4, f4, za, za, za, pa)
     rp4, il4 = r2_ilam_cov(eng, c4, c4, za, za, za, pa)
