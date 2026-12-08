@@ -838,7 +838,6 @@ def main():
     g_lines = [
         ("7Be*(1/2-)     -> 7Be(3/2-)   [Mirror M1]", "7Be*", "7Be", 429.1),
         ("7Li*(1/2-)     -> 7Li(3/2-)   [EC->g  M1]", "7Li*", "7Li", 477.6),
-        ("17F*(1s_1/2)   -> 17F(0d_5/2) [Tidal  E2]", "17F*", "17F", 495.3),
         ("10B*(1+_1)     -> 10B(3+_gs)  [Full-K E2]", "10B*", "10B", 718.3),
         ("6Li*(3+_1)     -> 6Li(1+_gs)  [T-brdg E2]", "6Li*", "6Li", 2185.8),
         ("12C*(2+_1)     -> 12C(0+_1)   [3a St2 E2]", "12C*", "12C", 4438.0),
@@ -852,12 +851,12 @@ def main():
         print(f"     {lbl} : {eg:7.1f} / {ex:7.1f} keV ({pct:+6.2f}%) | {escape_str(eg)}")
 
     trees = [
-        ("Cascade A: 7Be Valley Inversion (beta+ Closed -> 1s+2s EC -> 474.1 keV M1)",
-         "7Be", 1e-4),
+        ("Cascade A: 3-Gen 7Be*(1/2-) -> 430.5 keV M1 -> 7Be(1s+2s EC) -> 474.1 keV M1 -> 7Li",
+         "7Be*", 1e-4),
         ("Cascade B: 12C*(0+_2 Hoyle) 3-Branch Competition (8Be+a WKB / E2 / E0 e+e-)",
          "12C_Hoyle", 1e-8),
-        ("Cascade C: 17F*(1s_1/2) Tidal E2 Gamma -> 17F(0d_5/2) Bulk-Cavitation Beta+",
-         "17F*", 1e-4),
+        ("Cascade C: Neutral-Valence Bernoulli-Tidal E2 in 41Ca*(1p_3/2 -> 0f_7/2)",
+         "41Ca*", 1e-4),
         ("Cascade D: 17O*(0d_3/2) Centrifugal n-Tunneling + Subsequent Free-n Beta-",
          "17O_res", 1e-4),
         ("Cascade E: 14C -> 14N Jancovici-Talmi Tensor-Hindered Beta- Decay",
