@@ -465,7 +465,7 @@ def calibrate_pack_and_verify(eta_csb, al5, fits, d_grid, ch):
         den = u1 * r2 * spherical_yn(1, k_cm * r2) - u2 * r1 * spherical_yn(1, k_cm * r1)
         return float(np.rad2deg(np.arctan(num / den)))
 
-g5_rf = np.exp(-(rf[:, None] ** 2) * al5[None, :])
+    g5_rf = np.exp(-(rf[:, None] ** 2) * al5[None, :])
     hb2_2m0 = (HBAR_C ** 2) / (2.0 * M_0)
     vls_unit = -3.0 * hb2_2m0 * (2.0 * (g5_rf @ (al5 * fits["l_pn"])))
 
@@ -568,6 +568,7 @@ g5_rf = np.exp(-(rf[:, None] ** 2) * al5[None, :])
     b85 = base64.b85encode(zlib.compress(vec.tobytes(), level=9)).decode("ascii")
     return vec, b85, {
         "g_s": g_s, "c_fb": c_fb, "e_d": e_d, "p_d": p_d, "q_d": q_d, "re_d": re_d,
+        "pd_bare": pd_bare, "qd_bare": qd_bare, "mu_d_bare": mu_d_bare,
         "a_np": a_np, "r_0s": r_0s, "e_virt": e_virt, "sig_th": sig_th,
         "d25_off": d25_off, "d25_on": d25_on, "d50_off": d50_off, "d50_on": d50_on,
         "max_rms": max_rms, "nuc_dict": nuc_dict,
@@ -584,32 +585,18 @@ def main():
     print("=== MODULE 00: FIRST-PRINCIPLES PART II BANK BUILDER ===", flush=True)
     print(f"  1. Unfolded Strings : (r_t/L)_n = {rst_n:.9f} | L_p = {l_p:.4f} > L_n = {l_n:.4f} fm "
           f"| T_rot = {t_rot:.2f} MeV")
-    print(f"  2. A=1 Virial CSB   : gamma_p = {gp:.5f}, gamma_n = {gn:.5f} -> eta_CSB = {eta_csb:.5f}")
+    print(f"  2. A=1 Virial CSB   : gamma_p = {gp:.5f}, gamma_n = {gn:.5f} "
+          f"-> eta_CSB = {eta_csb:.5f}")
     print(f"  3. A=2 Calibration  : G_S = {obs['g_s']:.2f}, C_FB = {obs['c_fb']:+.2f}, "
           f"G_M = {G_M_FIXED:.1f} (G_B == 0) | SOG max RMS = {obs['max_rms']:.4f} MeV")
-    print(f"     2H Bound State   : E_d = {obs['e_d']:+.4f} MeV, P_D = {obs['p_d']:.2f}%, "
+    print(f"     2H SRG-Cone Bank : E_d = {obs['e_d']:+.4f} MeV, P_D = {obs['p_d']:.2f}%, "
           f"Q_d = {obs['q_d']:+.4f} fm^2, r_E = {obs['re_d']:.3f} fm")
+    print(f"     2H Bare Rung-1/2 : P_D = {obs['pd_bare']:.2f}%, Q_d = {obs['qd_bare']:+.4f} fm^2, "
+          f"mu_d = {obs['mu_d_bare']:+.4f} u_N (Exp +0.8574)")
     print(f"     1S0 & M1 Capture : a_np = {obs['a_np']:+.2f} fm, r_0s = {obs['r_0s']:.2f} fm, "
           f"E_virt = +{obs['e_virt']:.1f} keV | sigma_th = {obs['sig_th']:.1f} mb (Exp 332.6)")
     print(f"     3P Parity Flip   : 25 MeV: {obs['d25_off']:+.2f} -> {obs['d25_on']:+.2f} deg | "
           f"50 MeV: {obs['d50_off']:+.2f} -> {obs['d50_on']:+.2f} deg")
-
-    print("\n  4. Derived Radial Channels [MeV] Across r:")
-    print("     r[fm] |  VC_pn_ev   VC_pn_od   V0_pn_od |  VT_pn_ev   VT_pn_od |  V0_pn_ev")
-    nd = obs["nuc_dict"]
-    for rv in (0.00, 0.25, 0.40, 0.80, 1.20, 1.50, 2.20):
-        print(f"     {rv:5.2f} | {np.interp(rv, d_grid, nd['VC_pn_ev']):+9.2f}  "
-              f"{np.interp(rv, d_grid, nd['VC_pn_od']):+9.2f}  "
-              f"{np.interp(rv, d_grid, nd['V0_pn_od']):+9.2f} | "
-              f"{np.interp(rv, d_grid, nd['VT_pn_ev']):+9.3f}  "
-              f"{np.interp(rv, d_grid, nd['VT_pn_od']):+9.3f} | "
-              f"{np.interp(rv, d_grid, nd['V0_pn_ev']):+9.2f}")
-
-    print(f"\n  5. Exported {len(vec)} float64s ({len(b85)} chars) — Elapsed: {time.time() - t0:.2f} s")
-    print("STEP12_BANK_B85 = (")
-    for s0 in range(0, len(b85), 78):
-        print(f'    "{b85[s0:s0 + 78]}"')
-    print(")")
 
 
 if __name__ == "__main__":
