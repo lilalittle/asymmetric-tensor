@@ -612,8 +612,9 @@ def euler_grid_o3(n_a=4, n_b=4, n_g=4):
 
 def isobaric_surface_projector(eng, pts):
     """
-    Zero-parameter Box-8 stagnation-coherence projector P_tan(R_i) along constant-Sigma
-    shells: vanishes identically at interior stagnation centers (nabla Sigma = 0).
+    Zero-parameter Box-8 tangential shell projector P_tan(R_i) = I_3 - n_hat (x) n_hat
+    on non-stagnation shells (|nabla Sigma| > 0); vanishes identically at interior
+    stagnation centers (nabla Sigma = 0), matching Module 04 Eq. (77).
     """
     na = len(pts)
     eye3 = np.eye(3)
@@ -631,8 +632,7 @@ def isobaric_surface_projector(eng, pts):
     dsig_ij = -2.0 * (exp_m @ (pref5 * beff5))
     grad_i = np.sum(dsig_ij[:, :, None] * rij, axis=1)
     gnorm = np.linalg.norm(grad_i, axis=-1)
-    g_mag = np.sum(np.abs(dsig_ij) * np.sqrt(np.where(r2 < 1e10, r2, 0.0)), axis=1)
-    zeta_i = np.where(g_mag > 1e-12, gnorm / np.maximum(g_mag, 1e-12), 0.0)
+    zeta_i = np.where(gnorm > 1e-8, 1.0, 0.0)
     n_hat = np.where(gnorm[:, None] > 1e-12, grad_i / np.maximum(gnorm[:, None], 1e-12), 0.0)
     p_tan = (zeta_i ** 2)[:, None, None] * (
         eye3[None, :, :] - n_hat[:, :, None] * n_hat[:, None, :]
@@ -1121,7 +1121,449 @@ def run_stage2b_condensate_and_q11_3n_ledger(eng):
         f"{na}a:G_min={4*(na-1) + 4*max(0, na-4)}(+{4*max(0, na-4)})" for na in (3, 4, 5, 6, 7)
     ))
 
+def prep_pn_cfg(eng, pts_p_raw, pts_n_raw, b_w=1.43):
+    """Spin-paired SU(2)_p x SU(2)_n orbital prep for N != Z (Z=2*np_o, N=2*nn_o)."""
+    pts_p = np.asarray(pts_p_raw, dtype=float)
+    pts_n = np.asarray(pts_n_raw, dtype=float)
+    np_o, nn_o = len(pts_p), len(pts_n)
+    m_tot = 2.0 * (np_o * M_P + nn_o * M_N)
+    cm = (2.0 * M_P * np.sum(pts_p, axis=0) + 2.0 * M_N * np.sum(pts_n, axis=0)) / m_tot
+    pts_p, pts_n = pts_p - cm[None, :], pts_n - cm[None, :]
+    b2_w = b_w ** 2
 
+    def ortho(pts_q):
+        d2_q = np.sum((pts_q[:, None, :] - pts_q[None, :, :]) ** 2, axis=-1)
+        b_sp = np.exp(-d2_q / (4.0 * b2_w))
+        ev, vc = eigh(0.5 * (b_sp + b_sp.T))
+        return b_sp, vc / np.sqrt(np.maximum(ev, 1e-10))[None, :]
+
+    bp_sp, cp_mat = ortho(pts_p)
+    bn_sp, cn_mat = ortho(pts_n)
+    den5 = 1.0 + (2.0 * b2_w) * eng.al5
+    pref5, beff5 = den5 ** (-1.5), eng.al5 / den5
+
+    def build_s_orb(pts_a, b_a, c_a, pts_b, b_b, c_b, fk_s, fk_o):
+        na_q, nb_q = len(pts_a), len(pts_b)
+        gp_a, gp_b = c_a @ c_a.T, c_b @ c_b.T
+        ma = (0.5 * (pts_a[:, None, :] + pts_a[None, :, :])).reshape(na_q * na_q, 3)
+        mb = (0.5 * (pts_b[:, None, :] + pts_b[None, :, :])).reshape(nb_q * nb_q, 3)
+        d2_aa = np.sum((ma[:, None, :] - ma[None, :, :]) ** 2, axis=-1)
+        d2_ab = np.sum((ma[:, None, :] - mb[None, :, :]) ** 2, axis=-1)
+        bg_a, bg_b = (b_a * gp_a).reshape(na_q * na_q), (b_b * gp_b).reshape(nb_q * nb_q)
+        ba_f = b_a.reshape(na_q * na_q)
+        ss, so = np.zeros((na_q, na_q)), np.zeros((na_q, na_q))
+        for m in range(5):
+            kaa = pref5[m] * np.exp(-d2_aa * beff5[m])
+            kab = pref5[m] * np.exp(-d2_ab * beff5[m])
+            dir_ik = (ba_f * (kaa @ bg_a)).reshape(na_q, na_q)
+            exc_il = np.einsum("ik,jl,jk,ikjl->il", b_a, b_a, gp_a,
+                               kaa.reshape(na_q, na_q, na_q, na_q), optimize=True)
+            ss += eng.fits[fk_s][m] * (c_a.T @ (2.0 * dir_ik - exc_il) @ c_a)
+            opp_ik = (ba_f * (kab @ bg_b)).reshape(na_q, na_q)
+            so += eng.fits[fk_o][m] * (c_a.T @ (2.0 * opp_ik) @ c_a)
+        return 0.5 * ((ss + so) + (ss + so).T)
+
+    sp_orb = build_s_orb(pts_p, bp_sp, cp_mat, pts_n, bn_sp, cn_mat, "s_pp", "s_pn")
+    sn_orb = build_s_orb(pts_n, bn_sp, cn_mat, pts_p, bp_sp, cp_mat, "s_nn", "s_pn")
+    fp_o, fn_o = np.linalg.inv(np.eye(np_o) + sp_orb), np.linalg.inv(np.eye(nn_o) + sn_orb)
+    ev_p, vc_p = eigh(sp_orb)
+    ev_n, vc_n = eigh(sn_orb)
+    nc_a = min(np_o, nn_o)
+    sub_p, sub_n = np.zeros(np_o), np.zeros(nn_o)
+    sub_p[-nc_a:] = eng.sig_a0
+    sub_n[-nc_a:] = eng.sig_a0
+    fp_e = (vc_p / (1.0 + np.maximum(0.0, ev_p - sub_p))[None, :]) @ vc_p.T
+    fn_e = (vc_n / (1.0 + np.maximum(0.0, ev_n - sub_n))[None, :]) @ vc_n.T
+    dt_p, dt_n = np.zeros_like(ev_p), np.zeros_like(ev_n)
+    dt_p[-nc_a:] = 1.0 - 1.0 / (1.0 + np.maximum(0.0, ev_p[-nc_a:] - eng.sig_a0))
+    dt_n[-nc_a:] = 1.0 - 1.0 / (1.0 + np.maximum(0.0, ev_n[-nc_a:] - eng.sig_a0))
+    dtp_m = (vc_p * dt_p[None, :]) @ vc_p.T
+    dtn_m = (vc_n * dt_n[None, :]) @ vc_n.T
+
+    def surf_ptan(pts_a, is_p):
+        ps = pref5 * (2.0 * eng.fits["s_pp" if is_p else "s_nn"])
+        po = pref5 * (2.0 * eng.fits["s_pn"])
+        pa_s, pa_o = (pts_p, pts_n) if is_p else (pts_n, pts_p)
+        rij_s = pts_a[:, None, :] - pa_s[None, :, :]
+        r2_s = np.sum(rij_s ** 2, axis=-1)
+        np.fill_diagonal(r2_s, 1e12)
+        ds_s = -2.0 * (np.exp(-r2_s[..., None] * beff5) @ (ps * beff5))
+        grad = np.sum(ds_s[:, :, None] * rij_s, axis=1)
+        rij_o = pts_a[:, None, :] - pa_o[None, :, :]
+        r2_o_raw = np.sum(rij_o ** 2, axis=-1)
+        r2_o = np.where(r2_o_raw < 1e-10, 1e12, r2_o_raw)
+        ds_o = -2.0 * (np.exp(-r2_o[..., None] * beff5) @ (po * beff5))
+        grad = grad + np.sum(ds_o[:, :, None] * rij_o, axis=1)
+        gn = np.linalg.norm(grad, axis=-1)
+        zt = np.where(gn > 1e-8, 1.0, 0.0)
+        nh = np.where(gn[:, None] > 1e-12, grad / np.maximum(gn[:, None], 1e-12), 0.0)
+        return (zt ** 2)[:, None, None] * (
+            np.eye(3)[None, :, :] - nh[:, :, None] * nh[:, None, :]
+        )
+
+    return (pts_p, pts_n, b_w, cp_mat, cn_mat, fp_o, fn_o, fp_e - fp_o, fn_e - fn_o,
+            dtp_m, dtn_m, surf_ptan(pts_p, True), surf_ptan(pts_n, False),
+            float(np.mean(ev_p)), float(np.mean(ev_n)), nc_a)
+
+
+def su2_pn_proj_alphasq(eng, ie, cfg_u, cfg_v, rm_all, w0_all, ov_cut=1e-4, chunk=4096):
+    """Memory-chunked 2*(np_o+nn_o)-fermion SU(2)_p x SU(2)_n 0+ kernel (N != Z)."""
+    (pts_pu, pts_nu, b_w, cp_u, cn_u, fp_u, fn_u, dfp_u, dfn_u,
+     dtp_u, dtn_u, ptp_u, ptn_u, _, _, nc_u) = cfg_u
+    (pts_pv0, pts_nv0, _, cp_v, cn_v, fp_v, fn_v, dfp_v, dfn_v,
+     dtp_v, dtn_v, ptp_v0, ptn_v0, _, _, nc_v) = cfg_v
+    np_o, nn_o = len(pts_pu), len(pts_nu)
+    a_tot = 2 * (np_o + nn_o)
+    m_tot = 2.0 * (np_o * M_P + nn_o * M_N)
+    b2_w, nc_a = b_w ** 2, min(nc_u, nc_v)
+
+    pts_pv_all = np.einsum("ic,emc->eim", pts_pv0, rm_all)
+    pts_nv_all = np.einsum("ic,emc->eim", pts_nv0, rm_all)
+    d2_pp_all = np.sum((pts_pu[None, :, None, :] - pts_pv_all[:, None, :, :]) ** 2, axis=-1)
+    d2_nn_all = np.sum((pts_nu[None, :, None, :] - pts_nv_all[:, None, :, :]) ** 2, axis=-1)
+    bp_raw_all = np.exp(-d2_pp_all / (4.0 * b2_w))
+    bn_raw_all = np.exp(-d2_nn_all / (4.0 * b2_w))
+    bp_orb_all = np.einsum("ia,eik,kc->eac", cp_u, bp_raw_all, cp_v, optimize=True)
+    bn_orb_all = np.einsum("ia,eik,kc->eac", cn_u, bn_raw_all, cn_v, optimize=True)
+    sp_all = np.linalg.svd(bp_orb_all, compute_uv=False)
+    sn_all = np.linalg.svd(bn_orb_all, compute_uv=False)
+    det_all = (np.prod(sp_all, axis=-1) ** 2) * (np.prod(sn_all, axis=-1) ** 2)
+    w_det = w0_all * det_all
+    smin_all = np.minimum(np.min(sp_all, axis=-1), np.min(sn_all, axis=-1))
+    active_e = np.where((smin_all > 1e-11) & (w_det > 1e-6 * float(np.max(w_det))))[0]
+
+    reps = {}
+    mp2_all = np.sum((0.5 * (pts_pu[None, :, None, :] + pts_pv_all[:, None, :, :])) ** 2, axis=-1)
+    mn2_all = np.sum((0.5 * (pts_nu[None, :, None, :] + pts_nv_all[:, None, :, :])) ** 2, axis=-1)
+    for ie_rot in active_e:
+        bp, bn = bp_raw_all[ie_rot], bn_raw_all[ie_rot]
+        key = (round(float(np.sum(bp ** 2) + np.sum(bn ** 2)), 6),
+               round(float(np.sum(bp ** 3) + 1.3 * np.sum(bn ** 3)), 6),
+               round(float(np.sum(bp * mp2_all[ie_rot]) + np.sum(bn * mn2_all[ie_rot])), 6),
+               round(float(np.sum(sp_all[ie_rot]) + 1.7 * np.sum(sn_all[ie_rot])), 6))
+        if key in reps:
+            reps[key][1] += float(w0_all[ie_rot])
+        else:
+            reps[key] = [int(ie_rot), float(w0_all[ie_rot])]
+
+    fb_p = 0.5 * float(np.mean(np.diag(fp_u)) + np.mean(np.diag(fp_v)))
+    fb_n = 0.5 * float(np.mean(np.diag(fn_u)) + np.mean(np.diag(fn_v)))
+    dfb_p = (0.5 * float(np.sum(np.diag(dfp_u)) + np.sum(np.diag(dfp_v))) /
+             max(nc_a, 1)) if a_tot > 4 else 0.0
+    dfb_n = (0.5 * float(np.sum(np.diag(dfn_u)) + np.sum(np.diag(dfn_v))) /
+             max(nc_a, 1)) if a_tot > 4 else 0.0
+    dtb_p = (0.5 * float(np.sum(np.diag(dtp_u)) + np.sum(np.diag(dtp_v))) /
+             max(nc_a, 1)) if a_tot > 4 else 0.0
+    dtb_n = (0.5 * float(np.sum(np.diag(dtn_u)) + np.sum(np.diag(dtn_v))) /
+             max(nc_a, 1)) if a_tot > 4 else 0.0
+    df_cm, dt_cm = 0.5 * (dfb_p + dfb_n), 0.5 * (dtb_p + dtb_n)
+
+    den3 = 1.0 + 1.5 * b2_w * eng.al5
+    pref3, b_eff3 = den3 ** (-1.5), eng.al5 / den3
+    den28 = 1.0 + (2.0 * b2_w) * eng.betas[None, :]
+    p28, b28 = den28 ** (-1.5), eng.betas[None, :] / den28
+    vcoul_sog, odd_sog = eng.sog["VCoul_erf"], eng.odd_sog
+    beta_c, den_co = 1.0 / (2.0 * b2_w), 2.0
+    r_sig_pn = (eng.s_pp_4 + eng.s_pn_4) / ie["w3_mid"]
+    p_pn = 3.0 * eng.poly["VC_pn_ev"] + 1.0 * eng.poly["V0_pn_ev"]
+    whp = 0.5 * (eng.fits["s_pp"] + eng.fits["s_pn"])
+    whn = 0.5 * (eng.fits["s_nn"] + eng.fits["s_pn"])
+    cp_core, cn_core = (np.arange(np_o) < nc_a), (np.arange(nn_o) < nc_a)
+
+    n_acc = hc3_acc = hlocv_acc = r_acc = 0.0
+    for ie_rot, wt in reps.values():
+        rm = rm_all[ie_rot]
+        pts_pv, pts_nv = pts_pv_all[ie_rot], pts_nv_all[ie_rot]
+        dz_pp = pts_pu[:, None, :] - pts_pv[None, :, :]
+        dz_nn = pts_nu[:, None, :] - pts_nv[None, :, :]
+        d2_pp, d2_nn = d2_pp_all[ie_rot], d2_nn_all[ie_rot]
+        bp_raw, bn_raw = bp_raw_all[ie_rot], bn_raw_all[ie_rot]
+        up_s, sp_v, vhp_s = np.linalg.svd(bp_orb_all[ie_rot])
+        un_s, sn_v, vhn_s = np.linalg.svd(bn_orb_all[ie_rot])
+        n_eff = float(det_all[ie_rot])
+        ginv_p = (up_s / sp_v[None, :]) @ vhp_s
+        ginv_n = (un_s / sn_v[None, :]) @ vhn_s
+        gp_p, gp_n = cp_u @ ginv_p @ cp_v.T, cn_u @ ginv_n @ cn_v.T
+
+        kp_orb = cp_u.T @ (bp_raw * (1.5 / b2_w - d2_pp / (4.0 * (b2_w ** 2)))) @ cp_v
+        kn_orb = cn_u.T @ (bn_raw * (1.5 / b2_w - d2_nn / (4.0 * (b2_w ** 2)))) @ cn_v
+        pip_orb = np.einsum("ia,ikm,kc->acm", cp_u, (0.5 / b2_w) * dz_pp * bp_raw[..., None], cp_v)
+        pin_orb = np.einsum("ia,ikm,kc->acm", cn_u, (0.5 / b2_w) * dz_nn * bn_raw[..., None], cn_v)
+        t1 = 2.0 * (HBAR_C ** 2) * (
+            (1.0 / (2.0 * M_P) - 1.0 / (2.0 * m_tot)) *
+            np.sum(ginv_p * (0.5 * (fp_u @ kp_orb + kp_orb @ fp_v))) +
+            (1.0 / (2.0 * M_N) - 1.0 / (2.0 * m_tot)) *
+            np.sum(ginv_n * (0.5 * (fn_u @ kn_orb + kn_orb @ fn_v))) +
+            ((0.25 - M_P / m_tot) / (2.0 * M_P)) *
+            np.sum(ginv_p * (0.5 * (dfp_u @ kp_orb + kp_orb @ dfp_v))) +
+            ((0.25 - M_N / m_tot) / (2.0 * M_N)) *
+            np.sum(ginv_n * (0.5 * (dfn_u @ kn_orb + kn_orb @ dfn_v)))
+        )
+        vp_d = np.einsum("ac,acm->m", ginv_p, pip_orb)
+        vn_d = np.einsum("ac,acm->m", ginv_n, pin_orb)
+        pip_ex = np.einsum("ad,bc,acm,bdm->", ginv_p, ginv_p, pip_orb, pip_orb)
+        pin_ex = np.einsum("ad,bc,acm,bdm->", ginv_n, ginv_n, pin_orb, pin_orb)
+        fp_eff = fb_p + (nc_a / max(np_o, 1)) * dfb_p
+        fn_eff = fb_n + (nc_a / max(nn_o, 1)) * dfb_n
+        t2 = ((HBAR_C ** 2) / (2.0 * m_tot)) * (
+            fp_eff * (4.0 * np.sum(vp_d ** 2) - 2.0 * pip_ex) +
+            fn_eff * (4.0 * np.sum(vn_d ** 2) - 2.0 * pin_ex) +
+            (fp_eff + fn_eff) * (4.0 * np.sum(vp_d * vn_d))
+        )
+
+        mp_ik = 0.5 * (pts_pu[:, None, :] + pts_pv[None, :, :])
+        mn_ik = 0.5 * (pts_nu[:, None, :] + pts_nv[None, :, :])
+        sp_p_idx = np.where(bp_raw.reshape(-1) > 1e-4)[0]
+        sp_n_idx = np.where(bn_raw.reshape(-1) > 1e-4)[0]
+        mp_f, mn_f = mp_ik.reshape(-1, 3)[sp_p_idx], mn_ik.reshape(-1, 3)[sp_n_idx]
+        mp_f2 = np.sum(mp_f ** 2, axis=-1)[None, :]
+        mn_f2 = np.sum(mn_f ** 2, axis=-1)[None, :]
+        bgp_f = (bp_raw * gp_p).reshape(-1)[sp_p_idx]
+        bgn_f = (bn_raw * gp_n).reshape(-1)[sp_n_idx]
+        mexp_f = np.einsum("mn,mk,in->mnik", bp_raw, gp_p, gp_p).reshape(
+            np_o * np_o, np_o * np_o
+        )[sp_p_idx]
+        mexn_f = np.einsum("mn,mk,in->mnik", bn_raw, gp_n, gp_n).reshape(
+            nn_o * nn_o, nn_o * nn_o
+        )[sp_n_idx]
+
+        ptp_v = np.einsum("mc,kcd,nd->kmn", rm, ptp_v0, rm)
+        ptn_v = np.einsum("mc,kcd,nd->kmn", rm, ptn_v0, rm)
+        p_bar = 0.25 * (np.mean(ptp_u[:nc_a], axis=0) + np.mean(ptp_v[:nc_a], axis=0) +
+                        np.mean(ptn_u[:nc_a], axis=0) + np.mean(ptn_v[:nc_a], axis=0))
+        dt_tan = 0.0
+        if a_tot > 4 and nc_a > 1:
+            ptp = 0.5 * (ptp_u[:, None, :, :] + ptp_v[None, :, :, :])
+            ptn = 0.5 * (ptn_u[:, None, :, :] + ptn_v[None, :, :, :])
+            ktp = cp_u.T @ (bp_raw * (0.5 * np.trace(ptp, axis1=-2, axis2=-1) / b2_w -
+                                      np.einsum("ikm,ikmn,ikn->ik", dz_pp, ptp, dz_pp) /
+                                      (4.0 * (b2_w ** 2)))) @ cp_v
+            ktn = cn_u.T @ (bn_raw * (0.5 * np.trace(ptn, axis1=-2, axis2=-1) / b2_w -
+                                      np.einsum("ikm,ikmn,ikn->ik", dz_nn, ptn, dz_nn) /
+                                      (4.0 * (b2_w ** 2)))) @ cn_v
+            dt_tan = 2.0 * (HBAR_C ** 2) * (
+                ((0.25 - M_P / m_tot) / (2.0 * M_P)) *
+                np.sum(ginv_p * (0.5 * (dtp_u @ ktp + ktp @ dtp_v))) +
+                ((0.25 - M_N / m_tot) / (2.0 * M_N)) *
+                np.sum(ginv_n * (0.5 * (dtn_u @ ktn + ktn @ dtn_v)))
+            )
+            pit_p = np.einsum("ad,bc,acm,bdm->", ginv_p, ginv_p,
+                              np.einsum("acm,mn->acn", pip_orb, p_bar), pip_orb)
+            pit_n = np.einsum("ad,bc,acm,bdm->", ginv_n, ginv_n,
+                              np.einsum("acm,mn->acn", pin_orb, p_bar), pin_orb)
+            v_t = vp_d + vn_d
+            dt_tan += dt_cm * ((HBAR_C ** 2) / (2.0 * m_tot)) * (
+                4.0 * np.sum(v_t * (v_t @ p_bar)) - 2.0 * (pit_p + pit_n)
+            )
+
+        def add_oco(c_box_s, ov4_s, dm_s, dm2_s, m_cm_s, pui, puj, pvk, pvl, gs):
+            if a_tot <= 4 or nc_a <= 1:
+                return 0.0, 0.0
+            w_i = ov4_s * (den_co ** (-1.5)) * np.exp(-(beta_c / den_co) * dm2_s) * gs
+            rms = 0.5 * dm_s
+            ak, bl, ai, bj = m_cm_s - pvk, m_cm_s - pvl, m_cm_s - pui, m_cm_s - puj
+            rm2 = np.sum(rms ** 2, axis=-1)
+            ket = -(1.0 / (b2_w ** 2)) * (
+                np.sum(ak * bl, axis=-1) + 0.5 * np.sum((bl - ak) * rms, axis=-1) - 0.25 * rm2
+            )
+            bra = -(1.0 / (b2_w ** 2)) * (
+                np.sum(ai * bj, axis=-1) + 0.5 * np.sum((bj - ai) * rms, axis=-1) - 0.25 * rm2
+            )
+            akt, blt, ait, bjt = ak @ p_bar, bl @ p_bar, ai @ p_bar, bj @ p_bar
+            rmt2 = np.sum(rms * (rms @ p_bar), axis=-1)
+            kett = -(1.0 / (b2_w ** 2)) * (
+                np.sum(ak * blt, axis=-1) + 0.5 * np.sum((blt - akt) * rms, axis=-1) - 0.25 * rmt2
+            )
+            brat = -(1.0 / (b2_w ** 2)) * (
+                np.sum(ai * bjt, axis=-1) + 0.5 * np.sum((bjt - ait) * rms, axis=-1) - 0.25 * rmt2
+            )
+            return (0.25 * HB2_2M0 * df_cm * np.sum(c_box_s * 0.5 * (ket + bra) * w_i),
+                    0.25 * HB2_2M0 * dt_cm * np.sum(c_box_s * 0.5 * (kett + brat) * w_i))
+
+        def eval_same_sector(is_pp):
+            nq, gp_q, b_q = (np_o, gp_p, bp_raw) if is_pp else (nn_o, gp_n, bn_raw)
+            m_q, pu_q, pv_q = (mp_ik, pts_pu, pts_pv) if is_pp else (mn_ik, pts_nu, pts_nv)
+            c_mask = cp_core if is_pp else cn_core
+            ms_f, ms_f2, bgs_f, mex_f = (
+                (mp_f, mp_f2, bgp_f, mexp_f) if is_pp else (mn_f, mn_f2, bgn_f, mexn_f)
+            )
+            mo_f, mo_f2, bgo_f = (mn_f, mn_f2, bgn_f) if is_pp else (mp_f, mp_f2, bgp_f)
+            fk_s = "s_pp" if is_pp else "s_nn"
+            v0_s = (ie["v0_pp"] - vcoul_sog) if is_pp else ie["v0_nn"]
+            vod_s = (odd_sog["V1_pp_od"] - vcoul_sog) if is_pp else odd_sog["V1_nn_od"]
+            dv_s = ie["dv_pp"] if is_pp else ie["dv_nn"]
+
+            cd_q = gp_q[:, None, :, None] * gp_q[None, :, None, :]
+            cx_q = gp_q[:, None, None, :] * gp_q[None, :, :, None]
+            ov_q = (b_q[:, None, :, None] * b_q[None, :, None, :]).reshape(-1)
+            act_all = np.where(ov_q > ov_cut)[0]
+            dt2_s = dtt_s = v2_s = v3_s = 0.0
+            for s0 in range(0, len(act_all), chunk):
+                act = act_all[s0:s0 + chunk]
+                iq, jq = act // (nq ** 3), (act // (nq ** 2)) % nq
+                kq, lq = (act // nq) % nq, act % nq
+                ovs = ov_q[act]
+                dms = m_q[iq, kq] - m_q[jq, lq]
+                dm2s = np.sum(dms ** 2, axis=-1)
+                mcm = 0.5 * (m_q[iq, kq] + m_q[jq, lq])
+                gs = (c_mask[iq] & c_mask[jq] & c_mask[kq] & c_mask[lq]).astype(float)
+                a2, at = add_oco((4.0 * cd_q - 2.0 * cx_q).reshape(-1)[act], ovs, dms, dm2s,
+                                 mcm, pu_q[iq], pu_q[jq], pv_q[kq], pv_q[lq], gs)
+                dt2_s += a2
+                dtt_s += at
+                j28 = ovs[:, None] * p28 * np.exp(-dm2s[:, None] * b28)
+                cev = (0.5 * (cd_q + cx_q)).reshape(-1)[act]
+                cod = (0.5 * (cd_q - cx_q)).reshape(-1)[act]
+                v2_s += (cev @ j28) @ v0_s + 3.0 * ((cod @ j28) @ vod_s)
+                if is_pp:
+                    v2_s += ((cev + 3.0 * cod) @ j28) @ vcoul_sog
+                mcm2 = np.sum(mcm ** 2, axis=-1)[:, None]
+                d2o = mcm2 + mo_f2 - 2.0 * (mcm @ mo_f.T)
+                d2s = mcm2 + ms_f2 - 2.0 * (mcm @ ms_f.T)
+                ko_m, ks_m = np.zeros_like(d2o), np.zeros_like(d2s)
+                for i in range(5):
+                    ko_m += (pref3[i] * eng.fits["s_pn"][i]) * np.exp(-d2o * b_eff3[i])
+                    ks_m += (pref3[i] * eng.fits[fk_s][i]) * np.exp(-d2s * b_eff3[i])
+                wo, us, ksx = ko_m @ bgo_f, ks_m @ bgs_f, ks_m @ mex_f
+                ar = np.arange(len(act))
+                cof = 2.0 * cev * us - 0.5 * (
+                    gp_q[jq, lq] * ksx[ar, iq * nq + kq] + gp_q[iq, kq] * ksx[ar, jq * nq + lq] +
+                    gp_q[jq, kq] * ksx[ar, iq * nq + lq] + gp_q[iq, lq] * ksx[ar, jq * nq + kq]
+                )
+                if is_pp:
+                    cs = j28 @ vcoul_sog
+                    v3_s += (np.sum(cev * (2.0 * wo) * ((j28 @ dv_s) + ie["coul_3b"] * cs)) +
+                             np.sum(3.0 * cod * (2.0 * wo) * (ie["coul_3b"] * cs)) +
+                             np.sum(cof * ((j28 @ dv_s) + 0.5 * ie["coul_3b"] * cs)))
+                else:
+                    v3_s += np.sum((cev * (2.0 * wo) + cof) * (j28 @ dv_s))
+            return dt2_s, dtt_s, v2_s, v3_s
+
+        dt2_p, dtt_p, v2_p, v3_p = eval_same_sector(True)
+        dt2_n, dtt_n, v2_n, v3_n = eval_same_sector(False)
+        t2 += dt2_p + dt2_n
+        dt_tan += dtt_p + dtt_n
+        v2b_tot = v2_p + v2_n
+        v3_same = v3_p + v3_n
+
+        vc3_pn = vlocv_pn = 0.0
+        bpn_unv = np.exp(-np.sum((pts_pu[:, None, :] - pts_nv[None, :, :]) ** 2, axis=-1) /
+                         (4.0 * b2_w))
+        bnu_pv = np.exp(-np.sum((pts_nu[:, None, :] - pts_pv[None, :, :]) ** 2, axis=-1) /
+                        (4.0 * b2_w))
+        mpn_il = 0.5 * (pts_pu[:, None, :] + pts_nv[None, :, :])
+        mnp_jk = 0.5 * (pts_nu[:, None, :] + pts_pv[None, :, :])
+        ov_pnd = (bp_raw[:, None, :, None] * bn_raw[None, :, None, :]).reshape(-1)
+        ov_pnx = (bpn_unv[:, None, None, :] * bnu_pv[None, :, :, None]).reshape(-1)
+        act_pn_all = np.where(np.maximum(ov_pnd, ov_pnx) > ov_cut)[0]
+        for s0 in range(0, len(act_pn_all), chunk):
+            act_pn = act_pn_all[s0:s0 + chunk]
+            ipd = act_pn // (nn_o * np_o * nn_o)
+            jnd = (act_pn // (np_o * nn_o)) % nn_o
+            kpd = (act_pn // nn_o) % np_o
+            lnd = act_pn % nn_o
+            ov_ds, ov_xs = ov_pnd[act_pn], ov_pnx[act_pn]
+            dmds = mp_ik[ipd, kpd] - mn_ik[jnd, lnd]
+            dmxs = mpn_il[ipd, lnd] - mnp_jk[jnd, kpd]
+            dm2ds, dm2xs = np.sum(dmds ** 2, axis=-1), np.sum(dmxs ** 2, axis=-1)
+            mcm = 0.5 * (mp_ik[ipd, kpd] + mn_ik[jnd, lnd])
+            cpn = gp_p[ipd, kpd] * gp_n[jnd, lnd]
+            gs = (cp_core[ipd] & cn_core[jnd] & cp_core[kpd] & cn_core[lnd]).astype(float)
+            dt2, dtt = add_oco(8.0 * cpn, ov_ds, dmds, dm2ds, mcm,
+                               pts_pu[ipd], pts_nu[jnd], pts_pv[kpd], pts_nv[lnd], gs)
+            t2 += dt2
+            dt_tan += dtt
+            j28d = ov_ds[:, None] * p28 * np.exp(-dm2ds[:, None] * b28)
+            j28x = ov_xs[:, None] * p28 * np.exp(-dm2xs[:, None] * b28)
+            jev, jod = 0.5 * (j28d + j28x), 0.5 * (j28d - j28x)
+            v2b_tot += (3.0 * ((cpn @ jev) @ ie["v0_c1"] + (cpn @ jod) @ odd_sog["VC_pn_od"]) +
+                        1.0 * ((cpn @ jev) @ ie["v0_c0"] + (cpn @ jod) @ odd_sog["V0_pn_od"]))
+            mcm2 = np.sum(mcm ** 2, axis=-1)[:, None]
+            d2p, d2n = mcm2 + mp_f2 - 2.0 * (mcm @ mp_f.T), mcm2 + mn_f2 - 2.0 * (mcm @ mn_f.T)
+            khp, khn = np.zeros_like(d2p), np.zeros_like(d2n)
+            for i in range(5):
+                khp += (pref3[i] * whp[i]) * np.exp(-d2p * b_eff3[i])
+                khn += (pref3[i] * whn[i]) * np.exp(-d2n * b_eff3[i])
+            uhp, uhn = khp @ bgp_f, khn @ bgn_f
+            ar = np.arange(len(act_pn))
+            hp_ik = 2.0 * gp_p[ipd, kpd] * uhp - (khp @ mexp_f)[ar, ipd * np_o + kpd]
+            hn_jl = 2.0 * gp_n[jnd, lnd] * uhn - (khn @ mexn_f)[ar, jnd * nn_o + lnd]
+            cof3 = hp_ik * gp_n[jnd, lnd] + gp_p[ipd, kpd] * hn_jl
+            vc3_pn += np.sum(cof3 * (jev @ (3.0 * ie["dv_c1"] + 1.0 * ie["dv_c0"])))
+            jpn_14 = jev @ p_pn[1:].T
+            s_loc = np.clip(r_sig_pn * np.maximum(uhp + uhn, 1e-12), 0.0, 3.6)
+            sec = (jpn_14[:, 0] + s_loc * jpn_14[:, 1] +
+                   (s_loc ** 2) * jpn_14[:, 2] + (s_loc ** 3) * jpn_14[:, 3])
+            vlocv_pn += np.sum(cof3 * (r_sig_pn * sec))
+
+        r2_1b_p = np.sum(gp_p * bp_raw * (np.sum(mp_ik ** 2, axis=-1) + 1.5 * b2_w))
+        h_base = t1 + t2 + dt_tan + v2b_tot + v3_same
+        n_acc += wt * n_eff
+        hc3_acc += wt * n_eff * (h_base + vc3_pn)
+        hlocv_acc += wt * n_eff * (h_base + vlocv_pn)
+        r_acc += wt * n_eff * ((r2_1b_p / float(np_o)) - ((1.5 * b2_w) / float(a_tot)))
+    return n_acc, hc3_acc, hlocv_acc, r_acc, len(reps)
+
+
+def run_stage2c_fe56_architecture_tournament(eng):
+    """Runs 56-fermion SU(2)_p x SU(2)_n 3D O(3) 0+ Tournament for 56Fe (Z=26, N=30)."""
+    ie4 = build_ie4_ext(eng)
+    rm_oh, w0_oh = fast_qualifier_grid_oh()
+    phi = 0.5 * (1.0 + np.sqrt(5.0))
+    nrm = np.sqrt(1.0 + phi ** 2)
+    u3 = np.array([1.0, 1.0, 1.0]) / np.sqrt(3.0)
+
+    def icosa_13(s):
+        c1, c2 = (1.22 * s) / nrm, (1.22 * s * phi) / nrm
+        pts = [[0.0, 0.0, 0.0]]
+        for s1 in (-1.0, 1.0):
+            for s2 in (-1.0, 1.0):
+                pts.extend([[0.0, s1 * c1, s2 * c2], [s1 * c1, s2 * c2, 0.0],
+                            [s2 * c2, 0.0, s1 * c1]])
+        return pts
+
+    def cubocta_13(s):
+        r_s = 1.22 * s / np.sqrt(2.0)
+        pts = [[0.0, 0.0, 0.0]]
+        for s1 in (-r_s, r_s):
+            for s2 in (-r_s, r_s):
+                pts.extend([[s1, s2, 0.0], [s1, 0.0, s2], [0.0, s1, s2]])
+        return pts
+
+    s_ico, s_fcc = 2.58, 2.68
+    c_h = 0.78 * s_fcc
+    cube8 = [[x, y, z] for x in (-c_h, c_h) for y in (-c_h, c_h) for z in (-c_h, c_h)]
+    fe56_specs = [
+        ("D_3d Icosa 1a+12a+2B_2n (3f)", icosa_13(s_ico),
+         icosa_13(s_ico) + [list(+1.48 * s_ico * u3), list(-1.48 * s_ico * u3)]),
+        ("D_2h Icosa 1a+12a+2B_2n (2f)", icosa_13(s_ico),
+         icosa_13(s_ico) + [[0.0, 0.0, +1.52 * s_ico], [0.0, 0.0, -1.52 * s_ico]]),
+        ("D_4h FCC   1a+12a+2B_2n     ", cubocta_13(s_ico),
+         cubocta_13(s_ico) + [[0.0, 0.0, +1.48 * s_ico], [0.0, 0.0, -1.48 * s_ico]]),
+        ("Hollow Cage (14a-B_2p+B_2n) ",
+         [[c_h, 0, 0], [-c_h, 0, 0], [0, c_h, 0], [0, -c_h, 0], [0, 0, -c_h]] + cube8,
+         [[c_h, 0, 0], [-c_h, 0, 0], [0, c_h, 0], [0, -c_h, 0],
+          [0, 0, c_h], [0, 0, -c_h], [0, 0, 1.65 * s_fcc]] + cube8),
+    ]
+    print("\n  2C. Stage 2C: 56-Fermion SU(2)_p x SU(2)_n 56Fe (Z=26, N=30) Tournament:")
+    print("      56Fe Candidate Architecture  |  E_C3    E_LOCV4  E_exp  | "
+          "dE_vs_Win | rE Mod / Exp")
+    print("      " + "-" * 90)
+    rows = []
+    for lbl, pp, pn in fe56_specs:
+        cfg = prep_pn_cfg(eng, pp, pn)
+        nv, hc3, hlocv, rv, _ = su2_pn_proj_alphasq(eng, ie4, cfg, cfg, rm_oh, w0_oh)
+        sig_m = 0.5 * (cfg[13] + cfg[14])
+        lam_m = (1.0 - ETA_CAV_PKT * (sig_m / (1.0 + sig_m))) ** (-0.5)
+        re_v = float(np.sqrt(rv / nv + lam_m * (R2_EP + (30.0 / 26.0) * RE2_N)))
+        rows.append((float(hlocv / nv), float(hc3 / nv), re_v, lbl))
+    rows.sort(key=lambda x: x[0])
+    w_l4 = rows[0][0]
+    for el4, ec3, rev, lbl in rows:
+        print(f"      {lbl:28s} | {ec3:+7.2f}  {el4:+7.2f} -492.25 | "
+              f"  +{el4 - w_l4:5.2f}  | {rev:5.3f} / 3.738", flush=True)
+    return rows[0]
+    
 def run_stage2_macro_cores(eng, use_gcm=False):
     """Runs Pauli-safe 3D O(3) 0+ Super-Nucleon Architecture Tournament (Z = 8..28)."""
     full_scan = "--full-scan" in sys.argv
@@ -1215,6 +1657,7 @@ def run_stage2_macro_cores(eng, use_gcm=False):
         core_out[nm.strip()] = (w_c3, w_e4, re_v, sig_m)
 
     run_stage2b_condensate_and_q11_3n_ledger(eng)
+    run_stage2c_fe56_architecture_tournament(eng)
     return core_out
 
 def spherical_fold(r_out, r1_g, rho_r1, rf_g, v_rf):
