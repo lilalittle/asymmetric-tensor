@@ -31,8 +31,10 @@ in memory (~1.7 s) and builds upward from sealed A <= 4 boundary super-nucleons:
   - Stage 4A/4B/4C: Three-channel continuum half-life mapper spanning 38 orders
       of magnitude (10^-21 s to 10^+17 s) across centrifugal-n WKB + box-free
       Breit-Wigner pole (Gamma_n = 71.7 keV) and Coulomb-alpha WKB tunneling,
-      bulk-cavitation weak beta^-/beta^+ (E_act = 250.11 GeV, 0.93x--1.11x), and
+      state-derived bulk-cavitation weak beta^-/beta^+ (E_act = 250.11 GeV,
+      zero hardcoded Sigma, 3H ft_corr = 1140.7 s [+0.54%], 0.93x--1.07x), and
       Bernoulli-tidal E2 gamma lifetimes (17F* B(E2) = 56.8 e^2 fm^4).
+      
 """
 
 import base64
