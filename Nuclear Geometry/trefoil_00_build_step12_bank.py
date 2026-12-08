@@ -1,10 +1,10 @@
 """
 trefoil_00_build_step12_bank.py  [FIRST-PRINCIPLES PART II BANK GENERATOR]
 ==========================================================================
-Companion Code (Module 0 of 4) to:
+Companion Code (Module 0 of 5) to:
   B. T. Bair-Mosheh, "Continuum Mechanics and Dynamic Geometry of (2,3) Trefoil
-  Nucleons" (V3.3 Unified Monograph, Part II: Sections 15--16, November 2026)
-  ORCID: 0000-0003-4329-7740 | Reference Anchor: doi:10.5281/zenodo.20466167
+  Nucleons" (V3.4 Deductive Four-Part Monograph, Part II: Sections 9--10,
+  December 2026) | ORCID: 0000-0003-4329-7740 | doi:10.5281/zenodo.20466167
 
 Derives the 385-float Part II potential & compliance bank strictly from the
 five CODATA constants (HBAR_C, ALPHA, M_P, M_N, M_E) and r_Ep = 0.8195 fm
@@ -13,11 +13,12 @@ five CODATA constants (HBAR_C, ALPHA, M_P, M_N, M_E) and r_Ep = 0.8195 fm
       self-contact (r_t/L)_n = 0.014954337, and T_rot = 81.68 MeV.
   (2) A = 1 50% rest-mass virial equipartition -> (gamma_p, gamma_n, eta_CSB)
       and 5-Gaussian 1N point (csn0, csp0) + 2N string-averaged wakes.
-  (3) 16-state Bloch magic-angle cone (theta_m = 54.7356 deg) x C_3 rotor
-      ensemble (Eq. 45) for S = 1 (<3 s_a.s_b> = +1, <S_12> = 2 P_2(mu)) and
-      antiparallel S = 0 (<3 s_a.s_b> = -3).
-  (4) Sturm-Liouville Ego-Metric A = 2 calibration of (G_S, C_FB) at G_M = 15.171 MeV/fm,
-      asymptotically clamped 28-Gaussian SOG fit on [0, 28] fm, and export.
+  (3) 16-state Bloch magic-angle cone (theta_m = 54.7356 deg, P_2 = 0) x C_3
+      rotor ensemble (Eq. 53) producing the naturally SRG-softened central +
+      gear-mesh bank (G_S = 144.80, C_FB = +41.61, G_M = 15.171 MeV/fm, G_B = 0).
+  (4) Sturm-Liouville A = 2 calibration & verification of E_d, r_E(2H), Rung-1/2
+      bare OPEP tensor (P_D, Q_d, mu_d), 1S0 (a_np, r_0s, E_virt), thermal M1
+      capture sigma_th = 321.4 mb, and (2J+1)-weighted 3P_0,1,2 parity flip.
 """
 
 import base64
@@ -464,8 +465,51 @@ def calibrate_pack_and_verify(eta_csb, al5, fits, d_grid, ch):
         den = u1 * r2 * spherical_yn(1, k_cm * r2) - u2 * r1 * spherical_yn(1, k_cm * r1)
         return float(np.rad2deg(np.arctan(num / den)))
 
-    d25_off, d25_on = pwave_deg(-g_s * sc_rf + od_c_rf, 25.0), pwave_deg(od_c_rf, 25.0)
-    d50_off, d50_on = pwave_deg(-g_s * sc_rf + od_c_rf, 50.0), pwave_deg(od_c_rf, 50.0)
+g5_rf = np.exp(-(rf[:, None] ** 2) * al5[None, :])
+    hb2_2m0 = (HBAR_C ** 2) / (2.0 * M_0)
+    vls_unit = -3.0 * hb2_2m0 * (2.0 * (g5_rf @ (al5 * fits["l_pn"])))
+
+    def pwave_3p_bar(vc_arr, vt_arr, vls_arr, e_lab):
+        d0 = pwave_deg(vc_arr - 4.0 * vt_arr - 2.0 * vls_arr, e_lab)
+        d1 = pwave_deg(vc_arr + 2.0 * vt_arr - 1.0 * vls_arr, e_lab)
+        d2 = pwave_deg(vc_arr - 0.4 * vt_arr + 1.0 * vls_arr, e_lab)
+        return (d0 + 3.0 * d1 + 5.0 * d2) / 9.0
+
+    d25_off = pwave_3p_bar(-g_s * sc_rf + od_c_rf, -g_s * st_rf + od_t_rf, vls_unit, 25.0)
+    d25_on = pwave_3p_bar(od_c_rf, od_t_rf, vls_unit, 25.0)
+    d50_off = pwave_3p_bar(-g_s * sc_rf + od_c_rf, -g_s * st_rf + od_t_rf, vls_unit, 50.0)
+    d50_on = pwave_3p_bar(od_c_rf, od_t_rf, vls_unit, 50.0)
+
+    # Diagnostic check of unaveraged Rung-1/2 dipole-dipole OPEP tensor at R_1 = 0.9437 fm:
+    r1_bes = 4.4934094579 * (HBAR_C / M_N)
+    x_pi = rf / R_PI
+    vt_opep = -(0.9 * np.sqrt(ALPHA)) * (HBAR_C / R_PI) * (
+        1.0 + 3.0 / x_pi + 3.0 / (x_pi ** 2)
+    ) * (np.exp(-x_pi) / x_pi) * ((1.0 - np.exp(-((rf / r1_bes) ** 2))) ** 2)
+
+    def deut_bare_opep(gs_v, full=False):
+        vcv = -gs_v * sc_rf + od_c_rf
+        abt = np.zeros((3, 2 * len(rf)))
+        abt[0, 0::2] = t_diag_s + vcv
+        abt[0, 1::2] = t_diag_d + vcv - 2.0 * vt_opep
+        abt[1, 0::2] = np.sqrt(8.0) * vt_opep
+        abt[2, 0:-2:2] = -kd * fr[:-1]
+        abt[2, 1:-2:2] = -kd * fr[:-1]
+        if not full:
+            return float(eig_banded(abt, lower=True, eigvals_only=True,
+                                    select="i", select_range=(0, 0))[0])
+        ev_b, vc_b = eig_banded(abt, lower=True, select="i", select_range=(0, 0))
+        ub, wb = vc_b[0::2, 0].copy(), vc_b[1::2, 0].copy()
+        if ub[8] < 0.0:
+            ub, wb = -ub, -wb
+        nmb = float(np.sqrt(_TRAPZ(ub ** 2 + wb ** 2, rf)))
+        return float(ev_b[0]), ub / nmb, wb / nmb
+
+    gs_opep = float(brentq(lambda g: deut_bare_opep(g, False) + 2.22457, 40.0, 220.0, xtol=1e-6))
+    _, ub_d, wb_d = deut_bare_opep(gs_opep, True)
+    pd_bare = 100.0 * float(_TRAPZ(wb_d ** 2, rf))
+    qd_bare = float(_TRAPZ((rf ** 2) * wb_d * (np.sqrt(8.0) * ub_d - wb_d), rf) / 20.0)
+    mu_d_bare = (MU_P_EMP + MU_N_EMP) - 1.5 * (MU_P_EMP + MU_N_EMP - 0.5) * (pd_bare / 100.0)
 
     d_safe = np.maximum(d_grid, 1e-8)
     vc_erf_d = np.where(
