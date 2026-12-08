@@ -17,24 +17,28 @@ in memory (~1.7 s) and builds upward from sealed A <= 4 boundary super-nucleons:
       (Sigma_crit^inf = 0.06980 for B_2n vs 0.33953 for B_2p), and coupled
       3S1--3D1 quasideuteron EOS.
   - Stage 2A/2B/2C: Pauli-safe 4*N_a SU(4) & 56-fermion SU(2)_p x SU(2)_n 3D O(3)
-      0+ architecture tournaments (Z = 8..28) with unit shell P_tan, Eq. (77)
-      O_co(r_12), alias-free (6,6,6) / (6,5,6) Euler projection, and bounded
-      degree-4 LOCV saturation E_LOCV4 (16O T_d at -129.31/-130.79 MeV, 20Ne
-      C_3v 4a+a pin at -160.72 MeV [+0.04%] & r_E = 3.011 fm, 32S D_2d at
-      -266.86 MeV, 40Ca D_4d at -339.35 MeV [-0.79%], 56Ni O_h cage at -476.28/
-      -488.76 MeV & r_E = 3.734 fm, and 56Fe D_3d centered 1a+12a+2B_2n
-      icosahedron defeating the hollow cage by +27.88 MeV at r_E = 3.689 fm).
-  - Stage 3A/3B: Zero-parameter particle (+) / vacancy-hole (-) spin-orbit ladder
-      folded over tournament-winning Pauli densities, Bernoulli-tidal E2 charges,
-      and species-resolved 54Fe(Z=26, N=28) two-body Iron-Peak closure
-      56Ni (-B_2p) -> 54Fe (+B_2n) -> 56Fe (dM = -3.81 MeV, global min M/A).
+      0+ architecture tournaments (Z = 8..28) with unit shell P_tan, isotropic
+      (2/3)*I_3 interior stagnation restitution, Eq. (77) O_co(r_12), alias-free
+      (6,6,6) / (6,5,6) Euler projection, and bounded degree-4 LOCV saturation
+      E_LOCV4 (16O T_d at -129.31/-130.79 MeV, 20Ne C_3v 4a+a pin at -160.72 MeV
+      [+0.04%] & r_E = 3.011 fm, 32S D_2d at -266.86 MeV, 36Ar D_3h at -309.01 MeV
+      [+0.75%], 40Ca D_3h centered 1a+9a prism at -362.53/-368.60 MeV [+28.10 MeV
+      over hollow D_4d] & r_E = 3.411 fm, 56Ni O_h cage at -476.28/-488.76 MeV &
+      r_E = 3.734 fm, and 56Fe D_3d centered 1a+12a+2B_2n icosahedron defeating
+      the hollow cage by +22.21 MeV at r_E = 3.689 fm).
+  - Stage 3A/3B: Zero-parameter nonlocal Hartree-Fock-LOCV4 + Saito particle (+)
+      and Koopmans vacancy-hole (-) spin-orbit ladder (15N S_p = +12.268 MeV
+      [+1.15%], 15O S_n = +16.439 MeV [+4.95%], 41Ca* -> 41Ca at 1934.5 keV
+      [-0.43%]), Bernoulli-tidal E2 charges, and species-resolved 54Fe(Z=26, N=28)
+      two-body Iron-Peak closure 56Ni (-B_2p) -> 54Fe (+B_2n) -> 56Fe (dM = -3.81
+      MeV, global min M/A).
   - Stage 4A/4B/4C: Three-channel continuum half-life mapper spanning 38 orders
       of magnitude (10^-21 s to 10^+17 s) across centrifugal-n WKB + box-free
       Breit-Wigner pole (Gamma_n = 71.7 keV) and Coulomb-alpha WKB tunneling,
       state-derived bulk-cavitation weak beta^-/beta^+ (E_act = 250.11 GeV,
-      zero hardcoded Sigma, 3H ft_corr = 1140.7 s [+0.54%], 0.93x--1.07x), and
-      Bernoulli-tidal E2 gamma lifetimes (17F* B(E2) = 56.8 e^2 fm^4).
-      
+      zero hardcoded Sigma, 3H ft_corr = 1140.7 s [+0.54%], 0.93x--1.08x), and
+      Bernoulli-tidal E2 gamma lifetimes (17F* B(E2) = 64.9 e^2 fm^4 [0.00%],
+      T_1/2 = 292.5 ps [+2.27%]; 41Ca* E_gam = 1934.5 keV [-0.43%], 83.3 ps).
 """
 
 import base64
