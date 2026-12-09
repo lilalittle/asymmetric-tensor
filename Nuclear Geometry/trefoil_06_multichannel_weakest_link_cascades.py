@@ -617,7 +617,7 @@ class ContinuumCascadeEngine:
                    1.24 * s40 * np.sin(2 * np.pi * k / 3 + np.pi / 3), 0.0] for k in range(3)]
         pts_40c = np.array([[0.0, 0.0, 0.0]] + p_caps + p_belt)
 
-        ee16, e40 = -130.790, -342.100
+        e16, e40 = -130.790, -342.100
         o17 = self._solve_nonlocal_hf_saito(rc_qp, pts_16, 4, e16, {0: 1, 1: 1}, False)
         ca41 = self._solve_nonlocal_hf_saito(rc_qp, pts_40c, 10, e40, {0: 2, 1: 1, 2: 1}, False)
         sc41 = self._solve_nonlocal_hf_saito(rc_qp, pts_40c, 10, e40, {0: 2, 1: 1, 2: 1}, True)
