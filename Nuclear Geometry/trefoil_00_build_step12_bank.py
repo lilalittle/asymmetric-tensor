@@ -677,12 +677,11 @@ def main():
     print(f"     3S1-3D1 Stapp    : 25 MeV ({s25[0]:+.1f}, {s25[1]:+.1f}, eps1={s25[2]:+.2f}) | "
           f"50 MeV ({s50[0]:+.1f}, {s50[1]:+.1f}, eps1={s50[2]:+.2f}) | "
           f"100 MeV ({s100[0]:+.1f}, {s100[1]:+.1f}, eps1={s100[2]:+.2f}) deg")
-    print(f"=== MODULE 00 COMPLETE (Elapsed: {time.time() - t0:.2f} s) ===", flush=True)
     print(f"     1S0 & M1 Capture : a_np = {obs['a_np']:+.2f} fm, r_0s = {obs['r_0s']:.2f} fm, "
           f"E_virt = +{obs['e_virt']:.1f} keV | sigma_th = {obs['sig_th']:.1f} mb (Exp 332.6)")
     print(f"     3P Parity Flip   : 25 MeV: {obs['d25_off']:+.2f} -> {obs['d25_on']:+.2f} deg | "
           f"50 MeV: {obs['d50_off']:+.2f} -> {obs['d50_on']:+.2f} deg")
-
+    print(f"=== MODULE 00 COMPLETE (Elapsed: {time.time() - t0:.2f} s) ===", flush=True)
 
 if __name__ == "__main__":
     main()
