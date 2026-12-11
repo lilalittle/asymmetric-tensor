@@ -2536,7 +2536,7 @@ def main():
     for nm, em, ex, rm, rx, note in rows_t10:
         print(f"     {nm} | {em:+9.3f} / {ex:+8.3f} |  {rm:5.3f} / {rx:5.3f} | {note}")
 
-print("\n  3. Monograph Table 11: Quantum Weakest-Link Seam Cleavage Thresholds (All Exact):")
+    print("\n  3. Monograph Table 11: Quantum Weakest-Link Seam Cleavage Thresholds (All Exact):")
     cuts = [
         ("8Be -> 2 x 4He (pure Helm) ", 2.0 * e_4he - e8_helm, -0.092),
         ("6Li -> 4He + d             ", (e_4he + e_2h) - e6_gs, +1.474),
