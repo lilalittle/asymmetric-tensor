@@ -643,6 +643,7 @@ def calibrate_pack_and_verify(eta_csb, al5, fits, d_grid, ch):
     return vec, b85, {
         "g_s": g_s, "c_fb": c_fb, "e_d": e_d, "p_d": p_d, "q_d": q_d, "re_d": re_d,
         "pd_bare": pd_bare, "qd_bare": qd_bare, "mu_d_bare": mu_d_bare,
+        "as_bare": as_bare, "eta_bare": eta_bare, "stapp_bare": stapp_bare,
         "a_np": a_np, "r_0s": r_0s, "e_virt": e_virt, "sig_th": sig_th,
         "d25_off": d25_off, "d25_on": d25_on, "d50_off": d50_off, "d50_on": d50_on,
         "max_rms": max_rms, "nuc_dict": nuc_dict,
