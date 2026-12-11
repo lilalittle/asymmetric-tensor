@@ -27,7 +27,6 @@ import time
 import zlib
 import numpy as np
 from numpy.polynomial.legendre import leggauss
-from scipy.linalg import eig_banded, solve_banded
 from scipy.optimize import brentq, minimize
 from scipy.special import erf, spherical_jn, spherical_yn
 from scipy.integrate import solve_ivp
@@ -521,8 +520,13 @@ def calibrate_pack_and_verify(eta_csb, al5, fits, d_grid, ch):
     # Exact Dirichlet-BC-corrected asymptotic A_S and D/S ratio eta = A_D / A_S:
     gam_d = float(np.sqrt(2.0 * MU_NP * abs(ed_bare)) / HBAR_C)
     r_max_bc = rf[-1] + dr
-    f_dec = lambda r: np.exp(-gam_d * r) * (1.0 + 3.0 / (gam_d * r) + 3.0 / ((gam_d * r) ** 2))
-    f_inc = lambda r: np.exp(+gam_d * r) * (1.0 - 3.0 / (gam_d * r) + 3.0 / ((gam_d * r) ** 2))
+    
+    def f_dec(r):
+        return np.exp(-gam_d * r) * (1.0 + 3.0 / (gam_d * r) + 3.0 / ((gam_d * r) ** 2))
+
+    def f_inc(r):
+        return np.exp(+gam_d * r) * (1.0 - 3.0 / (gam_d * r) + 3.0 / ((gam_d * r) ** 2))
+    
     c_d_bc = f_dec(r_max_bc) / f_inc(r_max_bc)
     mk_as = (rf >= 14.0) & (rf <= 18.0)
     as_arr = ub_d[mk_as] / (np.exp(-gam_d * rf[mk_as]) - np.exp(-gam_d * (2.0 * r_max_bc - rf[mk_as])))
