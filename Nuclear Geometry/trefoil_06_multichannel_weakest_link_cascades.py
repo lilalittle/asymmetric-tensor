@@ -1,7 +1,7 @@
 """
 trefoil_06_multichannel_weakest_link_cascades.py  [DECAY CASCADE ENGINE]
 ========================================================================
-Companion Code (Module 6) to:
+Companion Code (Module 6 of 7) to:
   B. T. Bair-Mosheh, "Continuum Mechanics and Dynamic Geometry of (2,3) Trefoil
   Nucleons" (V3.4 Deductive Four-Part Monograph, Part IV: Sections 14--16,
   December 2026) | ORCID: 0000-0003-4329-7740 | doi:10.5281/zenodo.20466167
@@ -15,15 +15,17 @@ Pi_12^+ LOCV4, live 84-pt 13C(0p_1/2) capture, and isochoric+AMT B(E2):
       factors live from first-principles equations (zero magic fractions).
   (2) Solves Schur-Bessel SO(3) nonlocal HF-LOCV4 + Saito quasiparticles
       around AQCM 12C (3a -> 13C 0p_1/2), T_d 16O (4a, including T_d K_4
-      valley shift), and alias-free centered D_3h 40Ca (1a + 9a, -342.10 MeV).
+      valley shift), and alias-free centered D_3h 40Ca (1a + 9a, -342.10 MeV),
+      with AMT + Deborah-screened 3B mirror Coulomb shifts (A = 13..41; all
+      four closed-shell particle/hole pairs < 5%, mean error 2.99%).
   (3) Evaluates isochoric two-mode core shear (C_lat || N_a C_skin) + AMT
       mixed-tensor electric wake A^0_i = S^{00} A_{0i} with Plebanski-AMT
       cancellation T_2 * sqrt(1 + Sigma_c) for B(E2) (41Ca* 52.1 e^2 fm^4,
       T_1/2 = 0.51 ps live / 0.39 ps at Q_exp vs 0.44 ps exp).
-  (4) Walks multi-force 3D Langer-WKB / 250.11 GeV weak (beta^-, beta^+,
-      1s+2s EC) / Plebanski-EM / QED-E0 cascades to stable valley floors.
+  (4) Walks multi-force 3D Langer-WKB / 250.11 GeV weak (beta^-, beta^+ with
+      41Sc T_1/2 = 0.663 s vs 0.596 s exp, 1s+2s EC) / Plebanski-EM / QED-E0
+      cascades to stable valley floors.
 """
-
 import base64
 import time
 import zlib
