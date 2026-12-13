@@ -119,7 +119,14 @@ where the antisymmetric space-space components ($\Omega_{ij} = -\Omega_{ji}$) ar
 \begin{align} % :::LLM_EDIT::: Add xyz wedge Jacobians
     \Omega_{xy} &= \frac{\partial\lambda_\Omega}{\partial x}\frac{\partial\beta_\Omega}{\partial y} - \frac{\partial\lambda_\Omega}{\partial y}\frac{\partial\beta_\Omega}{\partial x}, \quad \Omega_{yz} = \frac{\partial\lambda_\Omega}{\partial y}\frac{\partial\beta_\Omega}{\partial z} - \frac{\partial\lambda_\Omega}{\partial z}\frac{\partial\beta_\Omega}{\partial y}, \quad \Omega_{zx} = \frac{\partial\lambda_\Omega}{\partial z}\frac{\partial\beta_\Omega}{\partial x} - \frac{\partial\lambda_\Omega}{\partial x}\frac{\partial\beta_\Omega}{\partial z} \label{eq:tensor_omega_xyz} % :::LLM_EDIT::: Expand xyz Clebsch Jacobians
 \end{align} % :::LLM_EDIT::: Close xyz wedge Jacobians
-For orthogonal Clebsch surfaces ($\delta^{ij}\partial_i\lambda_\Omega\partial_j\beta_\Omega = 0$), the bivector norm $|d\lambda_\Omega \wedge d\beta_\Omega|^2 = |d\lambda_\Omega|^2 |d\beta_\Omega|^2$ links the squared rotational velocity ($v_\circlearrowleft^2 = |\lambda_\Omega d\beta_\Omega|^2$) to the space-space vorticity components: % :::LLM_EDIT::: Link v_rot to bivector norm
+On a spatial patch with $|d\lambda_\Omega|>0$, the Gram determinant identity gives
+\begin{equation*}
+    |\lambda_\Omega d\beta_\Omega|^2
+    = \frac{\lambda_\Omega^2}{|d\lambda_\Omega|^2}
+      \left(|d\lambda_\Omega \wedge d\beta_\Omega|^2
+      + \langle d\lambda_\Omega,d\beta_\Omega\rangle^2\right).
+\end{equation*}
+Here the inner product is spatial. At $d\lambda_\Omega=0$ the radius quotient is undefined; the direct speed $|\lambda_\Omega d\beta_\Omega|$ still applies. In what follows, replacing this speed by the radius times the vorticity norm assumes a regular patch with orthogonal Clebsch gradients ($\delta^{ij}\partial_i\lambda_\Omega\partial_j\beta_\Omega = 0$). On such a patch,
 \begin{equation} % :::LLM_EDIT::: Add rotational velocity equation
     v_\circlearrowleft^2 = |\lambda_\Omega d\beta_\Omega|^2 = \left(\frac{\lambda_\Omega}{|d\lambda_\Omega|}\right)^2 |d\lambda_\Omega \wedge d\beta_\Omega|^2 = \left(\frac{\lambda_\Omega}{|d\lambda_\Omega|}\right)^2 \left(\Omega_{xy}^2 + \Omega_{yz}^2 + \Omega_{zx}^2\right) \label{eq:tensor_v_rot_clebsch} % :::LLM_EDIT::: Derive v_rot from wedge components
 \end{equation} % :::LLM_EDIT::: Close rotational velocity equation
@@ -215,7 +222,12 @@ Substituting Equation~(\ref{eq:tensor_alpha_s}) into the symmetric diagonals of 
     S_{00} = -\alpha_s^2 &= -\left( 1 - \frac{v_0^2 + |dh|^2}{c^2} - \frac{v_\perp^2 + r_\Omega^2 \Omega^2}{\alpha c^2} \right) \nonumber \\ % :::LLM_EDIT::: Velocity-channel expansion of S_00
     &= -1 + \frac{v_0^2 + |dh|^2}{c^2} + \frac{1}{\alpha^3}\left[ \sum_{i=1}^3 (A_{0i})^2 + \left(\frac{r_\Omega}{l_p}\right)^2 \sum_{i<j} (A_{ij})^2 \right], \qquad S_{ii} = -\frac{1}{S_{00}} \label{eq:diagonal_offdiagonal_lock} % :::LLM_EDIT::: Lock diagonals to off-diagonals
 \end{align} % :::LLM_EDIT::: Close diagonal-off-diagonal expansion
-Equation~(\ref{eq:diagonal_offdiagonal_lock}) introduces an inverse-$\alpha$ scaling asymmetry between the two sectors: $\alpha$ sits in the denominator of the symmetric diagonals ($\frac{v_\perp^2 + r_\Omega^2\Omega^2}{\alpha c^2}$), amplifying shear depletion by $1/\alpha \approx 137$ so that the core cavitates ($S_{00} \to 0, S_{ii} \to \infty$) as soon as the material shear velocity reaches $v_s = \sqrt{\alpha}\,c$, whereas $\alpha$ sits in the numerator of the antisymmetric off-diagonals ($A_{0i}, A_{ij} \propto \alpha$), attenuating the exterior electromagnetic strain to $\alpha(v_s/c) = \alpha^{3/2}$ at the cavitation boundary. % :::LLM_EDIT::: Detail 1/alpha vs alpha scaling
+Equation~(\ref{eq:diagonal_offdiagonal_lock}) amplifies shear depletion by $1/\alpha \approx 137$, whereas the antisymmetric entries are proportional to $\alpha$. For $\alpha>0$ the material shear limit is $v_s=\sqrt{\alpha}\,c$. Equation~(\ref{eq:tensor_alpha_s}) gives the remaining shear capacity at nonnegative $\alpha_s^2$:
+\begin{equation*}
+    v_\perp^2+v_\circlearrowleft^2
+    \leq v_s^2\left(1-\frac{v_0^2+v_\parallel^2}{c^2}\right).
+\end{equation*}
+Equality describes the limiting budget as $\alpha_s^2\to0^+$ ($S_{00}\to0^-$, $S_{ii}\to+\infty$). With only transverse slip present, the magnitude of the time-space shear vector then tends to $\alpha v_s/c=\alpha^{3/2}$. With only rotation and ambient loading, the limiting rotational speed is $\alpha_g v_s$ as in Equation~(\ref{eq:tensor_divergence_limit}). These are material speeds, distinct from the tangential phase speed $r_c\Omega_{core}=c$; the budget alone does not determine the normal velocity of a moving interface.
 
 This architecture enables cross-coupling. As gravity, velocities, or internal vorticities increase, the scalar compliance ($\alpha_s^2$) approaches zero. The spatial diagonals expand, generating a dense boundary that attenuates the metric's capacity to sustain transverse waves in the off-diagonals (enforcing the coordinate bound of the speed of light). % :::LLM_EDIT::: Apply Protocol 7 forced substitutions
 \vspace{0.3cm}
@@ -1076,7 +1088,7 @@ Because the bulk limit equates to the longitudinal phase speed ($P_c = \frac{1}{
 
 For a stationary core ($v_\parallel = v_\perp = 0$), taking the limit as rotational circulation approaches the ambient-scaled shear speed ($v_\circlearrowleft \to \alpha_g v_s$) forces the spatial component to diverge: % :::LLM_EDIT::: Match v_vev = alpha_g v_s
 \begin{equation}
-    \lim_{v_\circlearrowleft \to \alpha_g v_s} S_{ii} = \lim_{v_\circlearrowleft \to \alpha_g v_s} \frac{1}{\alpha_g^2 - \frac{v_\circlearrowleft^2}{v_s^2}} = \infty \label{eq:tensor_divergence_limit} % :::LLM_EDIT::: Consistent with Eq. tensor_vev
+    \lim_{v_\circlearrowleft \to (\alpha_g v_s)^-} S_{ii} = \lim_{v_\circlearrowleft \to (\alpha_g v_s)^-} \frac{1}{\alpha_g^2 - \frac{v_\circlearrowleft^2}{v_s^2}} = +\infty \qquad (\alpha_g>0) \label{eq:tensor_divergence_limit} % :::LLM_EDIT::: Consistent with Eq. tensor_vev
 \end{equation}
 
 Because the overarching continuum cannot sustain an infinite spatial coordinate geometry, the internal structure yields. The metric cavitates, thereby conserving the thermodynamic boundary ($P_c$). 
