@@ -41,6 +41,7 @@ for regression in tests/*.lean; do
   echo "Verifying $regression"
   lake env lean "$regression"
 done
+python3 scripts/headline_statements.py --check
 python3 tests/test_roadmap_inventory.py
 python3 tests/check_roadmap.py
 python3 scripts/test_proof_audit.py
