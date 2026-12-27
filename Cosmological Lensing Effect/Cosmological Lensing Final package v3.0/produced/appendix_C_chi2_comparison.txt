@@ -1,0 +1,82 @@
+--- APPENDIX C: ROBUSTNESS & MODEL BENCHMARK SUITE (v3.0) ---
+
+=== Full Sample (zHD > 0.001) (N = 1701, DIAGONAL MU_SH0ES_ERR_DIAG) ===
+  1. Refractive Exponential (Forward, k=1) : K=4182.74 Mpc (c/K=71.67) | chi2=  775.14 (dof=0.4560) | BIC=  782.58
+  2. Refractive Exponential (Inverse, k=1) : K=4200.37 Mpc (c/K=71.37) | chi2=  778.39 (dof=0.4579) | BIC=  785.83
+  3. Refractive Sigmoidal   (Forward, k=2) : K=3379.05 Mpc, eta=1.0596 | chi2= 1159.38 (dof=0.6824) | BIC= 1174.26
+  4. Milne Baseline dL=Kz(1+z/2)     (k=1) : K=4206.68 Mpc (c/K=71.27) | chi2=  782.25 (dof=0.4601) | BIC=  789.68
+  5. Un-lensed Logarithmic (n=1)     (k=1) : K=4247.11 Mpc (c/K=70.59) | chi2=  839.29 (dof=0.4937) | BIC=  846.73
+  6. Un-lensed Linear Hubble Law     (k=1) : K=4643.60 Mpc (H0 =64.56) | chi2= 2458.54 (dof=1.4462) | BIC= 2465.97
+  7. Areal-Metric Geodesic (1+z)^2 r (k=1) : K=3535.77 Mpc (c/K=84.79) | chi2= 4022.69 (dof=2.3663) | BIC= 4030.13
+  8. Flat LambdaCDM (Om=0.315 fixed, k=1)  : H0= 73.36 km/s/Mpc         | chi2=  749.21 (dof=0.4407) | BIC=  756.65
+  9. Flat LambdaCDM (2-Param Free,   k=2)  : H0= 72.97, Om=0.3508       | chi2=  745.40 (dof=0.4387) | BIC=  760.28
+
+=== Hubble-Flow Cut (zHD > 0.01) (N = 1590, DIAGONAL MU_SH0ES_ERR_DIAG) ===
+  1. Refractive Exponential (Forward, k=1) : K=4183.43 Mpc (c/K=71.66) | chi2=  714.41 (dof=0.4496) | BIC=  721.79
+  2. Refractive Exponential (Inverse, k=1) : K=4200.37 Mpc (c/K=71.37) | chi2=  717.36 (dof=0.4515) | BIC=  724.73
+  3. Refractive Sigmoidal   (Forward, k=2) : K=3362.92 Mpc, eta=1.0631 | chi2= 1078.00 (dof=0.6788) | BIC= 1092.74
+  4. Milne Baseline dL=Kz(1+z/2)     (k=1) : K=4207.84 Mpc (c/K=71.25) | chi2=  721.06 (dof=0.4538) | BIC=  728.43
+  5. Un-lensed Logarithmic (n=1)     (k=1) : K=4249.09 Mpc (c/K=70.55) | chi2=  776.80 (dof=0.4889) | BIC=  784.17
+  6. Un-lensed Linear Hubble Law     (k=1) : K=4653.62 Mpc (H0 =64.42) | chi2= 2355.00 (dof=1.4821) | BIC= 2362.37
+  7. Areal-Metric Geodesic (1+z)^2 r (k=1) : K=3525.14 Mpc (c/K=85.04) | chi2= 3877.50 (dof=2.4402) | BIC= 3884.87
+  8. Flat LambdaCDM (Om=0.315 fixed, k=1)  : H0= 73.38 km/s/Mpc         | chi2=  688.02 (dof=0.4330) | BIC=  695.39
+  9. Flat LambdaCDM (2-Param Free,   k=2)  : H0= 73.00, Om=0.3493       | chi2=  684.60 (dof=0.4311) | BIC=  699.34
+
+=== Non-Calibrator Hubble Flow (zHD > 0.01, IS_CALIBRATOR == 0) (N = 1580, DIAGONAL MU_SH0ES_ERR_DIAG) ===
+  1. Refractive Exponential (Forward, k=1) : K=4183.54 Mpc (c/K=71.66) | chi2=  711.04 (dof=0.4503) | BIC=  718.41
+  2. Refractive Exponential (Inverse, k=1) : K=4200.37 Mpc (c/K=71.37) | chi2=  713.94 (dof=0.4521) | BIC=  721.30
+  3. Refractive Sigmoidal   (Forward, k=2) : K=3361.39 Mpc, eta=1.0634 | chi2= 1072.61 (dof=0.6797) | BIC= 1087.34
+  4. Milne Baseline dL=Kz(1+z/2)     (k=1) : K=4208.02 Mpc (c/K=71.24) | chi2=  717.61 (dof=0.4545) | BIC=  724.98
+  5. Un-lensed Logarithmic (n=1)     (k=1) : K=4249.39 Mpc (c/K=70.55) | chi2=  773.15 (dof=0.4896) | BIC=  780.52
+  6. Un-lensed Linear Hubble Law     (k=1) : K=4655.09 Mpc (H0 =64.40) | chi2= 2345.39 (dof=1.4854) | BIC= 2352.76
+  7. Areal-Metric Geodesic (1+z)^2 r (k=1) : K=3523.62 Mpc (c/K=85.08) | chi2= 3862.65 (dof=2.4463) | BIC= 3870.01
+  8. Flat LambdaCDM (Om=0.315 fixed, k=1)  : H0= 73.38 km/s/Mpc         | chi2=  684.64 (dof=0.4336) | BIC=  692.01
+  9. Flat LambdaCDM (2-Param Free,   k=2)  : H0= 73.01, Om=0.3491       | chi2=  681.27 (dof=0.4317) | BIC=  696.00
+
+=== Non-Calibrator Hubble Flow (zHD > 0.01, IS_CALIBRATOR == 0) (N = 1580, FULL STAT+SYS COVARIANCE) ===
+  1. Refractive Exponential (Forward, k=1) : K=4172.74 Mpc (c/K=71.85) | chi2= 1432.43 (dof=0.9072) | BIC= 1439.79
+  2. Refractive Exponential (Inverse, k=1) : K=4200.37 Mpc (c/K=71.37) | chi2= 1446.86 (dof=0.9163) | BIC= 1454.22
+  3. Refractive Sigmoidal   (Forward, k=2) : K=3314.35 Mpc, eta=1.0672 | chi2= 1946.01 (dof=1.2332) | BIC= 1960.74
+  4. Milne Baseline dL=Kz(1+z/2)     (k=1) : K=4196.97 Mpc (c/K=71.43) | chi2= 1436.66 (dof=0.9099) | BIC= 1444.03
+  5. Un-lensed Logarithmic (n=1)     (k=1) : K=4239.88 Mpc (c/K=70.71) | chi2= 1492.75 (dof=0.9454) | BIC= 1500.12
+  6. Un-lensed Linear Hubble Law     (k=1) : K=4633.53 Mpc (H0 =64.70) | chi2= 3142.81 (dof=1.9904) | BIC= 3150.17
+  7. Areal-Metric Geodesic (1+z)^2 r (k=1) : K=3531.94 Mpc (c/K=84.88) | chi2= 4670.28 (dof=2.9577) | BIC= 4677.64
+  8. Flat LambdaCDM (Om=0.315 fixed, k=1)  : H0= 73.43 km/s/Mpc         | chi2= 1387.95 (dof=0.8790) | BIC= 1395.32
+  9. Flat LambdaCDM (2-Param Free,   k=2)  : H0= 73.25, Om=0.3316       | chi2= 1387.10 (dof=0.8790) | BIC= 1401.83
+
+=== Hubble-Flow Cut (zHD > 0.01) (N = 1590, FULL STAT+SYS COVARIANCE) ===
+  1. Refractive Exponential (Forward, k=1) : K=4173.35 Mpc (c/K=71.83) | chi2= 1448.96 (dof=0.9119) | BIC= 1456.33
+  2. Refractive Exponential (Inverse, k=1) : K=4200.37 Mpc (c/K=71.37) | chi2= 1462.79 (dof=0.9206) | BIC= 1470.16
+  3. Refractive Sigmoidal   (Forward, k=2) : K=3318.17 Mpc, eta=1.0666 | chi2= 1964.89 (dof=1.2373) | BIC= 1979.63
+  4. Milne Baseline dL=Kz(1+z/2)     (k=1) : K=4197.58 Mpc (c/K=71.42) | chi2= 1453.57 (dof=0.9148) | BIC= 1460.94
+  5. Un-lensed Logarithmic (n=1)     (k=1) : K=4240.46 Mpc (c/K=70.70) | chi2= 1510.75 (dof=0.9508) | BIC= 1518.12
+  6. Un-lensed Linear Hubble Law     (k=1) : K=4633.83 Mpc (H0 =64.70) | chi2= 3168.99 (dof=1.9943) | BIC= 3176.36
+  7. Areal-Metric Geodesic (1+z)^2 r (k=1) : K=3532.95 Mpc (c/K=84.86) | chi2= 4687.26 (dof=2.9498) | BIC= 4694.63
+  8. Flat LambdaCDM (Om=0.315 fixed, k=1)  : H0= 73.41 km/s/Mpc         | chi2= 1404.46 (dof=0.8839) | BIC= 1411.83
+  9. Flat LambdaCDM (2-Param Free,   k=2)  : H0= 73.24, Om=0.3306       | chi2= 1403.70 (dof=0.8839) | BIC= 1418.45
+
+=== Joint SH0ES Cepheid + Hubble Flow (77 CEPH_DIST + 1580 zHD>0.01, N = 1657, FULL STAT+SYS, M_B profiled) ===
+  1. Refractive Exponential (Forward, k=2) : K=4143.93+/-56.77 Mpc (c/K=72.34+/-0.99), M_B=-19.2372+/-0.0295 | chi2= 1500.50 (dof=0.9066) | BIC= 1515.33
+  2. Refractive Exponential (K_inv,   k=1) : K=4200.37 fixed (c/K=71.37),       M_B=-19.2661          | chi2= 1501.48 (dof=0.9067) | BIC= 1508.89
+  3. Refractive Sigmoidal   (Forward, k=3) : K=3299.93 Mpc, eta=1.0669,             M_B=-19.2412          | chi2= 2019.99 (dof=1.2213) | BIC= 2042.22
+  4. Milne Baseline dL=Kz(1+z/2)     (k=2) : K=4159.27+/-56.98 Mpc (c/K=72.08+/-0.99), M_B=-19.2326          | chi2= 1505.41 (dof=0.9096) | BIC= 1520.24
+  5. Un-lensed Logarithmic (n=1)     (k=2) : K=4186.56+/-57.35 Mpc (c/K=71.61+/-0.98), M_B=-19.2248          | chi2= 1562.38 (dof=0.9440) | BIC= 1577.20
+  6. Un-lensed Linear Hubble Law     (k=2) : K=4465.06+/-61.17 Mpc (H0 =67.14+/-0.92), M_B=-19.1718          | chi2= 3247.09 (dof=1.9620) | BIC= 3261.92
+  7. Areal-Metric Geodesic (1+z)^2 r (k=2) : K=3668.48+/-50.25 Mpc (c/K=81.72+/-1.12), M_B=-19.3347          | chi2= 4788.92 (dof=2.8936) | BIC= 4803.74
+  8. Flat LambdaCDM (Om=0.315 fixed, k=2)  : H0=73.65+/-1.01 km/s/Mpc,                  M_B=-19.2457          | chi2= 1453.44 (dof=0.8782) | BIC= 1468.26
+  9. Flat LambdaCDM (2-Param Free,   k=3)  : H0=73.53+/-1.02, Om=0.3308+/-0.0180,    M_B=-19.2442          | chi2= 1452.64 (dof=0.8783) | BIC= 1474.88
+
+=== Direct MU_SH0ES Full Sample (zHD > 0.001, unanchored z<0.01 calibrators) (N = 1701, FULL STAT+SYS COVARIANCE) ===
+  1. Refractive Exponential (Forward, k=1) : K=4177.69 Mpc (c/K=71.76) | chi2= 1779.65 (dof=1.0469) | BIC= 1787.09
+  2. Refractive Exponential (Inverse, k=1) : K=4200.37 Mpc (c/K=71.37) | chi2= 1790.05 (dof=1.0530) | BIC= 1797.49
+  3. Refractive Sigmoidal   (Forward, k=2) : K=3307.56 Mpc, eta=1.0678 | chi2= 2250.79 (dof=1.3248) | BIC= 2265.67
+  4. Milne Baseline dL=Kz(1+z/2)     (k=1) : K=4201.91 Mpc (c/K=71.35) | chi2= 1777.88 (dof=1.0458) | BIC= 1785.32
+  5. Un-lensed Logarithmic (n=1)     (k=1) : K=4244.63 Mpc (c/K=70.63) | chi2= 1825.03 (dof=1.0735) | BIC= 1832.47
+  6. Un-lensed Linear Hubble Law     (k=1) : K=4637.05 Mpc (H0 =64.65) | chi2= 3450.99 (dof=2.0300) | BIC= 3458.43
+  7. Areal-Metric Geodesic (1+z)^2 r (k=1) : K=3538.56 Mpc (c/K=84.72) | chi2= 5352.03 (dof=3.1483) | BIC= 5359.47
+  8. Flat LambdaCDM (Om=0.315 fixed, k=1)  : H0= 73.33 km/s/Mpc         | chi2= 1759.03 (dof=1.0347) | BIC= 1766.47
+  9. Flat LambdaCDM (2-Param Free,   k=2)  : H0= 72.84, Om=0.3612       | chi2= 1752.51 (dof=1.0315) | BIC= 1767.39
+
+=== Section 3.4 SH0ES Zero-Point Calibration Check ===
+  m_b_corr - MU_SH0ES constant offset = -19.2530 mag (std = 0.000004)
+  Noiseless Flat-LambdaCDM Mock (H0=73.36, Om=0.315) fitted with CLE recovers: K_mock = 4182.74 Mpc (c/K = 71.67 km/s/Mpc)

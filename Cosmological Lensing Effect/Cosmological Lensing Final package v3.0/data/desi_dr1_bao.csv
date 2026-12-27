@@ -1,0 +1,8 @@
+tracer,z_eff,observable_type,DM_over_rd,DM_err,DH_over_rd,DH_err,rho_DM_DH,DV_over_rd,DV_err,reference
+BGS,0.295,1D,,,,,,7.93,0.15,Adame2024_DESI_DR1_Table1
+LRG1,0.510,2D,13.62,0.25,20.98,0.61,-0.445,,,Adame2024_DESI_DR1_Table1
+LRG2,0.706,2D,16.85,0.32,20.08,0.60,-0.420,,,Adame2024_DESI_DR1_Table1
+LRG3+ELG1,0.930,2D,21.71,0.28,17.88,0.35,-0.389,,,Adame2024_DESI_DR1_Table1
+ELG2,1.317,2D,27.79,0.69,13.82,0.42,-0.444,,,Adame2024_DESI_DR1_Table1
+QSO,1.491,1D,,,,,,26.07,0.67,Adame2024_DESI_DR1_Table1
+Lya-QSO,2.330,2D,39.71,0.94,8.52,0.17,-0.477,,,Adame2024_DESI_DR1_Table1

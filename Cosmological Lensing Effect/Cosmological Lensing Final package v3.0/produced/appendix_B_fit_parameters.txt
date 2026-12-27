@@ -1,0 +1,18 @@
+--- APPENDIX A & B: RECTIFIED VELOCITY PROFILE PARAMETERS (v3.0, N = 1701) ---
+Sample Ranges:
+  z_obs      : 0.00122 to 2.26137 (mean = 0.2212, median = 0.1638)
+  v0         : 365.3 to 207870.2 km/s (mean = 46297.4 km/s)
+  r_opt      : 6.30 to 5286.40 Mpc (mean = 796.87 Mpc)
+  r_true     : 6.30 to 4267.90 Mpc (mean = 765.62 Mpc)
+  Iterations : 4400.00 -> 4213.48 -> 4201.27 -> 4200.42 -> 4200.37 Mpc
+
+1. Exponential Fit (k = 1): v0(r) = c * (1 - exp(-r / K))
+   K = 4200.3659 Mpc
+   Origin Slope c/K = 71.37 km/s/Mpc
+   R^2 = 0.9929
+
+2. Sigmoidal Fit (k = 2): v0(r) = c * (r / K)^eta / (1 + (r / K)^eta)
+   K = 3028.6211 Mpc
+   eta = 1.1775
+   Scale Ratio c/K = 98.99 km/s/Mpc
+   R^2 = 0.9905

@@ -1,0 +1,21 @@
+--- APPENDIX D: HIGH-REDSHIFT LIGHT-CONE CHRONOMETER (v3.0) ---
+Parameters Loaded: K_EXP = 4200.3659 Mpc, K_SIG = 3028.6211 Mpc, ETA_SIG = 1.1775
+
+[1. Empirical Exponential Profile: tau(z) = (K/c) / (1 + z)]
+  r_true(z=20) = 12788.1 Mpc | r_true(z=14) = 11374.8 Mpc | r_opt(z=14) = 32938.5 Mpc
+  Present Baseline Scale tau_0 = K/c      : 13.70 Gyr
+  Effective Look-Back Time to z=14        : 12.79 Gyr
+  Effective Proper Age at z=20            : 652.4 Myr
+  Effective Proper Age at z=14            : 913.3 Myr
+  Evolutionary Window (z=20 -> z=14)      : 260.9 Myr
+
+[2. Planck 2018 Flat LambdaCDM Baseline (H0 = 67.4 km/s/Mpc, Om = 0.315)]
+  Cosmic Age at z=20                      : 179.1 Myr
+  Cosmic Age at z=14                      : 296.6 Myr
+  Evolutionary Window (z=20 -> z=14)      : 117.5 Myr
+  Window Expansion Factor (Exp / LCDM)    : 2.22x
+  Cumulative Age Factor at z=14           : 3.08x
+
+[3. Sigmoidal Tail Divergence Check (eta = 1.1775)]
+  r_true(z=20) = 38561.5 Mpc | r_true(z=14) = 28484.1 Mpc
+  Tail Integral Age at z=14               : 37.05 Gyr (Sum-rule tau_0 = 57.79 Gyr -> disfavored)

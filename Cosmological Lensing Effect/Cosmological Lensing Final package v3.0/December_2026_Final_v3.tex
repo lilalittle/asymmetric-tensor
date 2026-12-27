@@ -1,0 +1,886 @@
+% ======================================================================
+% DOCUMENT PREAMBLE
+% ======================================================================
+\documentclass[11pt]{article}
+
+% == Page Layout and Typography ==
+\usepackage[margin=1in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs}
+
+% == Mathematics and Physics Symbols ==
+\usepackage{amsmath, amssymb, bm}
+
+% == Graphics and Figures ==
+\usepackage{graphicx}
+\graphicspath{{plots/}{./}}
+
+% == References and Hyperlinks ==
+\PassOptionsToPackage{hyphens}{url}
+\usepackage{xcolor}
+\definecolor{linknavy}{rgb}{0.05,0.22,0.55}
+\usepackage{hyperref}
+\hypersetup{
+    colorlinks=true,
+    linkcolor=linknavy,
+    citecolor=linknavy,
+    urlcolor=linknavy,
+    pdftitle={The Cosmological Lensing Effect: Geometric Curvature as an Alternative to Accelerated Expansion},
+    pdfauthor={Binyamin Tsadik Bair-Mosheh},
+    pdfcreator={LaTeX}
+}
+\Urlmuskip=0mu plus 1mu\relax
+\usepackage[numbers]{natbib}
+
+% == Float Placement, Page-Break Guards, and Caption Spacing ==
+\usepackage{placeins}
+\usepackage{needspace}
+\usepackage{etoolbox}
+\preto{\section}{\needspace{11\baselineskip}}
+\preto{\subsection}{\needspace{9\baselineskip}}
+\preto{\subsubsection}{\needspace{6\baselineskip}}
+\widowpenalty=10000
+\clubpenalty=10000
+\setlength{\abovecaptionskip}{7pt}
+\setlength{\belowcaptionskip}{3pt}
+\renewcommand{\topfraction}{0.92}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.06}
+\renewcommand{\floatpagefraction}{0.75}
+
+% == Hyphenation Settings ==
+\emergencystretch=2em
+\hyphenation{Pantheon supercluster}
+
+% ======================================================================
+% TITLE AND AUTHOR INFORMATION
+% ======================================================================
+\title{The Cosmological Lensing Effect:\\ Geometric Curvature as an Alternative to Accelerated Expansion}
+\author{Binyamin Tsadik Bair-Mosheh\thanks{Head of Physics at System Advanced Laboratories Ltd., Yavne, Israel. Email: binyamin.tsadik@gmail.com. ORCID: 0000-0003-4329-7740}}
+\date{\today}
+
+% ======================================================================
+% MAIN DOCUMENT CONTENT
+% ======================================================================
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The inference of an accelerating universe relies on interpreting Type Ia supernovae within the standard Friedmann-Lema\^itre-Robertson-Walker (FLRW) metric, which treats the macroscopic background as an optically flat ($n = 1$), temporally expanding coordinate grid. Here we analyze signal propagation along the past light cone mapped onto a static, spherically symmetric General Relativistic metric treated as a gradient-index optical medium via Gordon's 1923 optical metric. Quantifying the macroscopic potential depth along the line of sight by the radial free-fall velocity profile $v_0(r)$, we apply a direct analytic redshift inversion and a phenomenological Fermat optical-path flux mapping, $d_L = (1+z)r_{\mathrm{opt}}$, to transform $N = 1701$ Pantheon+ supernovae from observational space ($z, \mu$) into de-lensed physical coordinates ($r_{\mathrm{true}}, v_0$) without imposing cosmological density priors. Empirically fitting the rectified velocity profile favors a single-parameter ($k = 1$) exponential saturation curve, $v_0(r) = c(1 - e^{-r/K})$, which converges to a characteristic scale length $K \approx 4200\text{ Mpc}$ ($4183\text{ Mpc}$ under diagonal forward optimization and $4173\text{ Mpc}$ under full Hubble-flow covariance; $4144 \pm 57\text{ Mpc}$, or $c/K = 72.34 \pm 0.99\text{ km/s/Mpc}$, when jointly anchored to SH0ES Cepheid calibrators), matching the Hubble scale $c/H_0$. Evaluating the exact null-geodesic refractive index $n(r) = (1 - v_0^2/c^2)^{-1}$ yields a closed-form optical path $r_{\mathrm{opt}}(z) = K\left[\frac{z}{2} + \frac{1}{4}\ln(2z+1)\right]$. Evaluated against both Pantheon+ diagonal uncertainties ($N = 1701$) and the full non-diagonal statistical-plus-systematic covariance matrix (\texttt{Pantheon+SH0ES\_STAT+SYS.cov}), incorporating longitudinal optical path lengthening improves the fit relative to the un-lensed ($n = 1$) logarithmic baseline by $\Delta\chi^2 = -64.2$ (diagonal, $\chi^2 = 775.1$ vs.\ $839.3$) and by $\Delta\chi^2 = -60.3$ to $-61.9$ under full Cholesky covariance ($\chi^2/\mathrm{dof} = 0.907$ across the $N = 1580$ Hubble flow and $N = 1657$ joint Cepheid + Hubble-flow likelihood), accounting for the bulk of the high-redshift dimming trend with $\Omega_\Lambda = 0$ (retaining a residual offset of $\Delta\chi^2 = +25.9$ diagonal, or $+44.5$ to $+47.1$ under full covariance, relative to 1-parameter Planck-prior flat $\Lambda$CDM). Finally, we outline independent geometric tests using Baryon Acoustic Oscillations (BAO) and Cosmic Microwave Background (CMB) lensing, noting that capturing intermediate- and high-redshift line-of-sight BAO residuals requires extending the 1-parameter empirical potential to include explicit matter-density coupling in future work.
+\end{abstract}
+
+\vspace{0.5cm}
+\noindent \textbf{Keywords:} Cosmological Lensing, Refractive Metric, Dark Energy, Hubble Tension, Gravitational Time Dilation
+
+\clearpage
+
+% ======================================================================
+% Section 1: Introduction: Measurement and Interpretation
+% ======================================================================
+\section{Introduction: Measurement and Interpretation}
+\label{sec:macroscopic_metric}
+
+Cosmological observation is fundamentally constrained by signal propagation along the past light cone ($ds^2 = 0$). Consequently, a photon observed today from a high-redshift source has not merely traversed a Euclidean coordinate interval; it has propagated across a continuous variation in the background spacetime metric.
+
+The assumption of a flat, unperturbed background originated with Minkowski's formalization of four-dimensional spacetime in 1908~\cite{Minkowski1909}. While Einstein dismantled the rigidity of this background in formulating General Relativity, he reintroduced the flat Minkowski metric ($\eta_{\mu\nu}$) as a perturbative baseline to linearize the field equations and recover Newtonian mechanics in the weak-field limit~\cite{Einstein1916}.
+
+In standard observational cosmology, an analogous separation persists: macroscopic space is modeled as a spatially uniform, temporally expanding coordinate grid ($n = 1$), while refractive lensing is restricted to localized transverse mass perturbations. The primary objective of this paper is to lift this simplification along the line of sight. Rather than specifying a multi-component expansion history a priori, we map the past light cone onto an effective General Relativistic optical medium and reconstruct its radial profile directly from Type Ia supernova observations.
+
+\subsection{The Effective Refractive Index in General Relativity}
+Following standard General Relativistic treatments of null congruences and effective optical metrics in curved spacetime~\cite{Gordon1923, Poisson2004}, the coordinate propagation of light in a static gravitational potential maps directly onto a refractive index $n(r)$.
+
+Consider a static, spherically symmetric General Relativistic line element of the standard Schwarzschild-like form satisfying $g_{00}g_{rr} = -1$, with $g_{00}(r) = -(1 + 2\Phi(r)/c^2)$ and $g_{rr}(r) = (1 + 2\Phi(r)/c^2)^{-1}$. As established in classical tests of General Relativity, recovering the full relativistic light deflection and Shapiro time delay~\cite{Einstein1916, Eddington1920, Shapiro1964}, rather than the Newtonian S\"oldner half-deflection~\cite{Soldner1801}, requires retaining both the temporal lapse $g_{00}$ and the spatial curvature factor $g_{rr}$~\cite{Poisson2014}. Solving the radial null condition ($ds^2 = 0$) yields the exact coordinate speed of light $v_c(r) \equiv |dr/dt|$ and the corresponding effective refractive index $n(r) \equiv c / v_c(r)$:
+\begin{equation}
+\label{eq:n_weak}
+n(r) = \left(1 + \frac{2\Phi(r)}{c^2}\right)^{-1}.
+\end{equation}
+
+Defining the observer's local frame at the origin ($r = 0$, where $\Phi(0) = 0$ and $n(0) = 1$) and parameterizing the potential depth along the past light cone by the characteristic free-fall velocity scale $v_0^2(r) \equiv -2\Phi(r)$ (for $\Phi(r) \le 0$), we obtain the exact optical-metric relation:
+\begin{equation}
+\label{eq:n_vesc}
+n(r) = \left(1 - \frac{v_0^2(r)}{c^2}\right)^{-1}.
+\end{equation}
+The radial gradient of $\Phi(r)$ is thus directly encoded in the spatial gradient $\nabla n(r)$ governing optical transport along the line of sight.
+
+\subsection{Light-Cone Mapping of an Evolving Background}
+Observations of the distant universe probe progressively denser, higher-curvature epochs at earlier look-back times. In standard FLRW cosmology ($ds^2 = -c^2 dt^2 + a(t)^2 d\chi^2$, normalized to $a(t_0) = 1$ today), this evolution is parameterized temporally by the scale factor $a(t) < 1$. Along a radial null geodesic ($ds^2 = 0$), a local proper path element $dl_{\mathrm{prop}} = a(t)\,d\chi = c\,dt$ at the epoch of traversal maps onto a stretched present-day comoving distance increment:
+\begin{equation}
+ds^2 = 0 \implies d\chi = \frac{dl_{\mathrm{prop}}}{a(t)} > dl_{\mathrm{prop}} \quad \bigl(a(t) < 1\bigr).
+\end{equation}
+
+Because radial distance and look-back time are strictly coupled along the past light cone, we can alternatively parameterize light propagation on a static radial coordinate grid $r$ endowed with the effective potential $\Phi(r)$ of Eq.~\ref{eq:n_weak}. Along a radial null geodesic in this static optical metric ($|dr/dt| = c/n(r)$), the Fermat optical path increment $dr_{\mathrm{opt}} \equiv c\,dt$ accumulated across a geometric radial interval $dr$ is stretched by the refractive index:
+\begin{equation}
+dr_{\mathrm{opt}} = n(r)\,dr > dr \quad \bigl(n(r) > 1\bigr).
+\end{equation}
+Both descriptions produce a monotonic path-stretching factor exceeding unity at $z > 0$ and reducing to unity at the observer ($z = 0$), though $n(r)$ and $a(t)^{-1}$ need not share the same functional dependence on redshift.
+
+In General Relativity, the observed redshift $1 + z$ between a radially free-falling comoving source at emission coordinate $r_e$ (with four-velocity $u_e^\mu$) and the observer at $r_0 = 0$ (with four-velocity $u_0^\mu$) is given by the ratio of contracted photon four-momenta, $(k_\mu u^\mu)_e / (k_\mu u^\mu)_0$. As derived in Section~\ref{sec:gravitational_gradient}, combining the metric lapse $g_{00}(r_e)$ with radial free-fall kinematics ($v_0^2 = -2\Phi$) yields the exact relativistic redshift relation:
+\begin{equation}
+\label{eq:lightcone_redshift}
+1 + z = \frac{(k_\mu u^\mu)_e}{(k_\mu u^\mu)_0} = \frac{1}{1 - v_0(r_e)/c}.
+\end{equation}
+Consequently, signal propagation along the past light cone can be analyzed geometrically as a gradient-index (GRIN) optical system whose potential profile $v_0(r)$ is reconstructed empirically from redshift-magnitude data rather than assumed a priori.
+
+\subsection{Transverse vs.\ Longitudinal Lensing}
+Consistent with Gordon's optical metric, null trajectories in this potential satisfy Fermat's principle of stationary optical path ($\delta \int n \, dr = 0$)~\cite{BornWolf}. In standard cosmological analysis, however, Fermat's principle is applied almost exclusively to localized transverse perturbations.
+
+\paragraph{The Transverse Constraint (Standard Weak Lensing):}
+When light grazes an inhomogeneous mass concentration, the transverse refractive gradient ($\nabla_{\perp} n$) produces the standard gravitational deflection angle $\alpha \simeq (2/c^2) \int \nabla_{\perp} \Phi \, dl$~\cite{Bartelmann2001}. As demonstrated by Weinberg (1976)~\cite{Weinberg1976}, photon flux conservation implies that stochastic transverse magnifications and demagnifications average out across the sky to leading order, contributing sub-percent scatter rather than a coherent shift in large supernova compilations.
+
+\paragraph{The Longitudinal Constraint (The Line-of-Sight Monopole):}
+The central focus of this paper is evaluating the optical metric \textit{longitudinally} ($\nabla_{\parallel} n$) along the line of sight. Because an observed photon travels continuously across the macroscopic potential gradient between $r_{\mathrm{true}}$ and $r = 0$, this radial profile acts as an isotropic, non-canceling monopole. Under Fermat's principle, the signal accumulates a continuous longitudinal Shapiro time delay~\cite{Shapiro1964}, causing the apparent optical path distance $r_{\mathrm{opt}}$ to exceed the underlying radial coordinate distance $r_{\mathrm{true}}$:
+\begin{equation}\label{eq:longitudinal_delay}
+r_{\mathrm{opt}} = \int_{0}^{r_{\mathrm{true}}} n(r) \, dr > r_{\mathrm{true}}.
+\end{equation}
+Because $n(r) > 1$ everywhere for $r > 0$, this longitudinal path lengthening does not average to zero across different lines of sight; it introduces a systematic, redshift-dependent baseline shift. We test to what extent the high-redshift supernova dimming attributed to accelerated expansion (Dark Energy) is accounted for by this longitudinal optical-path effect.
+
+% ======================================================================
+% Section 2: The Gravitational Gradient: Derivation of the Potential Effects
+% ======================================================================
+\section{The Gravitational Gradient: Derivation of the Potential Effects}
+\label{sec:gravitational_gradient}
+
+To de-lens the supernova Hubble diagram empirically, we first quantify how a macroscopic gravitational potential gradient along the past light cone governs both the observed redshift and the optical path length. Standard observational analyses model macroscopic kinematics through an optically flat ($n = 1$) expanding coordinate grid, restricting gravitational potential terms to localized perturbations around $g_{00} \approx -1$. Here we derive the exact relativistic and optical consequences of retaining a continuous radial potential profile $\Phi(r)$ within classical General Relativity.
+
+We parameterize the potential depth along the line of sight by its characteristic radial free-fall velocity scale $v_0(r)$. Within a single static spherically symmetric metric, this scalar profile governs four coupled relativistic effects: gravitational time dilation, outward radial free-fall velocity coupling, kinematic time dilation, and longitudinal refractive path lengthening.
+
+\subsection{The Static Spherically Symmetric Potential Metric}
+Consider a static, spherically symmetric General Relativistic spacetime centered on the observer's local rest frame at $r = 0$, with $g_{00}(r) = -f(r)$ and $g_{rr}(r) = f(r)^{-1}$, where $f(r) \equiv 1 + 2\Phi(r)/c^2$. Setting $\Phi(0) = 0$ at the observer and parameterizing the potential depth at radial coordinate $r$ by $v_0^2(r) \equiv -2\Phi(r)$ (for $\Phi(r) \le 0$), we have $f(r) = 1 - v_0^2(r)/c^2$, and the full line element is:
+\begin{equation}
+\label{eq:v0_metric}
+ds^2 = -\left(1 - \frac{v_0^2(r)}{c^2}\right)c^2 dt^2 + \left(1 - \frac{v_0^2(r)}{c^2}\right)^{-1} dr^2 + r^2 d\Omega^2,
+\end{equation}
+where $d\Omega^2 = d\theta^2 + \sin^2\theta\,d\phi^2$. Because $\Phi(r) = -\frac{1}{2}v_0^2(r)$ vanishes at $r = 0$ and deepens monotonically with look-back distance ($\partial_r \Phi < 0$), the effective radial gravitational gradient $-\partial_r \Phi = v_0(r)\,v_0'(r) > 0$ points radially outward toward the causal horizon ($v_0 \to c$). Consequently, free-falling test sources accelerate radially outward relative to the origin rather than inward.
+
+\subsection{Effect 1: Gravitational Time Dilation}
+The metric lapse $g_{00}(r) = -f(r)$ governs the rate of proper time $\tau_{\mathrm{stat}}$ recorded by a static fiducial clock held at fixed radial coordinate $r_e$ (with four-velocity $u_{\mathrm{stat}}^\mu = \bigl(f(r_e)^{-1/2}, 0, 0, 0\bigr)$) relative to observer coordinate time $t$ at $r = 0$ (where $f(0) = 1$): $d\tau_{\mathrm{stat}} = \sqrt{f(r_e)}\,dt$.
+
+An ingoing radial photon ($d\Omega = 0$, $k^r < 0$) arriving at $r = 0$ with observed angular frequency $\omega_0$ carries conserved Killing frequency $-k_t = \omega_0$ along the timelike Killing vector $\xi_{(t)}^\mu = (1, 0, 0, 0)$, with null wavevector components $k_\mu = \bigl(-\omega_0,\, -\omega_0/[c\,f(r)],\, 0,\, 0\bigr)$. Relative to the static fiducial clock at $r_e$, the photon's local frequency $\omega_{\mathrm{stat}} = -(k_\mu u_{\mathrm{stat}}^\mu)_e = \omega_0 / \sqrt{f(r_e)}$ is redshifted upon reaching $r = 0$ by the gravitational time-dilation factor~\cite{Pound1960}:
+\begin{equation}
+\label{eq:grav_dilation}
+1 + z_{\Phi} = \frac{\omega_{\mathrm{stat}}}{\omega_0} = \gamma_{\Phi}(v_0) \equiv \frac{1}{\sqrt{1 - v_0^2(r_e)/c^2}}.
+\end{equation}
+
+\subsection{Effect 2: Outward Free-Fall Velocity Coupling}
+Now consider a comoving galaxy following an outward radial timelike geodesic ($u^\theta = u^\phi = 0$) normalized to rest at the observer's origin ($r = 0$, $f(0) = 1$). Conservation of specific Killing energy along $\xi_{(t)}^\mu$ gives $-g_{tt}u^t/c^2 = f(r)\,\frac{dt}{d\tau} = 1$, so $u^t = f(r)^{-1}$. Enforcing timelike four-velocity normalization ($g_{\mu\nu}u^\mu u^\nu = -c^2$) yields $(u^r)^2 = c^2[1 - f(r)] = v_0^2(r)$, giving the exact outward geodesic four-velocity $u^\mu = \bigl(f(r)^{-1},\, +v_0(r),\, 0,\, 0\bigr)$.
+
+Projecting $u^\mu$ onto the local orthonormal tetrad of the static fiducial frame at $r_e$ ($e^{\hat{0}}{}_t = c\sqrt{f(r_e)}$, $e^{\hat{r}}{}_r = f(r_e)^{-1/2}$) yields $u^{\hat{0}} = c/\sqrt{f(r_e)}$ and $u^{\hat{r}} = v_0(r_e)/\sqrt{f(r_e)}$. The physical recession velocity $v_{\mathrm{kin}} \equiv c\,u^{\hat{r}}/u^{\hat{0}}$ measured locally at $r_e$ therefore satisfies the exact identity:
+\begin{equation}
+\label{eq:kinematic_coupling}
+v_{\mathrm{kin}}^2(r_e) = v_0^2(r_e) = -2\Phi(r_e).
+\end{equation}
+To first order in $v_0/c$, this outward motion produces the classical longitudinal Doppler wavelength stretch $1 + z_{\mathrm{class}} = 1 + v_{\mathrm{kin}}/c = 1 + v_0/c$.
+
+\subsection{Effect 3: Kinematic Time Dilation and Exact Total Redshift}
+Because the free-falling source recedes at local physical velocity $v_{\mathrm{kin}} = v_0(r_e)$ relative to the static fiducial frame at $r_e$, its local Special Relativistic Lorentz factor $\gamma_{\mathrm{kin}}(v_{\mathrm{kin}}) = (1 - v_{\mathrm{kin}}^2/c^2)^{-1/2}$ equals the gravitational dilation factor $\gamma_{\Phi}(v_0)$ via Eq.~\ref{eq:kinematic_coupling}. Relative to the local static frame at $r_e$, the emitted frequency $\omega_e = -(k_\mu u^\mu)_e$ experiences the exact relativistic longitudinal Doppler shift $\omega_e / \omega_{\mathrm{stat}} = \gamma_{\mathrm{kin}}(v_0)(1 + v_0/c)$.
+
+Evaluating the full General Relativistic redshift directly from $(k_\mu u^\mu)_e / (k_\mu u^\mu)_0$ shows that the total observed redshift factors exactly into the gravitational shift (Effect 1) and the relativistic Doppler shift (combining Effects 2 and 3):
+\begin{equation}
+1 + z_{\mathrm{tot}} = \frac{(k_\mu u^\mu)_e}{(k_\mu u^\mu)_0} = (1 + z_{\Phi})(1 + z_{\mathrm{kin}}) = \gamma_{\Phi}(v_0) \times \left[ \gamma_{\mathrm{kin}}(v_0) \left(1 + \frac{v_0}{c}\right) \right].
+\end{equation}
+Since $\gamma_{\mathrm{kin}}(v_0) = \gamma_{\Phi}(v_0) = (1 - v_0^2/c^2)^{-1/2}$, the product simplifies without approximation to:
+\begin{equation}
+\label{eq:exact_gr_redshift}
+1 + z_{\mathrm{tot}} = \frac{1 + v_0(r_e)/c}{1 - v_0^2(r_e)/c^2} = \frac{1}{1 - v_0(r_e)/c},
+\end{equation}
+which provides the exact analytic redshift inversion utilized in Appendix~\ref{app:data_reconstruction}.
+
+\subsection{Effect 4: Null-Geodesic Refractive Index}
+The metric components of Eq.~\ref{eq:v0_metric} likewise determine the radial coordinate speed of light $v_c(r) = |dr/dt|$. Solving the radial null condition ($ds^2 = 0$, $d\Omega = 0$) gives:
+\begin{equation}
+\left(1 - \frac{v_0^2}{c^2}\right)^{-1} \left(\frac{dr}{dt}\right)^2 = \left(1 - \frac{v_0^2}{c^2}\right) c^2 \implies \left|\frac{dr}{dt}\right| = c\left(1 - \frac{v_0^2}{c^2}\right).
+\end{equation}
+Defining the effective refractive index $n(r) \equiv c / |dr/dt|$ directly from the radial null geodesic (matching Eq.~\ref{eq:n_vesc}) yields:
+\begin{equation}
+n(r) = \left(1 - \frac{v_0^2(r)}{c^2}\right)^{-1}.
+\end{equation}
+Because every observed source lies at finite redshift $z < \infty$, inverting Eq.~\ref{eq:exact_gr_redshift} gives $v_0(z) = c z/(1+z) < c$ and $n(z) = (1+z)^2/(2z+1) < \infty$. Thus, $n(r)$ remains strictly finite along the entire observed past light cone, diverging ($n \to \infty$) only in the causal horizon limit $v_0 \to c$.
+
+% ======================================================================
+% Section 3: Results and Discussion
+% ======================================================================
+\section{Results and Discussion}
+\label{sec:results_discussion}
+
+Applying the General Relativistic potential-gradient relations of Section~\ref{sec:gravitational_gradient} to Type Ia supernova observations isolates a systematic longitudinal optical-path correction along the past light cone.
+
+\subsection{The Empirical Velocity Profile}
+We applied the analytic redshift inversion and iterative Fermat rectification pipeline (Appendix~\ref{app:data_reconstruction}) to $N = 1701$ Type Ia supernovae from the Pantheon+ compilation~\cite{PantheonPlus, SHOES2022}. Rather than fitting multi-component Friedmann density parameters ($\Omega_m, \Omega_\Lambda$) a priori, we mapped each observation directly from redshift-magnitude coordinates ($z, \mu$) into de-lensed velocity-distance coordinates ($v_0, r_{\mathrm{true}}$).
+
+This point-by-point transformation produces a smooth, monotonic velocity profile $v_0(r_{\mathrm{true}})$ that grows linearly near the origin and saturates toward $c$ at large look-back distances without binning, smoothing, or $\Lambda$CDM density priors.
+
+\subsection{Functional Form of the Light-Cone Potential}
+To characterize the rectified dataset $(r_{\mathrm{true}}, v_0)$, we fitted two bounded saturation profiles satisfying $v_0 \to c$ as $r \to \infty$ (Appendix~\ref{app:potential_law}):
+\begin{enumerate}
+    \item \textbf{Exponential Saturation ($k = 1$):} $v_0(r) = c(1 - e^{-r/K})$, which converges to a single characteristic scale length $K = 4200.4\text{ Mpc}$ ($R^2 = 0.9929$).
+    \item \textbf{Sigmoidal Saturation ($k = 2$):} $v_0(r) = c\,(r/K)^\eta / [1 + (r/K)^\eta]$, yielding $K = 3028.6\text{ Mpc}$ and shape exponent $\eta = 1.18$ ($R^2 = 0.9905$).
+\end{enumerate}
+
+The single-parameter exponential profile achieves a tighter correlation with one fewer degree of freedom, indicating that the local linear Hubble relation ($v_0 \approx c r / K$) behaves empirically as the small-$r$ tangent of a saturating radial potential $\Phi(r) = -\frac{1}{2}c^2(1 - e^{-r/K})^2$.
+
+\subsection{Longitudinal Refractive Dimming and Supernova Residuals}
+In standard flat-FLRW analyses ($n = 1$), the excess dimming of high-redshift Type Ia supernovae relative to a non-accelerating baseline is attributed to metric acceleration driven by Dark Energy. Within the optical-metric mapping, however, $n(r) = (1 - v_0^2/c^2)^{-1} > 1$ everywhere along the line of sight, forcing the Fermat optical path $r_{\mathrm{opt}} = \int_0^{r_{\mathrm{true}}} n(r')\,dr'$ to exceed the radial coordinate distance $r_{\mathrm{true}}$ (Appendix~\ref{app:vacuum_metric}).
+
+Under the Fermat optical-path flux ansatz $d_L(z) = (1+z)r_{\mathrm{opt}}(z)$ (Appendix~\ref{app:dark_energy_origin}), longitudinal path lengthening shifts the predicted distance modulus relative to the un-lensed ($n = 1$) logarithmic baseline $d_L^{(n=1)}(z) = (1+z)r_{\mathrm{true}}(z)$ by:
+\begin{equation}
+    \Delta \mu_{\mathrm{lens}}(z) = 5 \log_{10} \left( \frac{r_{\mathrm{opt}}(z)}{r_{\mathrm{true}}(z)} \right).
+\end{equation}
+Evaluated against the Pantheon+ diagonal uncertainties ($\sigma_{\mu,i} \equiv \texttt{MU\_SH0ES\_ERR\_DIAG}$, $N = 1701$; Appendix~\ref{app:robustness}), incorporating this parameter-free refractive integral reduces $\chi^2$ by $\Delta\chi^2 = -64.15$ relative to the un-lensed ($n = 1$) logarithmic curve ($\chi^2 = 775.14$ at $K_{\mathrm{fwd}} = 4182.7\text{ Mpc}$, or $\chi^2 = 778.39$ at $K_{\mathrm{inv}} = 4200.4\text{ Mpc}$, vs.\ $\chi^2 = 839.29$ for $n = 1$ and $\chi^2 = 2458.54$ for a naive linear Hubble law), leaving a residual offset of $\Delta\chi^2 = +25.93$ (weighted mean residual $-0.040\text{ mag}$ across $z \ge 0.5$) relative to 1-parameter Planck-prior flat $\Lambda$CDM ($\Omega_m = 0.315$, $\chi^2 = 749.21$). Evaluating the exact Cholesky likelihood across the full $1701 \times 1701$ statistical-plus-systematic covariance matrix (\texttt{Pantheon+SH0ES\_STAT+SYS.cov}) removes the conservative diagonal variance floor, bringing reduced $\chi^2/\mathrm{dof}$ from $\approx 0.45$ onto unity ($\chi^2/\mathrm{dof} = 0.907$) while preserving every structural ranking: on the non-calibrator Hubble flow ($z_{\mathrm{HD}} > 0.01$, $N = 1580$), longitudinal path lengthening improves the fit by $\Delta\chi^2 = -60.32$ over the un-lensed ($n = 1$) curve ($\chi^2 = 1432.43$ at $K = 4172.7\text{ Mpc}$ vs.\ $1492.75$ for $n = 1$, and $1436.66$ for the Milne baseline, $\Delta\chi^2 = -4.23$), and by $\Delta\chi^2 = -61.88$ ($\chi^2 = 1500.50$ vs.\ $1562.38$) under the $N = 1657$ joint SH0ES Cepheid + Hubble-flow likelihood, within $\Delta\chi^2 = +44.48$ ($+47.06$ joint) of 1-parameter Planck-prior flat $\Lambda$CDM ($\chi^2 = 1387.95$ and $1453.44$) at $\Omega_\Lambda = 0$.
+
+\subsection{Velocity-Slope Decay and Distance-Ladder Calibration}
+\label{sec:Hubble_Tension}
+Equating the empirical exponential profile $v_0(r) = c(1 - e^{-r/K})$ to the exact General Relativistic free-fall redshift inversion $v_0(z) = c z/(1+z)$ (Appendix~\ref{app:data_reconstruction}) yields $e^{-r/K} = (1+z)^{-1}$, or $r_{\mathrm{true}}(z) = K \ln(1+z)$. Differentiating $v_0(r)$ with respect to $r$ shows that the local radial velocity-distance slope $H_{\mathrm{slope}} \equiv dv_0/dr$ decreases monotonically with look-back distance and redshift:
+\begin{equation}
+    H_{\mathrm{slope}}(z) \equiv \frac{dv_0}{dr} = \frac{c}{K}e^{-r/K} = \frac{c}{K(1+z)} = \frac{H_0}{1+z},
+\end{equation}
+where $H_0 \equiv c/K$ is the tangent slope at $z = 0$. This radial velocity gradient $H_{\mathrm{slope}}(z)$ is distinct from the inverse line-of-sight coordinate derivative $H_{\mathrm{BAO}}(z) \equiv c / (dr_{\mathrm{true}}/dz) = (c/K)(1+z) = H_0(1+z)$ (Section~\ref{sec:bao_delensing}); the two quantities satisfy $H_{\mathrm{BAO}}(z)/H_{\mathrm{slope}}(z) = (1+z)^2$ and coincide solely at the observer ($H_{\mathrm{slope}}(0) = H_{\mathrm{BAO}}(0) = H_0$).
+
+At the converged Pantheon+ scale length $K = 4200.4\text{ Mpc}$ ($K_{\mathrm{fwd}} = 4182.7\text{ Mpc}$), the origin slope evaluates to $H_0 = c/K = 71.37\text{ km/s/Mpc}$ ($71.67\text{ km/s/Mpc}$). Care is required when interpreting this numerical value relative to the tension between local Cepheid-calibrated measurements (SH0ES, $H_0 \approx 73.0\text{ km/s/Mpc}$~\cite{SHOES2022}) and early-universe CMB inference (Planck, $H_0 = 67.4 \pm 0.5\text{ km/s/Mpc}$~\cite{Planck2018}). Because the \texttt{MU\_SH0ES} distance moduli incorporate the SH0ES absolute-magnitude zero point $M_B$ (which yields $H_0 = 73.36\text{ km/s/Mpc}$ when fitted with flat $\Lambda$CDM at $\Omega_m = 0.315$, deceleration parameter $q_0 = -0.528$), fitting the same \texttt{MU\_SH0ES} sample with the refractive luminosity distance $d_L^{\mathrm{CLE}}(z) = K\left[z + \frac{1}{2}z^2 + \mathcal{O}(z^3)\right]$ ($q_0^{\mathrm{eff}} = 0$) mechanically shifts the inferred $z \to 0$ intercept downward by $\sim 1.7\text{--}2.0\text{ km/s/Mpc}$ (a noiseless flat-$\Lambda$CDM mock with $H_0 = 73.36\text{ km/s/Mpc}$ and $\Omega_m = 0.315$ sampled at the Pantheon+ redshifts and weights recovers $c/K = 71.67\text{ km/s/Mpc}$). Evaluating the full \texttt{STAT+SYS} covariance matrix under the official joint Pantheon+SH0ES likelihood ($N = 1657$, anchoring the 77 Cepheid hosts to \texttt{CEPH\_DIST} and profiling $M_B$ simultaneously; Appendix~\ref{app:robustness}) confirms this directly: the refractive exponential model yields $K = 4143.9 \pm 56.8\text{ Mpc}$ ($c/K = 72.34 \pm 0.99\text{ km/s/Mpc}$, $M_B = -19.237 \pm 0.030\text{ mag}$), compared to $H_0 = 73.53 \pm 1.02\text{ km/s/Mpc}$ ($\Omega_m = 0.331 \pm 0.018$, $M_B = -19.244 \pm 0.030\text{ mag}$) for 2-parameter flat $\Lambda$CDM. Thus, $c/K \approx 71.4\text{--}72.3\text{ km/s/Mpc}$ reflects the SH0ES zero-point calibration projected onto an exponentially saturating potential rather than a standalone, calibration-free resolution of the Hubble tension. Testing whether optical de-lensing reconciles local and early-universe $H_0$ determinations requires an independent sound-horizon or time-delay anchor free of $M_B$ degeneracy.
+
+\subsection{High-Redshift Proper Time and Early JWST Galaxies}
+At extreme redshifts ($z \sim 14\text{--}20$), standard flat $\Lambda$CDM ($H_0 = 67.4\text{ km/s/Mpc}$, $\Omega_m = 0.315$) compresses the cosmic age to $\approx 297\text{ Myr}$ at $z = 14$, affording an evolutionary window of $\approx 118\text{ Myr}$ between $z = 20$ and $z = 14$. Evaluating the effective proper-time chronometer implied by the relativistic clock-rate relation $d\tau/dt_0 = (1+z)^{-1} = e^{-r/K}$ across the empirical exponential profile (Appendix~\ref{app:time_dilation}) yields a substantially broader early-universe timeline.
+
+For $K = 4200.4\text{ Mpc}$ ($\tau_0 = K/c = 13.70\text{ Gyr}$), the effective proper age reaches $\approx 913\text{ Myr}$ at $z = 14$ ($\approx 652\text{ Myr}$ at $z = 20$), providing an evolutionary interval between $z = 20$ and $z = 14$ of:
+\begin{equation}
+    \Delta t_{\mathrm{evol}} = \tau(14) - \tau(20) \approx 261 \text{ Myr}.
+\end{equation}
+This expands the proper-time envelope between $z = 20$ and $z = 14$ by a factor of $\approx 2.2\times$ relative to Planck $\Lambda$CDM, relaxing chronological constraints on the assembly of massive, chemically evolved galaxies observed by JWST~\cite{Labbe2023}.
+
+\subsection{Empirical Scope and Boundary Tests via BAO}
+\label{sec:bao_delensing}
+Baryon Acoustic Oscillations (BAO) measured by 6dFGS, SDSS/eBOSS, and DESI Year 1~\cite{Beutler2011, Alam2021, Adame2024} provide an independent geometric test because spectroscopic clustering separates transverse angular scales ($D_M/r_d$) from line-of-sight redshift intervals ($D_H/r_d$). Mapping the 1-parameter exponential profile $r_{\mathrm{true}}(z) = K\ln(1+z)$ onto BAO observables defines a set of heuristic geometric comparators:
+\begin{itemize}
+    \item \textbf{Transverse Optical Distance ($D_M$):} Identifying the apparent transverse BAO distance with the Fermat optical path $r_{\mathrm{opt}}(z) = \int_0^{r_{\mathrm{true}}(z)} n(r')\,dr'$ under $1 + z' = e^{r'/K}$ ($dr' = \frac{K}{1+z'}dz'$) and $n(z') = \frac{(1+z')^2}{2z'+1}$ yields the closed-form relation:
+    \begin{equation}
+        r_{\mathrm{opt}}(z) = K \int_0^z \frac{1+z'}{2z'+1}\,dz' = K \left[ \frac{z}{2} + \frac{1}{4}\ln(2z+1) \right].
+    \end{equation}
+    \item \textbf{Un-lensed Radial Coordinate Derivative ($D_{H,\mathrm{true}}$):} Taking the redshift derivative of the rectified radial coordinate $r_{\mathrm{true}}(z) = K\ln(1+z)$ gives $D_{H,\mathrm{true}}(z) = dr_{\mathrm{true}}/dz = K/(1+z)$. Pairing lensed transverse $D_M = r_{\mathrm{opt}}(z)$ with un-lensed radial $D_{H,\mathrm{true}} = dr_{\mathrm{true}}/dz$ is a phenomenological asymmetry: applying longitudinal optical stretching directly to the radial derivative ($D_{H,\mathrm{opt}} = dr_{\mathrm{opt}}/dz = K\frac{1+z}{2z+1}$) fails against high-redshift BAO ($\chi^2 > 2400$ across DESI Year 1).
+    \item \textbf{Isotropic Volumetric Distance ($D_V$):} For angle-averaged measurements such as 6dFGS at $z = 0.106$~\cite{Beutler2011} and DESI BGS/QSO tracers, the spherically averaged distance is $D_V(z) = [z\,D_M^2(z)\,D_H(z)]^{1/3}$ (approaching $D_{V,\mathrm{true}} = [z\,r_{\mathrm{true}}^2\,dr_{\mathrm{true}}/dz]^{1/3}$ at $z \ll 1$).
+    \item \textbf{Alcock-Paczy\'nski Ratio ($F_{\mathrm{AP}}$):} Under the $(r_{\mathrm{opt}}, D_{H,\mathrm{true}})$ pairing, the dimensionless ratio $F_{\mathrm{AP}}(z) \equiv D_M(z)/D_H(z) = (1+z)\left[\frac{z}{2} + \frac{1}{4}\ln(2z+1)\right]$ is independent of both $K$ and the drag-epoch sound horizon $r_d$.
+\end{itemize}
+
+Comparing these baseline expressions against all 12 official DESI Year 1 BAO measurements across $0.295 \le z \le 2.330$ (incorporating the published $(D_M, D_H)$ error correlations~\cite{Adame2024}) under matched acoustic calibrations defines both the empirical reach and the quantitative boundary of the 1-parameter supernova potential. Under a matched Pantheon+/SH0ES calibration with fiducial $r_d = 147.09\text{ Mpc}$ ($K/r_d = 28.56$ for $K = 4200.4\text{ Mpc}$ vs.\ $c/(H_0 r_d) = 27.78$ for SH0ES-anchored flat $\Lambda$CDM at $H_0 = 73.36\text{ km/s/Mpc}$, $\Omega_m = 0.315$), $r_{\mathrm{opt}}(z)/r_d$ yields $\chi^2_{DM} = 41.2$ across the four $z \le 1.5$ transverse points compared to $\chi^2_{DM} = 67.8$ for SH0ES-anchored $\Lambda$CDM, though across all 12 DESI points the total $\chi^2$ is $344.6$ vs.\ $238.1$. Under a matched Planck acoustic scale ($K/r_d = c/(H_0 r_d) = 30.24$), $r_{\mathrm{opt}}(z)/r_d$ tracks the four $z \le 1.5$ transverse measurements with $\chi^2_{DM} = 16.4$ (vs.\ $7.9$ for Planck $\Lambda$CDM), while the 12-point total is $\chi^2 = 247.3$ vs.\ $20.7$ (or $\chi^2 = 244.0$ at best-fit profiled $K/r_d = 29.98$ vs.\ $14.6$ for flat $\Lambda$CDM at $c/(H_0 r_d) = 29.89$). The calibration-free Alcock-Paczy\'nski ratio matches DESI LRG1 at $z = 0.510$ ($F_{\mathrm{AP}} = 0.650$ vs.\ $0.649 \pm 0.026$, $+0.05\sigma$) but overpredicts $F_{\mathrm{AP}}$ by $+2.8\sigma$ to $+5.7\sigma$ across $0.706 \le z \le 2.330$, driven by $D_{H,\mathrm{true}} = K/(1+z)$ underpredicting $D_H/r_d$ at $z = 0.706\text{--}1.317$ (by $-3.9\sigma$ and $-6.3\sigma$ at $z = 0.706$ and $0.930$ even at $K/r_d = 30.24$) and $r_{\mathrm{opt}}(z)$ overshooting Ly$\alpha$ $D_M/r_d$ at $z = 2.330$. This breakdown indicates that a single-scale exponential potential fitted solely to late-time supernovae, without explicit non-relativistic matter density ($\propto (1+z)^3$) or a unified metric derivation of anisotropic acoustic wavepacket transport, is insufficient to model multi-epoch BAO clustering, defining a clear target for future work.
+
+\subsection{Proposed Independent Tests via CMB Lensing}
+If distant photons traverse a macroscopic refractive gradient along the line of sight, the Cosmic Microwave Background (CMB) at $z_* \approx 1090$ acts as an extended backlight analogous to a laboratory Schlieren system~\cite{Toepler1864} (Appendix~\ref{app:cosmic_schlieren}). An isotropic radial refractive profile $n(r)$ and inhomogeneous refractive fluctuations $\delta n(\mathbf{x})$ produce distinct observables in the CMB angular power spectrum that must not be conflated.
+
+A purely isotropic ($\ell = 0$) radial monopole rescales the apparent angular acoustic scale $\theta_* = r_s(z_*)/D_M(z_*)$ coherently across the entire sky (a quantity constrained to $\sim 0.03\%$ precision by Planck~\cite{Planck2018}), shifting all acoustic peaks horizontally in multipole space without smoothing peak-to-trough amplitudes. By contrast, Planck's excess peak-smoothing parameter ($A_L = 1.180 \pm 0.065$~\cite{Planck2018}) measures small-scale anisotropic deflection power ($\ell \sim 50\text{--}1000$). Consequently, testing whether refractive-index coupling contributes to $A_L$ requires evaluating the inhomogeneous transverse gradient variance $\langle |\nabla_{\perp} \delta n|^2 \rangle$ sourced by large-scale cosmic structure embedded within the background potential $\Phi(r)$, rather than invoking the $\ell = 0$ monopole alone.
+
+\subsection{Conclusion: The Cosmological Lensing Effect}
+By analyzing past-light-cone propagation through the classical General Relativistic optical metric $n(r) = (1 - v_0^2/c^2)^{-1}$ together with an empirical supernova inversion, we find that longitudinal optical path lengthening accounts for the bulk of the Type Ia supernova dimming trend ($\Delta\chi^2 = -64.2$ under diagonal errors and $\Delta\chi^2 = -60.3$ to $-61.9$ under full \texttt{STAT+SYS} Cholesky covariance relative to the un-lensed $n = 1$ logarithmic curve) using a single geometric scale parameter $K \approx 4144\text{--}4200\text{ Mpc}$ with $\Omega_\Lambda = 0$.
+
+Quantitative cross-checks also define the scope and current boundaries of this 1-parameter empirical baseline: the inferred local slope $c/K \approx 71.4\text{ km/s/Mpc}$ remains anchored to the SH0ES magnitude zero point; residual supernova and intermediate-redshift DESI BAO offsets point to the need for explicit matter-density coupling and a rigorous metric treatment of anisotropic BAO propagation; and CMB peak-smoothing tests require modeling inhomogeneous $\nabla_{\perp}\delta n$ variance alongside $\theta_*$ constraints. Framing these cosmological observables within classical General Relativistic optics provides a concrete, falsifiable baseline for separating refractive path-length effects from intrinsic metric acceleration.
+
+% ======================================================================
+% STATEMENTS AND DECLARATIONS
+% ======================================================================
+\section*{Statements and Declarations}
+
+\textbf{Funding:} The author did not receive support from any organization for the submitted work. No funding was received to assist with the preparation of this manuscript.
+
+\textbf{Competing Interests:} The author has no relevant financial or non-financial interests to disclose.
+
+\textbf{Data Availability:} The observational datasets analyzed in this article are publicly available from the Pantheon+ Type Ia supernova release (\url{https://github.com/PantheonPlusSH0ES/DataRelease}), the DESI Year 1 BAO results~\cite{Adame2024}, and the Planck Legacy Archive (\url{https://pla.esac.esa.int}). The derived coordinate tables and Python analysis scripts used for the empirical data inversion, forward $\chi^2$ benchmarks, and high-redshift chronometer calculations are available as an Online Resource~\cite{RefractivePackage2026}.
+
+% ======================================================================
+% APPENDICES
+% ======================================================================
+\clearpage
+\appendix
+
+% ======================================================================
+% Appendix A: Derivation of the Velocity Potential Data
+% ======================================================================
+\section{Derivation of the Velocity Potential Data}
+\label{app:data_reconstruction}
+
+To reconstruct the radial profile of the effective light-cone potential $\Phi(r) = -\frac{1}{2}v_0^2(r)$ without imposing $\Lambda$CDM density priors, we transformed the Type Ia supernova observations from the Pantheon+ compilation directly into velocity-distance coordinates.
+
+Two distinct coordinate sets were constructed to separate the \textit{apparent} optical path length from the \textit{rectified} radial coordinate:
+\begin{enumerate}
+    \item \textbf{Dataset 1 (Apparent Optical Coordinates):} The direct mapping $(r_{\mathrm{opt}}, v_0)$ prior to subtracting longitudinal refractive delay ($n = 1$ baseline).
+    \item \textbf{Dataset 2 (Rectified Physical Coordinates):} The de-lensed coordinates $(r_{\mathrm{true}}, v_0)$ obtained by inverting the Fermat optical-path integral across the metric refractive index $n(r)$.
+\end{enumerate}
+
+\subsection*{Data Selection and Pre-Processing}
+We used the \texttt{Pantheon+SH0ES.dat} catalog~\cite{PantheonPlus, SHOES2022}, selecting all $N = 1701$ Type Ia supernovae satisfying $z_{\mathrm{HD}} > 0.001$ (spanning $0.00122 \le z_{\mathrm{HD}} \le 2.26137$). For each supernova, the primary inputs are the Hubble-diagram redshift $z_{\mathrm{obs}} \equiv z_{\mathrm{HD}}$ and the SH0ES-calibrated distance modulus $\mu_{\mathrm{obs}} \equiv \texttt{MU\_SH0ES}$.
+
+\subsection{Step 1: Analytic Inversion of the Radial Free-Fall Velocity ($v_0$)}
+Here $v_0(r_e)$ denotes the local radial free-fall velocity scale associated with the potential depth $\Phi(r_e) = -\frac{1}{2}v_0^2(r_e)$ relative to the observer's origin ($v_0(0) = 0$). As derived from Killing-vector conservation on Eq.~\ref{eq:v0_metric} in Section~\ref{sec:gravitational_gradient}, the total observed redshift factors exactly into two relativistic contributions relative to an auxiliary static frame at emission coordinate $r_e$:
+\begin{enumerate}
+    \item \textbf{Local Relativistic Doppler Shift ($z_k$):} Generated by the source's outward radial free-fall velocity $v_{\mathrm{kin}} = v_0$ relative to a static fiducial clock at $r_e$:
+    \begin{equation}
+        1 + z_k = \sqrt{\frac{1 + v_0/c}{1 - v_0/c}} = \gamma(v_0)\left(1 + \frac{v_0}{c}\right).
+    \end{equation}
+    \item \textbf{Gravitational Redshift ($z_g$):} Generated by the metric lapse $g_{00}(r_e) = -(1 - v_0^2/c^2)$ between the static fiducial clock at $r_e$ and the observer at $r = 0$:
+    \begin{equation}
+        1 + z_g = \frac{1}{\sqrt{1 - v_0^2/c^2}} = \gamma(v_0).
+    \end{equation}
+\end{enumerate}
+
+Multiplying these two exact factors reproduces Eq.~\ref{eq:exact_gr_redshift}:
+\begin{equation}
+    1 + z_{\mathrm{tot}} = (1 + z_k)(1 + z_g) = \gamma^2(v_0)\left(1 + \frac{v_0}{c}\right) = \frac{1 + v_0/c}{1 - v_0^2/c^2}.
+\end{equation}
+Factoring the denominator as $1 - v_0^2/c^2 = (1 - v_0/c)(1 + v_0/c)$ cancels $(1 + v_0/c)$ identically:
+\begin{equation}
+    1 + z_{\mathrm{tot}} = \frac{1}{1 - v_0/c}.
+\end{equation}
+Inverting for $v_0$ yields the parameter-free analytic mapping:
+\begin{equation}
+    v_0(z_{\mathrm{obs}}) = c\left(\frac{z_{\mathrm{obs}}}{1 + z_{\mathrm{obs}}}\right),
+\end{equation}
+which determines $v_0$ directly from each supernova's observed redshift (ranging from $365.3\text{ km/s}$ to $207{,}870.2\text{ km/s}$ across the $N = 1701$ sample), independent of distance calibration.
+
+\subsection{Step 2: Recovery of the Apparent Optical Coordinate ($r_{\mathrm{opt}}$)}
+To extract an apparent optical distance from $\mu_{\mathrm{obs}}$, one must specify how bolometric flux dilutes within the effective light-cone mapping. On the static spherically symmetric line element of Eq.~\ref{eq:v0_metric}, the angular sector $r^2 d\Omega^2$ assigns a radial geodesic bundle centered on $r = 0$ the areal angular-diameter distance $d_A^{\mathrm{areal}} = r_{\mathrm{true}}$; applying geodesic Etherington reciprocity ($d_L = (1+z)^2 d_A$) directly to $r^2 d\Omega^2$ would therefore give $d_L^{\mathrm{areal}} = (1+z)^2 r_{\mathrm{true}}$ (which overpredicts supernova dimming by $1.26\text{ mag}$ at $z = 1$ for $r_{\mathrm{true}} = K\ln(1+z)$).
+
+Because Eq.~\ref{eq:v0_metric} represents an effective light-cone optical mapping of an isotropic universe rather than a physical spherically symmetric void centered on the observer, we adopt a phenomenological Fermat optical-path flux ansatz: we posit that spherical wavefront dilution scales with the accumulated Fermat optical path area $4\pi r_{\mathrm{opt}}^2$, while photon-energy redshift and arrival-rate time dilation contribute one factor of $(1+z)$ each to the observed bolometric flux $F = L / [4\pi (1+z)^2 r_{\mathrm{opt}}^2]$. This defines the effective luminosity distance $d_L^{\mathrm{CLE}}(z) \equiv (1+z)\,r_{\mathrm{opt}}(z)$ (corresponding to an effective optical angular-diameter distance $d_A^{\mathrm{opt}} \equiv r_{\mathrm{opt}}/(1+z)$). Converting $\mu_{\mathrm{obs}}$ to $d_L$ in megaparsecs then yields the apparent optical coordinate:
+\begin{equation}
+    r_{\mathrm{opt}} = \frac{d_L}{1 + z_{\mathrm{obs}}} = \frac{10^{(\mu_{\mathrm{obs}} - 25)/5}}{1 + z_{\mathrm{obs}}}.
+\end{equation}
+The paired array $(r_{\mathrm{opt}}, v_0)$ forms Dataset~1 ($6.30\text{ Mpc} \le r_{\mathrm{opt}} \le 5286.40\text{ Mpc}$), representing the apparent velocity-distance profile prior to longitudinal de-lensing.
+
+\subsection{Step 3: Iterative Optical Rectification (Dataset 2)}
+Because $n(r) = (1 - v_0^2(r)/c^2)^{-1} > 1$ for all $r > 0$, the apparent optical path $r_{\mathrm{opt}}$ systematically exceeds the underlying radial coordinate $r_{\mathrm{true}}$. Recovering $r_{\mathrm{true}}$ requires inverting the longitudinal Fermat integral:
+\begin{equation}
+    r_{\mathrm{opt}} = \int_0^{r_{\mathrm{true}}} n(r') \, dr' = \int_0^{r_{\mathrm{true}}} \left( 1 - \frac{v_0^2(r')}{c^2} \right)^{-1} dr'.
+\end{equation}
+
+Because evaluating $n(r')$ inside the integrand requires a functional form for $v_0(r')$ expressed in terms of the unknown rectified coordinate $r_{\mathrm{true}}$, we solved this coupled inversion via a fixed-point self-consistency loop using Brent root-finding on the exact closed-form integral $r_{\mathrm{opt}}(r_{\mathrm{true}}; K) = K\bigl[\frac{1}{2}(e^{r_{\mathrm{true}}/K} - 1) + \frac{1}{4}\ln(2e^{r_{\mathrm{true}}/K} - 1)\bigr]$ (cross-checked against a 5,000-point trapezoidal quadrature grid across $0 \le r \le 25{,}000\text{ Mpc}$, agreeing to $< 10^{-3}\text{ Mpc}$):
+\begin{enumerate}
+    \item Initialize the exponential velocity profile $v_0(r) = c(1 - e^{-r/K})$ (Appendix~\ref{app:potential_law}) at $K_{\mathrm{init}} = 4400.0\text{ Mpc}$.
+    \item Invert the monotonic optical-path relation $r_{\mathrm{opt}}(r_{\mathrm{true}}; K)$ to map each supernova's apparent coordinate $r_{\mathrm{opt}}$ to an updated physical coordinate $r_{\mathrm{true}}$.
+    \item Re-fit $v_0(r) = c(1 - e^{-r/K})$ via non-linear least squares to $(r_{\mathrm{true}}, v_0)$ to obtain an updated scale length $K_{\mathrm{new}}$.
+    \item Repeat Steps 2 and 3 until $|K_{\mathrm{new}} - K_{\mathrm{in}}| < 0.5\text{ Mpc}$.
+\end{enumerate}
+
+The fixed-point loop converged in 4 iterations ($4400.0 \to 4213.5 \to 4201.3 \to 4200.42 \to 4200.36\text{ Mpc}$) to a physical scale length of $K = 4200.4\text{ Mpc}$.
+
+\subsection{Output Dataset}
+The converged pipeline outputs Dataset~2 $(r_{\mathrm{true}}, v_0)$ ($6.30\text{ Mpc} \le r_{\mathrm{true}} \le 4267.91\text{ Mpc}$), which serves as the rectified empirical input for the candidate profile comparisons in Appendix~\ref{app:potential_law}. Comparing Dataset~1 ($r_{\mathrm{opt}}$) against Dataset~2 ($r_{\mathrm{true}}$) isolates the longitudinal optical-path shift directly in the supernova Hubble diagram.
+
+% ======================================================================
+% Appendix B: Analytical Determination of the Velocity Profile
+% ======================================================================
+\section{Analytical Determination of the Velocity Profile}
+\label{app:potential_law}
+
+In Appendix~\ref{app:data_reconstruction}, we reconstructed the radial free-fall velocity profile $v_0(r_{\mathrm{true}})$ directly from $N = 1701$ Pantheon+ supernovae, generating the de-lensed coordinate dataset $(r_{\mathrm{true}}, v_0)$ without $\Lambda$CDM density priors. Here we evaluate analytic saturation laws against this rectified profile.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{velocity_potential_fit.png}
+    \caption{\textbf{Empirical Saturation of the Light-Cone Velocity Profile.} Rectified radial free-fall velocity $v_0$ versus de-lensed radial coordinate $r_{\mathrm{true}}$ for $N = 1701$ Pantheon+ Type Ia supernovae (grey points). Rather than following the unbounded local origin tangent $v_0 = (c/K)r$ ($c/K = 71.37\text{ km/s/Mpc}$, green dashed line), the empirical trajectory curves smoothly toward the causal horizon limit ($v_0 \to c$, red dotted line). The 1-parameter exponential fit (blue solid curve, $K = 4200.4\text{ Mpc}$) tracks this saturation with $R^2 = 0.9929$.}
+    \label{fig:velocity_potential}
+\end{figure}
+
+\subsection{Candidate Fits}
+
+We tested two smooth parametric families satisfying $v_0(0) = 0$ and the causal horizon boundary condition $v_0 \to c$ as $r \to \infty$.
+
+\paragraph{Fit A: Exponential Saturation ($k = 1$).}
+The simplest single-parameter bounded saturation profile exhibits a linear tangent at the origin ($v_0 \approx c\,r/K_{\mathrm{exp}}$ as $r \to 0$), recovering a local Hubble-like proportionality before saturating asymptotically toward $c$ on characteristic scale length $K_{\mathrm{exp}}$:
+\begin{equation}
+    v_0(r) = c \left( 1 - e^{-r/K_{\mathrm{exp}}} \right).
+\end{equation}
+
+\paragraph{Fit B: Sigmoidal Saturation ($k = 2$).}
+To test for power-law curvature near the origin, this two-parameter Hill-type distribution introduces a shape exponent $\eta$ alongside scale radius $K_{\mathrm{sig}}$:
+\begin{equation}
+    v_0(r) = c \frac{r^\eta}{r^\eta + K_{\mathrm{sig}}^\eta}.
+\end{equation}
+For $\eta > 1$, the profile suppresses the radial gradient near $r = 0$ ($dv_0/dr \to 0$) before steepening at intermediate radii and saturating as $r \to \infty$.
+
+\subsection{Fit Results and Comparison}
+
+Both candidate profiles were fitted by non-linear least squares to the $N = 1701$ rectified $(r_{\mathrm{true}}, v_0)$ pairs generated by the iterative rectification pipeline.
+
+\begin{table}[!htbp]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.18}
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        \textbf{Candidate Profile} & \textbf{Scale Length $K$ (Mpc)} & \textbf{Shape ($\eta$)} & \textbf{Fit Quality ($R^2$)} \\
+        \midrule
+        Exponential ($k = 1$) & $4200.4$ & N/A & $0.9929$ \\
+        Sigmoidal ($k = 2$) & $3028.6$ & $1.18$ & $0.9905$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{\textbf{Analytical fits to the rectified velocity dataset ($N = 1701$).} Both functional forms achieve $R^2 > 0.99$, with the 1-parameter exponential profile attaining higher correlation using one fewer free parameter.}
+    \label{tab:potential_fit}
+\end{table}
+
+\subsection{Origin Tangent Slope and Distance-Scale Calibration}
+
+Near $r = 0$, the characteristic velocity scale $c/K$ sets the local velocity-distance gradient.
+
+\subsubsection{Case A: Exponential Origin Slope}
+Expanding the exponential profile to first order around $r = 0$ gives $v_0(r) \approx (c/K_{\mathrm{exp}})r$. Substituting the converged rectified scale length $K_{\mathrm{exp}} = 4200.36\text{ Mpc}$ yields:
+\begin{equation}
+    H_0^{(\mathrm{Exp})} \equiv \left.\frac{dv_0}{dr}\right|_{r=0} = \frac{c}{K_{\mathrm{exp}}} = \frac{299{,}792.46 \text{ km/s}}{4200.36 \text{ Mpc}} = 71.37 \text{ km/s/Mpc}.
+\end{equation}
+As analyzed in Section~\ref{sec:Hubble_Tension}, this numerical value is anchored to the SH0ES Cepheid zero-point calibration embedded in \texttt{MU\_SH0ES}, shifted downward by $\sim 1.7\text{--}2.0\text{ km/s/Mpc}$ relative to flat $\Lambda$CDM ($H_0 = 73.36\text{ km/s/Mpc}$ at $\Omega_m = 0.315$) due to the $q_0^{\mathrm{eff}} = 0$ shape of $d_L^{\mathrm{CLE}}(z)$.
+
+\subsubsection{Case B: Sigmoidal Scale Ratio}
+For the sigmoidal profile, $\eta = 1.18$ forces a vanishing derivative at $r = 0$ ($v_0 \propto r^{1.18}$) and compensates across intermediate distances by compressing the scale parameter to $K_{\mathrm{sig}} = 3028.63\text{ Mpc}$, corresponding to a characteristic ratio:
+\begin{equation}
+    \frac{c}{K_{\mathrm{sig}}} = \frac{299{,}792.46 \text{ km/s}}{3028.63 \text{ Mpc}} = 98.99 \text{ km/s/Mpc}.
+\end{equation}
+
+\subsection{Selection of Baseline Profile}
+
+We adopt the exponential profile as our primary empirical baseline on two grounds:
+\begin{enumerate}
+    \item \textbf{Statistical Parsimony:} It achieves higher $R^2$ ($0.9929$ vs.\ $0.9905$) and substantially lower forward magnitude $\chi^2$ ($775.14$ vs.\ $1159.38$ diagonal; $1432.43$ vs.\ $1946.01$ under full \texttt{STAT+SYS} Hubble-flow covariance; Appendix~\ref{app:robustness}) with a single free parameter.
+    \item \textbf{Local Linear Limit:} It preserves a well-defined linear Hubble tangent $dv_0/dr|_{r=0} = c/K$ at the origin without introducing core-suppression artifacts.
+\end{enumerate}
+
+% ======================================================================
+% Appendix C: Statistical Robustness Verification
+% ======================================================================
+\section{Statistical Robustness Verification}
+\label{app:robustness}
+
+To verify that the converged scale length $K \approx 4200\text{ Mpc}$ is not an algebraic artifact of coordinate transformation into $(r_{\mathrm{true}}, v_0)$, we performed direct forward-modeling $\chi^2$ optimizations in observed magnitude space using both the catalog diagonal uncertainties and the full $1701 \times 1701$ non-diagonal statistical-plus-systematic covariance matrix (\texttt{Pantheon+SH0ES\_STAT+SYS.cov}~\cite{PantheonPlus, SHOES2022}).
+
+\subsection{Methodological Comparison}
+
+We compared three estimation procedures across the Pantheon+ compilation:
+\begin{enumerate}
+    \item \textbf{Method 1: Iterative Coordinate Inversion.}
+    Each supernova $(z_i, \mu_i)$ is mapped into $(r_{\mathrm{true},i}, v_{0,i})$ via the exact redshift inversion and iterative Fermat de-lensing loop (Appendix~\ref{app:data_reconstruction}), minimizing unweighted velocity residuals in $v_0(r_{\mathrm{true}})$.
+
+    \item \textbf{Method 2a: Forward Diagonal-Uncertainty $\chi^2$ Minimization.}
+    Predicting the luminosity distance $d_L^{\mathrm{CLE}}(z; K) = (1+z)r_{\mathrm{opt}}(z; K)$ directly in magnitude space via the closed-form Fermat integral $r_{\mathrm{opt}}(z; K) = K\left[\frac{z}{2} + \frac{1}{4}\ln(2z+1)\right]$, we minimize the diagonal uncertainty-weighted statistic against $\sigma_{\mu,i} \equiv \texttt{MU\_SH0ES\_ERR\_DIAG}$ across all $N = 1701$ entries ($z_{\mathrm{HD}} > 0.001$):
+    \begin{equation}
+        \chi^2_{\mathrm{diag}}(K) = \sum_{i=1}^{N} \left( \frac{\mu_{\mathrm{obs}, i} - \mu_{\mathrm{model}}(z_i; K)}{\sigma_{\mu, i}} \right)^2.
+    \end{equation}
+    Because \texttt{MU\_SH0ES\_ERR\_DIAG} inflates per-supernova variances by roughly a factor of two (median $C_{ii}/\sigma_{\mu,i}^2 = 0.510$ across the Hubble flow) to serve as a conservative visualization floor without off-diagonal calibration covariances, reduced $\chi^2_{\mathrm{diag}}/\mathrm{dof}$ values across all well-fitting models lie near $0.44\text{--}0.49$.
+
+    \item \textbf{Method 2b: Full \texttt{STAT+SYS} Cholesky Covariance Likelihood.}
+    To perform exact likelihood inference including survey cross-calibrations, photometric zero-point drifts, light-curve nuisance covariances, and peculiar-velocity correlations, we evaluate the matrix quadratic form via Cholesky factorization of the symmetrized covariance matrix $\mathbf{C} \equiv \mathbf{C}_{\mathrm{stat+sys}}$:
+    \begin{equation}
+        \chi^2_{\mathrm{cov}} = \Delta\bm{\mu}^{\mathsf{T}}\,\mathbf{C}^{-1}\,\Delta\bm{\mu}.
+    \end{equation}
+    Following the official Pantheon+SH0ES likelihood protocol~\cite{PantheonPlus, SHOES2022}, we evaluate $\chi^2_{\mathrm{cov}}$ across two standard cuts: (i) the pure cosmological non-calibrator Hubble flow ($z_{\mathrm{HD}} > 0.01$, \texttt{IS\_CALIBRATOR} $= 0$, $N = 1580$, fitting $\mu_{\mathrm{model}}(z_{\mathrm{HD},i})$ against \texttt{MU\_SH0ES} with $k$ cosmological parameters), and (ii) the joint SH0ES Cepheid + Hubble-flow likelihood ($N = 1657$), which combines the $1580$ Hubble-flow supernovae ($\Delta\mu_i = m_{b,\mathrm{corr},i} - M_B - \mu_{\mathrm{model}}(z_{\mathrm{HD},i})$) with all $77$ Cepheid-host calibrators (\texttt{IS\_CALIBRATOR} $= 1$, $\Delta\mu_i = m_{b,\mathrm{corr},i} - M_B - \mu_{\mathrm{Ceph},i}$ via \texttt{CEPH\_DIST}), profiling the absolute magnitude $M_B$ jointly with the cosmological parameters ($k_{\mathrm{tot}} = k + 1$). Anchoring the $77$ nearby calibrators to \texttt{CEPH\_DIST} is essential under $\mathbf{C}_{\mathrm{stat+sys}}$ because calibrator rows omit peculiar-velocity variance by design~\cite{PantheonPlus}; comparing \texttt{MU\_SH0ES} directly to $\mu_{\mathrm{model}}(z_{\mathrm{HD}})$ at $z_{\mathrm{HD}} < 0.01$ adds $\approx 330$ in unmodeled local peculiar-velocity $\chi^2$ across all models ($N = 1701$, where $K_{\mathrm{fwd}} = 4177.7\text{ Mpc}$, $\chi^2_{\mathrm{cov}} = 1779.65$ for CLE vs.\ $1759.03$ for 1-parameter flat $\Lambda$CDM).
+\end{enumerate}
+
+\subsection{Results and Baseline Model Comparison}
+
+For the 1-parameter exponential profile, all three estimation procedures converge to mutually consistent physical scale lengths: $K_{\mathrm{inv}} = 4200.4\text{ Mpc}$ (coordinate inversion), $K_{\mathrm{diag}} = 4182.7\text{ Mpc}$ ($0.42\%$ difference, diagonal $\min\chi^2$), $K_{\mathrm{cov,HF}} = 4172.7 \pm 7.3\text{ Mpc}$ ($0.66\%$ difference, full-covariance Hubble flow at fixed SH0ES zero point), and $K_{\mathrm{cov,joint}} = 4143.9 \pm 56.8\text{ Mpc}$ ($c/K = 72.34 \pm 0.99\text{ km/s/Mpc}$, $M_B = -19.237 \pm 0.030\text{ mag}$, within $0.99\sigma$ of $K_{\mathrm{inv}}$ when propagating full Cepheid zero-point covariance). Under the identical joint Cholesky likelihood, 2-parameter flat $\Lambda$CDM recovers $H_0 = 73.53 \pm 1.02\text{ km/s/Mpc}$ and $\Omega_m = 0.331 \pm 0.018$ ($M_B = -19.244 \pm 0.030\text{ mag}$, $\chi^2_{\mathrm{cov}} = 1452.64$, $\chi^2/\mathrm{dof} = 0.878$), reproducing the published Pantheon+SH0ES constraints~\cite{PantheonPlus, SHOES2022}.
+
+Tables~\ref{tab:robustness_results} and~\ref{tab:full_cov_results} isolate the quantitative contribution of each modeling step across both diagonal and full-covariance benchmarks:
+\begin{enumerate}
+    \item \textbf{Longitudinal Fermat Path Lengthening:} Replacing the un-lensed ($n = 1$) logarithmic baseline $d_L = (1+z)K\ln(1+z)$ with the exact Fermat optical path $d_L^{\mathrm{CLE}} = (1+z)r_{\mathrm{opt}}(z)$ reduces $\chi^2$ at zero added parameters by $\Delta\chi^2 = -64.15$ under diagonal errors ($775.14$ vs.\ $839.29$), $\Delta\chi^2 = -60.32$ on the full-covariance Hubble flow ($1432.43$ vs.\ $1492.75$), and $\Delta\chi^2 = -61.88$ under the joint Cepheid + Hubble-flow likelihood ($1500.50$ vs.\ $1562.38$). It likewise outperforms the empty-universe Milne baseline $d_L = Kz(1 + z/2)$ across every cut ($\Delta\chi^2 = -7.11$ diagonal; $-4.23$ Hubble-flow covariance; $-4.91$ joint covariance), whereas strict geodesic Etherington scaling $d_L = (1+z)^2 r_{\mathrm{true}}$ on the static $r^2 d\Omega^2$ angular sector strongly overpredicts high-redshift dimming ($\chi^2_{\mathrm{diag}} = 4022.69$; $\chi^2_{\mathrm{cov}} = 4670.28$).
+    \item \textbf{Comparison Against Flat $\Lambda$CDM:} Switching from diagonal error floors to $\mathbf{C}_{\mathrm{stat+sys}}$ brings reduced $\chi^2/\mathrm{dof}$ onto unity ($\approx 0.88\text{--}0.91$). Relative to 1-parameter Planck-prior flat $\Lambda$CDM ($\Omega_m = 0.315$ fixed), the 1-parameter refractive exponential model captures $\sim 97\%$ of the total $\chi^2$ reduction from a naive linear Hubble law ($\chi^2_{\mathrm{cov}} = 3142.81 \to 1432.43$ vs.\ $1387.95$ on $N = 1580$; $3247.09 \to 1500.50$ vs.\ $1453.44$ on $N = 1657$) with $\Omega_\Lambda = 0$, while retaining a statistically significant residual offset of $\Delta\chi^2 = +44.48$ on the Hubble flow ($\Delta\chi^2 = +47.06$ joint; $\Delta\chi^2 = +25.93$ diagonal) attributable to unmodeled non-relativistic matter-density curvature.
+\end{enumerate}
+
+\begin{table}[!htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{0pt}
+    \renewcommand{\arraystretch}{1.10}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lccccc@{}}
+        \toprule
+        \textbf{Model ($N = 1701$, Diagonal)} & \textbf{$k$} & \textbf{Inverse Fit} & \textbf{Forward Fit ($\min \chi^2$)} & \textbf{$\chi^2$ ($\chi^2/\mathrm{dof}$)} & \textbf{BIC} \\
+        \midrule
+        Refractive Exponential, $(1+z)r_{\mathrm{opt}}$ & $1$ & $K = 4200.4$ Mpc & $K = 4182.7$ Mpc ($0.42\%$) & $775.14$ ($0.456$) & $782.58$ \\
+        Refractive Sigmoidal, $(1+z)r_{\mathrm{opt}}$ & $2$ & $K = 3028.6,\ \eta = 1.18$ & $K = 3379.1,\ \eta = 1.06$ & $1159.38$ ($0.682$) & $1174.26$ \\
+        \midrule
+        Milne Baseline, $Kz(1 + z/2)$ & $1$ & N/A & $K = 4206.7$ Mpc & $782.25$ ($0.460$) & $789.68$ \\
+        Un-lensed Logarithmic ($n = 1$) & $1$ & N/A & $K = 4247.1$ Mpc & $839.29$ ($0.494$) & $846.73$ \\
+        Un-lensed Linear Hubble ($cz/H_0$) & $1$ & N/A & $H_0 = 64.56$ km/s/Mpc & $2458.54$ ($1.446$) & $2465.97$ \\
+        Areal Geodesic, $(1+z)^2 r_{\mathrm{true}}$ & $1$ & N/A & $K = 3535.8$ Mpc & $4022.69$ ($2.366$) & $4030.13$ \\
+        Flat $\Lambda$CDM ($\Omega_m = 0.315$ fixed) & $1$ & N/A & $H_0 = 73.36$ km/s/Mpc & $749.21$ ($0.441$) & $756.65$ \\
+        Flat $\Lambda$CDM (2-parameter free) & $2$ & N/A & $H_0 = 72.97,\ \Omega_m = 0.351$ & $745.40$ ($0.439$) & $760.28$ \\
+        \bottomrule
+    \end{tabular*}
+    \caption{\textbf{Pantheon+ Diagonal-Error $\chi^2$ Comparison ($N = 1701$).} Evaluated against \texttt{MU\_SH0ES\_ERR\_DIAG}. Comparison of inverse velocity reconstruction ($K_{\mathrm{inv}} = 4200.4\text{ Mpc}$ gives forward $\chi^2 = 778.39$) and forward magnitude $\chi^2$ minimization under $n(r) = (1 - v_0^2/c^2)^{-1}$ against un-lensed, Milne, areal-geodesic, and flat-$\Lambda$CDM benchmarks ($H_0$ in km/s/Mpc).}
+    \label{tab:robustness_results}
+\end{table}
+
+\begin{table}[!htbp]
+    \centering
+    \footnotesize
+    \setlength{\tabcolsep}{0pt}
+    \renewcommand{\arraystretch}{1.06}
+    \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}lcccc@{}}
+        \toprule
+        \textbf{Model (Full \texttt{STAT+SYS} Covariance)} & \textbf{Params} & \textbf{Best-Fit Parameter(s)} & \textbf{$\chi^2_{\mathrm{cov}}$ ($\chi^2/\mathrm{dof}$)} & \textbf{BIC} \\
+        \midrule
+        \multicolumn{5}{@{}l@{}}{\textit{Panel A: Non-Calibrator Hubble Flow ($z_{\mathrm{HD}} > 0.01$, \texttt{IS\_CALIBRATOR} $= 0$, $N = 1580$, \texttt{MU\_SH0ES})}} \\
+        \midrule
+        Refractive Exponential (Forward) & $k = 1$ & $K = 4172.7$ Mpc ($c/K = 71.85$) & $1432.43$ ($0.907$) & $1439.79$ \\
+        Refractive Exponential ($K_{\mathrm{inv}}$ fixed) & $k = 0^*$ & $K = 4200.4$ Mpc ($c/K = 71.37$) & $1446.86$ ($0.916$) & $1454.22^*$ \\
+        Refractive Sigmoidal (Forward) & $k = 2$ & $K = 3314.4$ Mpc, $\eta = 1.07$ & $1946.01$ ($1.233$) & $1960.74$ \\
+        Milne Baseline, $Kz(1 + z/2)$ & $k = 1$ & $K = 4197.0$ Mpc ($c/K = 71.43$) & $1436.66$ ($0.910$) & $1444.03$ \\
+        Un-lensed Logarithmic ($n = 1$) & $k = 1$ & $K = 4239.9$ Mpc ($c/K = 70.71$) & $1492.75$ ($0.945$) & $1500.12$ \\
+        Un-lensed Linear Hubble ($cz/H_0$) & $k = 1$ & $H_0 = 64.70$ km/s/Mpc & $3142.81$ ($1.990$) & $3150.17$ \\
+        Areal Geodesic, $(1+z)^2 r_{\mathrm{true}}$ & $k = 1$ & $K = 3531.9$ Mpc ($c/K = 84.88$) & $4670.28$ ($2.958$) & $4677.64$ \\
+        Flat $\Lambda$CDM ($\Omega_m = 0.315$ fixed) & $k = 1$ & $H_0 = 73.43$ km/s/Mpc & $1387.95$ ($0.879$) & $1395.32$ \\
+        Flat $\Lambda$CDM (2-parameter free) & $k = 2$ & $H_0 = 73.25$ km/s/Mpc, $\Omega_m = 0.332$ & $1387.10$ ($0.879$) & $1401.83$ \\
+        \midrule
+        \multicolumn{5}{@{}l@{}}{\textit{Panel B: Joint SH0ES Cepheid + Hubble Flow ($77$ Cepheid $+ 1580$ Hubble-flow SNe, $N = 1657$, $M_B$ profiled)}} \\
+        \midrule
+        Refractive Exponential (Forward) & $k_{\mathrm{tot}} = 2$ & $K = 4143.9 \pm 56.8$ ($c/K = 72.34 \pm 0.99$) & $1500.50$ ($0.907$) & $1515.33$ \\
+        Refractive Exponential ($K_{\mathrm{inv}}$ fixed) & $k_{\mathrm{tot}} = 1$ & $K = 4200.4$ Mpc fixed ($M_B = -19.266$) & $1501.48$ ($0.907$) & $1508.89$ \\
+        Refractive Sigmoidal (Forward) & $k_{\mathrm{tot}} = 3$ & $K = 3299.9$ Mpc, $\eta = 1.07$ ($M_B = -19.241$) & $2019.99$ ($1.221$) & $2042.22$ \\
+        Milne Baseline, $Kz(1 + z/2)$ & $k_{\mathrm{tot}} = 2$ & $K = 4159.3 \pm 57.0$ ($c/K = 72.08 \pm 0.99$) & $1505.41$ ($0.910$) & $1520.24$ \\
+        Un-lensed Logarithmic ($n = 1$) & $k_{\mathrm{tot}} = 2$ & $K = 4186.6 \pm 57.4$ ($c/K = 71.61 \pm 0.98$) & $1562.38$ ($0.944$) & $1577.20$ \\
+        Un-lensed Linear Hubble ($cz/H_0$) & $k_{\mathrm{tot}} = 2$ & $H_0 = 67.14 \pm 0.92$ ($M_B = -19.172$) & $3247.09$ ($1.962$) & $3261.92$ \\
+        Areal Geodesic, $(1+z)^2 r_{\mathrm{true}}$ & $k_{\mathrm{tot}} = 2$ & $K = 3668.5 \pm 50.3$ ($c/K = 81.72 \pm 1.12$) & $4788.92$ ($2.894$) & $4803.74$ \\
+        Flat $\Lambda$CDM ($\Omega_m = 0.315$ fixed) & $k_{\mathrm{tot}} = 2$ & $H_0 = 73.65 \pm 1.01$ ($M_B = -19.246$) & $1453.44$ ($0.878$) & $1468.26$ \\
+        Flat $\Lambda$CDM (2-parameter free) & $k_{\mathrm{tot}} = 3$ & $H_0 = 73.53 \pm 1.02$, $\Omega_m = 0.331 \pm 0.018$ & $1452.64$ ($0.878$) & $1474.88$ \\
+        \bottomrule
+    \end{tabular*}
+    \caption{\textbf{Full Statistical + Systematic Cholesky Covariance Benchmarks.} Evaluated with \texttt{Pantheon+SH0ES\_STAT+SYS.cov} ($K$ in Mpc; $c/K$ and $H_0$ in km/s/Mpc). Panel~A evaluates the non-calibrator Hubble flow ($^*$evaluated at pre-derived $K_{\mathrm{inv}} = 4200.4\text{ Mpc}$ using $\mathrm{dof} = N - 1$ and $1\cdot\ln N$ penalty for direct comparison; including the 10 $z_{\mathrm{HD}} > 0.01$ calibrator rows gives $N = 1590$, $K = 4173.4\text{ Mpc}$, $\chi^2_{\mathrm{cov}} = 1448.96$ vs.\ $1510.75$ for $n = 1$). Panel~B evaluates the joint SH0ES Cepheid (\texttt{CEPH\_DIST}) + Hubble-flow likelihood ($k_{\mathrm{tot}} = k + 1$ with $M_B$ profiled; $M_B = -19.237 \pm 0.030\text{ mag}$ for forward CLE and $-19.244 \pm 0.030\text{ mag}$ for 2-parameter flat $\Lambda$CDM).}
+    \label{tab:full_cov_results}
+\end{table}
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.86\linewidth,height=0.74\textheight,keepaspectratio]{robustness_comparison_final.png}
+    \caption{\textbf{Inverse vs.\ Forward Convergence of the Velocity Profile.}
+    \textbf{Panel A (Top):} The inverse-rectified exponential profile (blue solid, $K = 4200.4\text{ Mpc}$) overlaid with the forward diagonal-error $\chi^2$ optimum (cyan dashed, $K = 4182.7\text{ Mpc}$, $0.42\%$ diff) and the full \texttt{STAT+SYS} Cholesky Hubble-flow optimum (green dotted, $K = 4172.7\text{ Mpc}$, $0.66\%$ diff).
+    \textbf{Panel B (Bottom):} Corresponding sigmoidal comparison between inverse velocity fitting (red solid, $K = 3028.6\text{ Mpc}, \eta = 1.18$) and forward $\chi^2$ optimization (orange dashed, $K = 3379.1\text{ Mpc}, \eta = 1.06$).}
+    \label{fig:robustness}
+\end{figure}
+
+% ======================================================================
+% Appendix D: The High-Redshift Chronometer
+% ======================================================================
+\FloatBarrier
+\section{The High-Redshift Chronometer}
+\label{app:time_dilation}
+
+Observations of luminous, chemically mature galaxies at extreme redshifts ($z \sim 10\text{--}14$) by JWST~\cite{Labbe2023} place tight constraints on the early proper-time timeline. Here we derive the effective light-cone chronometer implied directly by the empirical radial profile $r_{\mathrm{true}}(z) = K\ln(1+z)$ without assuming an external cosmological equation-of-state prior.
+
+From Eq.~\ref{eq:exact_gr_redshift}, the exact General Relativistic clock-rate ratio between a radially free-falling emitter's proper time increment $d\tau$ at coordinate $r_{\mathrm{true}}$ and the observer's arrival-time increment $dt_0$ at $r = 0$ is:
+\begin{equation}
+    \frac{d\tau}{dt_0} = \frac{1}{1 + z(r_{\mathrm{true}})} = 1 - \frac{v_0(r_{\mathrm{true}})}{c}.
+\end{equation}
+
+To construct a redshift chronometer from the rectified radial coordinate $r_{\mathrm{true}}(z)$ (distinct from the radial timelike geodesic traversal time $\int dr/v_0(r)$ on the static coordinates of Eq.~\ref{eq:v0_metric}), we associate each un-lensed radial coordinate interval $dr_{\mathrm{true}}$ with the light-cone reference interval $dt_{\mathrm{ref}} \equiv dr_{\mathrm{true}}/c$, equivalently defining the effective age differential via the line-of-sight rate $H_{\mathrm{BAO}}(z) \equiv c / (dr_{\mathrm{true}}/dz)$ (Section~\ref{sec:Hubble_Tension}):
+\begin{equation}
+    d\tau = -\frac{dz}{(1+z)H_{\mathrm{BAO}}(z)} = -\frac{1}{c(1+z)}\frac{dr_{\mathrm{true}}}{dz}\,dz = -\frac{1}{c}\left(1 - \frac{v_0(r_{\mathrm{true}})}{c}\right) dr_{\mathrm{true}}.
+\end{equation}
+Substituting the empirical exponential velocity profile $v_0(r) = c(1 - e^{-r/K})$ gives $1 - v_0(r)/c = e^{-r/K}$ and $H_{\mathrm{BAO}}(z) = (c/K)(1+z)$. Integrating from emission coordinate $r_{\mathrm{true}}(z) = K\ln(1+z)$ out to the asymptotic causal horizon ($r_{\mathrm{true}} \to \infty$, $z \to \infty$) yields a closed-form effective proper age anchored solely to $K$:
+\begin{equation}
+    \tau(z) = \int_{r_{\mathrm{true}}(z)}^{\infty} \frac{1}{c}\left(1 - \frac{v_0(r')}{c}\right) dr' = \int_{K\ln(1+z)}^{\infty} \frac{e^{-r'/K}}{c}\,dr' = \frac{K/c}{1+z}.
+\end{equation}
+
+At the observer ($z = 0, r_{\mathrm{true}} = 0$), the baseline age scale evaluates to $\tau_0 = K/c$. Integrating the complementary interval from $r_{\mathrm{true}} = 0$ to $r_{\mathrm{true}}(z)$ gives the effective look-back time:
+\begin{equation}
+    \tau_{\mathrm{lookback}}(z) = \int_0^{r_{\mathrm{true}}(z)} \frac{e^{-r'/K}}{c}\,dr' = \tau_0\left(1 - \frac{1}{1+z}\right) = \tau_0\frac{z}{1+z},
+\end{equation}
+which satisfies $\tau(z) + \tau_{\mathrm{lookback}}(z) = \tau_0$ for all $z \ge 0$, separating the bounded look-back time ($\tau_{\mathrm{lookback}} < \tau_0$) from the Fermat optical path $r_{\mathrm{opt}}(z) = \int_0^{r_{\mathrm{true}}(z)} n(r')\,dr'$ governing flux dilution.
+
+\subsection{Empirical Evaluation at $z = 14\text{--}20$}
+
+Using the converged exponential scale length $K = 4200.4\text{ Mpc}$, the baseline timescale evaluates to $\tau_0 = K/c = 13.70\text{ Gyr}$, with an effective look-back time to $z = 14$ of $\tau_{\mathrm{lookback}}(14) = \frac{14}{15}\tau_0 = 12.79\text{ Gyr}$. At $z = 14$ and $z = 20$, the effective proper ages are:
+\begin{align}
+    \tau(14) &= \frac{13.70 \text{ Gyr}}{1 + 14} = 913.3 \text{ Myr}, \\
+    \tau(20) &= \frac{13.70 \text{ Gyr}}{1 + 20} = 652.4 \text{ Myr}.
+\end{align}
+
+Table~\ref{tab:time_window} compares the resulting evolutionary window $\Delta t_{\mathrm{evol}} = \tau(14) - \tau(20) = 260.9\text{ Myr}$ against standard Planck 2018 flat $\Lambda$CDM ($H_0 = 67.4\text{ km/s/Mpc}$, $\Omega_m = 0.315$~\cite{Planck2018}, for which $t(14) = 296.6\text{ Myr}$, $t(20) = 179.1\text{ Myr}$, and $\Delta t_{\mathrm{evol}} = 117.5\text{ Myr}$).
+
+\begin{table}[!htbp]
+    \centering
+    \small
+    \renewcommand{\arraystretch}{1.18}
+    \begin{tabular}{@{}lccc@{}}
+        \toprule
+        \textbf{Chronometer Baseline} & \textbf{Age ($z=14$)} & \textbf{Window ($z=20 \to 14$)} & \textbf{Ratio} \\
+        \midrule
+        Planck Flat $\Lambda$CDM ($H_0 = 67.4,\ \Omega_m = 0.315$) & $297$ Myr & $118$ Myr & $1.0\times$ \\
+        Exponential Profile ($K = 4200.4\text{ Mpc}$) & $913$ Myr & $261$ Myr & $2.2\times$ \\
+        \bottomrule
+    \end{tabular}
+    \caption{\textbf{Early-universe evolutionary timescales ($z = 20 \to 14$).} Evaluated from the empirical scale length $K = 4200.4\text{ Mpc}$, the exponential light-cone chronometer expands the proper-time interval between $z = 20$ and $z = 14$ by a factor of $2.2\times$ ($3.1\times$ in cumulative age at $z = 14$) relative to Planck flat $\Lambda$CDM.}
+    \label{tab:time_window}
+\end{table}
+
+This extended early timeline relaxes stellar-mass assembly pressures at $z \gtrsim 10$.\footnote{For the sigmoidal profile $v_0(r) = c (r/K)^\eta / [1 + (r/K)^\eta]$ ($\eta = 1.18$), the factor $1 - v_0(r)/c = [1 + (r/K)^\eta]^{-1}$ decays algebraically rather than exponentially, yielding an unphysically large tail integral ($\tau(14) \approx 37.0\text{ Gyr}$ and $\tau_0 \approx 57.8\text{ Gyr}$), further disfavoring the 2-parameter sigmoidal fit.}
+
+% ======================================================================
+% Appendix E: The Origin of the Dark Energy Signal
+% ======================================================================
+\section{The Origin of the Dark Energy Signal}
+\label{app:dark_energy_origin}
+
+In supernova cosmology, evidence for accelerated expansion arises from the positive distance-modulus excess of high-redshift Type Ia supernovae relative to non-accelerating baselines. Here we isolate the optical-path contribution to this dimming signal using Dataset~1 ($r_{\mathrm{opt}}$) and Dataset~2 ($r_{\mathrm{true}}$) from Appendix~\ref{app:data_reconstruction}.
+
+\subsection{Apparent Optical Path vs.\ Rectified Radial Coordinate}
+
+Appendix~\ref{app:data_reconstruction} separates each supernova's radial distance measure into two distinct quantities:
+\begin{enumerate}
+    \item \textbf{Dataset 1 (Apparent Optical Coordinate $r_{\mathrm{opt}}$):} The Fermat optical path length inferred from observed bolometric flux under $d_L^{\mathrm{CLE}} = (1+z)r_{\mathrm{opt}}$, incorporating longitudinal refractive delay across $\Phi(r)$.
+    \item \textbf{Dataset 2 (Rectified Radial Coordinate $r_{\mathrm{true}}$):} The underlying radial coordinate distance recovered after inverting the Fermat integral across $n(r) = (1 - v_0^2/c^2)^{-1}$.
+\end{enumerate}
+
+\subsection{Isolating the Longitudinal Lensing Shift}
+
+The distance modulus $\mu$ relates to luminosity distance $d_L$ (in Mpc) via:
+\begin{equation}
+    \mu = 5 \log_{10}(d_L) + 25.
+\end{equation}
+Under the Fermat optical-path flux mapping established in Appendix~\ref{app:data_reconstruction} (Step 2), comparing the lensed luminosity distance $d_L^{\mathrm{CLE}}(z) = (1+z)r_{\mathrm{opt}}(z)$ against the un-lensed ($n = 1$) logarithmic baseline $d_L^{(n=1)}(z) = (1+z)r_{\mathrm{true}}(z)$ defines two distance moduli:
+\begin{itemize}
+    \item \textbf{Lensed Prediction:} $\mu_{\mathrm{CLE}}(z) = 5\log_{10}\bigl[(1+z)r_{\mathrm{opt}}(z)\bigr] + 25$.
+    \item \textbf{Un-lensed ($n = 1$) Baseline:} $\mu_{n=1}(z) = 5\log_{10}\bigl[(1+z)r_{\mathrm{true}}(z)\bigr] + 25$.
+\end{itemize}
+
+Subtracting the un-lensed baseline from the lensed prediction cancels both the $(1+z)$ prefactor and the zero-point constant, isolating the pure longitudinal refractive dimming $\Delta \mu_{\mathrm{lens}}(z)$:
+\begin{equation}
+    \Delta \mu_{\mathrm{lens}}(z) \equiv \mu_{\mathrm{CLE}}(z) - \mu_{n=1}(z) = 5 \log_{10} \left( \frac{r_{\mathrm{opt}}(z)}{r_{\mathrm{true}}(z)} \right).
+\end{equation}
+When plotted instead against a naive linear Hubble reference $\mu_{\mathrm{linear}}(z) \equiv 5\log_{10}(c z / H_0) + 25$ (with $H_0 = c/K$, as shown in the top panel of Figure~\ref{fig:hubble_bridge}), the total departure $\mu_{\mathrm{CLE}}(z) - \mu_{\mathrm{linear}}(z) = 5\log_{10}\bigl[(1+z)r_{\mathrm{opt}}(z)/(Kz)\bigr]$ combines kinematic redshift scaling with the optical-path lengthening ratio $r_{\mathrm{opt}}/r_{\mathrm{true}}$.
+
+\begin{figure}[!htbp]
+    \centering
+    \includegraphics[width=0.85\textwidth]{hubble_residuals_bridge.png}
+    \caption{\textbf{Supernova Hubble Residuals Relative to Linear and Refractive Baselines.}
+    \textit{Top Panel:} Observed Pantheon+ distance-modulus departures from the naive linear Hubble law $\mu_{\mathrm{obs}} - \mu_{\mathrm{linear}}$ ($\mu_{\mathrm{linear}} = 5\log_{10}(c z / H_0) + 25$ with $H_0 = c/K$, grey points), overlaid with the lensed refractive exponential curve $\mu_{\mathrm{CLE}}(z) - \mu_{\mathrm{linear}}(z)$ ($K = 4200.4\text{ Mpc}$, solid blue curve) and the un-lensed ($n = 1$) logarithmic baseline $\mu_{n=1}(z) - \mu_{\mathrm{linear}}(z)$ (orange dashed curve, isolating $\Delta\mu_{\mathrm{lens}} = 5\log_{10}(r_{\mathrm{opt}}/r_{\mathrm{true}})$).
+    \textit{Bottom Panel:} De-lensed residuals $\mu_{\mathrm{obs}} - \mu_{\mathrm{CLE}}(z)$ (blue points; scatter $\sigma = 0.176\text{ mag}$, weighted mean $+0.000\text{ mag}$ at $K_{\mathrm{fwd}} = 4182.7\text{ Mpc}$ and $-0.009\text{ mag}$ at $K_{\mathrm{inv}} = 4200.4\text{ Mpc}$), shown alongside the 1-parameter Planck-prior flat-$\Lambda$CDM offset $\mu_{\Lambda\mathrm{CDM}}(z) - \mu_{\mathrm{CLE}}(z)$ (red dashed curve, reflecting the $-0.040\text{ mag}$ weighted mean offset at $z \ge 0.5$).}
+    \label{fig:hubble_bridge}
+\end{figure}
+
+\subsection{Monotonic Growth of the Optical-Path Ratio}
+
+Because $n(r) = (1 - v_0^2(r)/c^2)^{-1} > 1$ for all $r > 0$, the optical path integral satisfies:
+\begin{equation}
+    r_{\mathrm{opt}}(z) = \int_0^{r_{\mathrm{true}}(z)} \left(1 - \frac{v_0^2(r')}{c^2}\right)^{-1} dr' > r_{\mathrm{true}}(z).
+\end{equation}
+As redshift increases, $r_{\mathrm{opt}}(z)/r_{\mathrm{true}}(z) = \bigl[\frac{z}{2} + \frac{1}{4}\ln(2z+1)\bigr] / \ln(1+z)$ grows monotonically above unity (reaching $1.118$, or $\Delta\mu_{\mathrm{lens}} = +0.241\text{ mag}$, at $z = 1.0$, and $1.276$, or $+0.530\text{ mag}$, at $z = 2.0$), accounting for the $\Delta\chi^2 = -64.15$ diagonal ($\Delta\chi^2 = -60.32$ to $-61.88$ full \texttt{STAT+SYS} covariance) improvement over the un-lensed ($n = 1$) logarithmic curve documented in Appendix~\ref{app:robustness}.
+
+% ======================================================================
+% Appendix F: The Static General Relativistic Potential Metric
+% ======================================================================
+\section{The Static General Relativistic Potential Metric}
+\label{app:vacuum_metric}
+
+In the preceding appendices, we reconstructed the empirical velocity profile $v_0(r)$ and evaluated its longitudinal optical-path integral under $n(r) = (1 - v_0^2/c^2)^{-1}$. Here we summarize the exact General Relativistic geodesic properties and curvature structure of the static spherically symmetric line element introduced in Section~\ref{sec:gravitational_gradient}.
+
+\subsection{Line Element and Origin Curvature Scale}
+
+The effective light-cone mapping represents propagation across the radial potential $\Phi(r) = -\frac{1}{2}v_0^2(r)$ via the static, spherically symmetric General Relativistic metric of Eq.~\ref{eq:v0_metric}:
+\begin{equation}
+    ds^2 = -\left(1 + \frac{2\Phi(r)}{c^2}\right) c^2 dt^2 + \left(1 + \frac{2\Phi(r)}{c^2}\right)^{-1} dr^2 + r^2 d\Omega^2,
+\end{equation}
+with $f(r) \equiv 1 + 2\Phi(r)/c^2 = 1 - v_0^2(r)/c^2$. Here $r$ is the standard areal radius ($g_{\theta\theta} = r^2$), so for a localized point mass $\Phi(r) = -GM/r$ ($v_0(r) = \sqrt{2GM/r}$) this line element reduces identically to the exact exterior Schwarzschild metric; under the time-coordinate transformation $c\,dt_{\mathrm{PG}} = c\,dt \mp \frac{v_0(r)/c}{1 - v_0^2(r)/c^2}\,dr$, it maps equivalently onto the spatially flat Painlev\'e-Gullstrand form $ds^2 = -c^2 dt_{\mathrm{PG}}^2 + \bigl(dr \mp v_0(r)\,dt_{\mathrm{PG}}\bigr)^2 + r^2 d\Omega^2$ (upper sign for outward cosmological free fall $dr/dt_{\mathrm{PG}} = +v_0(r)$; lower sign for inward gravitational infall $dr/dt_{\mathrm{PG}} = -v_0(r)$). Under the empirical exponential profile $v_0(r) = c(1 - e^{-r/K})$, $f(r) = 2e^{-r/K} - e^{-2r/K}$ expands near the observer's origin ($r \ll K$) as $f(r) = 1 - r^2/K^2 + \mathcal{O}(r^3)$. Computing the exact mixed Einstein tensor components $G^{t}{}_{t} = G^{r}{}_{r} = [r f'(r) + f(r) - 1]/r^2$ and $G^{\theta}{}_{\theta} = G^{\phi}{}_{\phi} = [r f''(r) + 2f'(r)]/(2r)$ gives the regular origin limit:
+\begin{equation}
+    \lim_{r \to 0} G^{\mu}{}_{\nu}(r) = -\frac{3}{K^2}\,\delta^{\mu}{}_{\nu} = -\frac{3 H_0^2}{c^2}\,\delta^{\mu}{}_{\nu},
+\end{equation}
+matching the standard General Relativistic curvature scale $3H_0^2/c^2$ at $r = 0$, while decaying asymptotically ($G^{\mu}{}_{\nu} \to 0$) at large $r/K$ because $v_0(r)$ saturates smoothly toward $c$ rather than hitting a finite-radius coordinate singularity at $r = K$.
+
+\subsection{Exact Timelike and Null Geodesics}
+
+\subsubsection{Outward Radial Timelike Geodesics}
+For any radial timelike geodesic ($d\Omega = 0$, $g_{\mu\nu}u^\mu u^\nu = -c^2$) with conserved specific Killing energy $E_{\mathrm{norm}} \equiv f(r)\,\frac{dt}{d\tau}$ (where $E_{\mathrm{norm}} = 1$ for a test source starting from rest at $r = 0$), the radial four-velocity satisfies $(dr/d\tau)^2 = c^2[E_{\mathrm{norm}}^2 - f(r)]$. Substituting the non-vanishing radial Christoffel symbols $\Gamma^r_{tt} = f(r)\,\Phi'(r)/c^2$ and $\Gamma^r_{rr} = -\Phi'(r)/[c^2 f(r)]$ into the radial geodesic equation $\frac{d^2r}{d\tau^2} + \Gamma^r_{tt}\left(\frac{dt}{d\tau}\right)^2 + \Gamma^r_{rr}\left(\frac{dr}{d\tau}\right)^2 = 0$ cancels $E_{\mathrm{norm}}^2/f(r)$ identically at all orders in $v_0/c$:
+\begin{equation}
+    \frac{d^2r}{d\tau^2} = -\partial_r \Phi(r) = v_0(r)\,v_0'(r) = \frac{c^2}{K}e^{-r/K}\left(1 - e^{-r/K}\right) > 0 \quad (r > 0).
+\end{equation}
+Thus, because $\Phi(r) = -\frac{1}{2}c^2(1 - e^{-r/K})^2$ deepens outward toward the causal horizon, free-falling comoving sources experience an exact outward radial acceleration $-\partial_r\Phi > 0$ with local tetrad speed $v_{\mathrm{kin}}(r) = v_0(r)$.
+
+\subsubsection{Radial Null Geodesics and Closed-Form Optical Path}
+Along a radial null geodesic ($ds^2 = 0$, $d\Omega = 0$), Eq.~\ref{eq:v0_metric} gives:
+\begin{equation}
+    0 = -\left(1 - \frac{v_0^2}{c^2}\right) c^2 dt^2 + \left(1 - \frac{v_0^2}{c^2}\right)^{-1} dr^2 \implies \left|\frac{dr}{dt}\right| = c \left( 1 - \frac{v_0^2}{c^2} \right),
+\end{equation}
+fixing $n(r) \equiv c / |dr/dt| = (1 - v_0^2/c^2)^{-1}$. Combining $v_0(r) = c(1 - e^{-r/K})$ with the exact free-fall redshift $1 + z = (1 - v_0/c)^{-1} = e^{r/K}$ yields $r_{\mathrm{true}}(z) = K\ln(1+z)$ and the closed-form Fermat optical path $r_{\mathrm{opt}}(z) = K\left[\frac{z}{2} + \frac{1}{4}\ln(2z+1)\right]$ evaluated in Section~\ref{sec:results_discussion} and Appendices~\ref{app:data_reconstruction}, \ref{app:robustness}, and \ref{app:dark_energy_origin}.
+
+\subsection{Velocity-Slope vs.\ Line-of-Sight Coordinate Derivatives}
+Under $v_0(r) = c(1 - e^{-r/K})$ and $r_{\mathrm{true}}(z) = K\ln(1+z)$, the radial velocity derivative and the inverse BAO coordinate derivative define two distinct redshift scalings (Sections~\ref{sec:Hubble_Tension} and \ref{sec:bao_delensing}):
+\begin{align}
+    H_{\mathrm{slope}}(z) &\equiv \frac{dv_0}{dr} = \frac{c}{K(1+z)} = \frac{H_0}{1+z}, \\
+    D_{H,\mathrm{true}}(z) &\equiv \frac{dr_{\mathrm{true}}}{dz} = \frac{K}{1+z} \implies H_{\mathrm{BAO}}(z) \equiv \frac{c}{D_{H,\mathrm{true}}(z)} = H_0(1+z).
+\end{align}
+At $z \to 0$, both quantities share the common origin tangent $H_0 = c/K$ ($71.37\text{ km/s/Mpc}$ at $K = 4200.4\text{ Mpc}$, anchored to the \texttt{MU\_SH0ES} magnitude zero point). At $z > 0$, $H_{\mathrm{slope}}(z)$ decays as $(1+z)^{-1}$ due to horizon velocity saturation ($v_0 \to c$), whereas $H_{\mathrm{BAO}}(z)$ grows linearly as $(1+z)$, defining the 1-parameter geometric baseline against which multi-epoch DESI BAO residuals isolate unmodeled matter-density contributions.
+
+\begin{table}[!htbp]
+\centering
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}ll@{}}
+\toprule
+\textbf{Standard FLRW Quantity} & \textbf{Effective GR Optical-Metric Counterpart} \\
+\midrule
+Redshift stretch $1/a(t_e) = 1 + z$ & Free-fall factor $(1 - v_0(r_e)/c)^{-1} = 1 + z$ \\
+Comoving increment $d\chi = dl_{\mathrm{prop}}/a(t) > dl_{\mathrm{prop}}$ & Fermat optical increment $dr_{\mathrm{opt}} = n(r)\,dr > dr$ \\
+Present Hubble constant $H_0 = \dot{a}(t_0)/a(t_0)$ & Origin velocity gradient $dv_0/dr|_{r=0} = c/K$ \\
+Flat-FLRW luminosity distance $(1+z)d_C(z)$ & Fermat optical-path ansatz $d_L^{\mathrm{CLE}} = (1+z)r_{\mathrm{opt}}(z)$ \\
+\bottomrule
+\end{tabular}
+\caption{\textbf{Kinematic and optical correspondence along the past light cone.} Comparison of standard temporally expanding FLRW quantities ($a(t_0) = 1$, $a(t_e) < 1$) against their counterparts in the static General Relativistic optical mapping ($n(0) = 1$, $n(r) > 1$).}
+\label{tab:flrw_optical_map}
+\end{table}
+
+\subsection{Summary}
+Embedding the empirically reconstructed velocity profile $v_0(r)$ into the static General Relativistic metric of Eq.~\ref{eq:v0_metric} places the redshift inversion $1 + z = (1 - v_0/c)^{-1}$ and the refractive index $n(r) = (1 - v_0^2/c^2)^{-1}$ on exact geodesic footing, while making explicit where phenomenological light-cone identifications, specifically the Fermat flux ansatz $d_L^{\mathrm{CLE}} = (1+z)r_{\mathrm{opt}}$, enter the cosmological mapping.
+
+% ======================================================================
+% Appendix G: The Cosmic Schlieren Test
+% ======================================================================
+\section{The Cosmic Schlieren Test: Proposed CMB Lensing Diagnostics}
+\label{app:cosmic_schlieren}
+
+If signals propagating across cosmological distances traverse an effective refractive profile $n(r) = (1 - v_0^2(r)/c^2)^{-1}$, independent signatures should be testable in Cosmic Microwave Background (CMB) observations~\cite{Planck2018}. Here we outline an observational test strategy modeled on Schlieren deflectometry~\cite{Toepler1864}, distinguishing isotropic angular-scale shifts from small-scale inhomogeneous deflection variance.
+
+\subsection{Schlieren Geometry Along the Past Light Cone}
+A laboratory Schlieren system maps refractive-index gradients in a transparent medium by measuring angular deflections across a distant source screen~\cite{Toepler1864}. Cosmologically:
+\begin{itemize}
+    \item \textbf{Source Screen:} The last-scattering surface at $z_* \approx 1090$ provides a statistically well-characterized acoustic backlight.
+    \item \textbf{Refractive Medium:} Superposing inhomogeneous gravitational perturbations $\delta\Phi(\mathbf{x})$ from large-scale cosmic structure (clusters, filaments, and voids~\cite{Buchert2000}) onto the radial light-cone potential $\Phi_0(r) = -\frac{1}{2}v_0^2(r)$ yields a total optical index $n(\mathbf{x}) = \bigl[1 + 2(\Phi_0(r) + \delta\Phi(\mathbf{x}))/c^2\bigr]^{-1}$.
+    \item \textbf{Observables:} Isotropic radial path stretching shifts the angular acoustic scale $\theta_*$, whereas transverse angular gradients $\nabla_{\perp}\delta n(\mathbf{x})$ generate the deflection field $\mathbf{d}(\hat{\mathbf{n}}) = \nabla_{\hat{\mathbf{n}}}\phi(\hat{\mathbf{n}})$.
+\end{itemize}
+
+\subsection{Separating the $\ell = 0$ Monopole ($\theta_*$) from Peak Smoothing ($A_L$)}
+In CMB lensing analysis, isotropic ($\ell = 0$) radial magnification and anisotropic ($L \ge 1$) transverse deflections act on the temperature and polarization power spectra in distinct ways:
+\begin{enumerate}
+    \item \textbf{Isotropic Monopole Constraint ($\theta_*$):} A purely radial profile $n_0(r)$ has zero transverse angular gradient ($\nabla_{\hat{\mathbf{n}}} n_0(r) = 0$). It therefore generates no off-diagonal mode coupling and cannot smooth acoustic peak-to-trough amplitudes. Instead, an $\ell = 0$ optical-path rescaling shifts the apparent angular size of the sound horizon $\theta_* = r_s(z_*)/D_M(z_*)$ coherently in multipole $\ell$. Because Planck constrains $100\theta_* = 1.04110 \pm 0.00031$ to $0.03\%$ precision~\cite{Planck2018}, any viable extension of the late-time refractive potential to $z_* \approx 1090$ must satisfy this tight geometric boundary condition once radiation and non-relativistic matter densities are included.
+    \item \textbf{Inhomogeneous Transverse Variance and $A_L$:} Planck's phenomenological peak-smoothing parameter ($A_L = 1.180 \pm 0.065$ from primary power-spectrum smoothing~\cite{Planck2018}) reflects small-scale anisotropic deflection power across lensing multipoles $L \sim 50\text{--}1000$. Expanding $n(\Phi_0 + \delta\Phi)$ to first order in localized perturbations $\delta\Phi(\mathbf{x})$ around $f_0(r) = 1 + 2\Phi_0(r)/c^2 = n_0(r)^{-1}$ yields a logarithmic transverse refractive gradient:
+    \begin{equation}
+        \nabla_{\perp}\ln n(\mathbf{x}) = -\frac{2\,n_0(r)}{c^2}\,\nabla_{\perp}\delta\Phi(\mathbf{x}) + \mathcal{O}(\delta\Phi^2),
+    \end{equation}
+    where $n_0(z) = \frac{(1+z)^2}{2z+1} > 1$ (e.g., $n_0 = 1.33$ at $z = 1$ and $1.80$ at $z = 2$, near the peak of the CMB lensing efficiency kernel). Whether background-coupled inhomogeneous fluctuations $\langle |\nabla_{\perp}\delta n|^2 \rangle$ enhance small-scale peak smoothing relative to a flat $n_0 = 1$ background requires propagating null bundles through a perturbed 3+1D metric rather than invoking an $\ell = 0$ convergence monopole.
+\end{enumerate}
+
+\subsection{Proposed Observational Diagnostics}
+Using public datasets from the Planck Legacy Archive together with galaxy weak-lensing and supernova catalogs, this optical coupling can be tested through three concrete diagnostics:
+\begin{enumerate}
+    \item \textbf{Redshift-Weighted Tomographic Cross-Correlation ($\kappa_{\mathrm{CMB}} \times \kappa_{\mathrm{gal}}$):} Cross-correlating Planck CMB lensing convergence maps $\kappa_{\mathrm{CMB}}(\hat{\mathbf{n}})$ against tomographic galaxy-lensing and galaxy-overdensity shells across $0.2 \lesssim z \lesssim 2.0$ tests whether the effective lensing weight scales with redshift as predicted by standard flat-background GR ($n_0 = 1$) or exhibits a redshift-dependent refractive modulation tracking $n_0(z)$.
+    \item \textbf{Line-of-Sight Supernova Residual Correlation:} Cross-correlating Pantheon+ Hubble-diagram residuals $\Delta\mu_i = \mu_{\mathrm{obs},i} - \mu_{\mathrm{model}}(z_i)$ with foreground convergence $\kappa(\hat{\mathbf{n}}_i)$ along each supernova's line of sight tests whether local overdensities modulate longitudinal and transverse optical paths in tandem.
+    \item \textbf{Low-Multipole Dipolar Asymmetry Check ($\ell = 1$):} Any local kinematic or gravitational offset of the observer relative to large-scale surrounding structure induces an $\ell = 1$ dipolar modulation in the effective lensing potential distinct from the primary kinematic CMB temperature dipole, testable in full-sky lensing reconstructions.
+\end{enumerate}
+
+Carrying out a full Boltzmann and 3+1D ray-tracing calculation of $\theta_*$ and $C_L^{\phi\phi}$ lies beyond the scope of the present empirical supernova study, but provides a falsifiable path to test refractive light-cone coupling against precision CMB data.
+
+% ======================================================================
+% BIBLIOGRAPHY
+% ======================================================================
+\clearpage
+\begin{thebibliography}{99}
+\small
+\setlength{\itemsep}{1.6pt plus 0.4pt}
+\setlength{\parskip}{0pt}
+
+\bibitem{Adame2024}
+Adame, A. G., et al. (DESI Collaboration) (2024).
+``DESI 2024 VI: Cosmological Constraints from the Measurements of Baryon Acoustic Oscillations.''
+\textit{arXiv preprint}, arXiv:2404.03002.
+
+\bibitem{Alam2021}
+Alam, S., et al. (2021).
+``Completed SDSS-IV extended Baryon Oscillation Spectroscopic Survey: Cosmological implications from two decades of spectroscopic surveys at the Apache Point Observatory.''
+\textit{Physical Review D}, \textbf{103}(8), 083533.
+
+\bibitem{RefractivePackage2026}
+Bair-Mosheh, B. T. (2026).
+``Cosmological Lensing Reproduction Package (v3.0).''
+\textit{Code and Data Artifact}. \url{https://github.com/lilalittle/asymmetric-tensor/tree/main/Cosmological%20Lensing%20Effect}.
+
+\bibitem{Bartelmann2001}
+Bartelmann, M., \& Schneider, P. (2001).
+``Weak gravitational lensing.''
+\textit{Physics Reports}, \textbf{340}(4--5), 291--472.
+
+\bibitem{Beutler2011}
+Beutler, F., et al. (2011).
+``The 6dF Galaxy Survey: baryon acoustic oscillations and the local Hubble constant.''
+\textit{Monthly Notices of the Royal Astronomical Society}, \textbf{416}(4), 3017--3032.
+
+\bibitem{BornWolf}
+Born, M., \& Wolf, E. (1999).
+\textit{Principles of Optics: Electromagnetic Theory of Propagation, Interference and Diffraction of Light} (7th ed.).
+Cambridge University Press.
+
+\bibitem{PantheonPlus}
+Brout, D., et al. (2022).
+``The Pantheon+ Analysis: Cosmological Constraints.''
+\textit{The Astrophysical Journal}, \textbf{938}(2), 110.
+
+\bibitem{Buchert2000}
+Buchert, T. (2000).
+``On average properties of inhomogeneous cosmologies.''
+\textit{General Relativity and Gravitation}, \textbf{32}(1), 105--125.
+
+\bibitem{Eddington1920}
+Eddington, A. S. (1920).
+\textit{Space, Time and Gravitation: An Outline of the General Relativity Theory}.
+Cambridge University Press.
+
+\bibitem{Einstein1916}
+Einstein, A. (1916).
+``Die Grundlage der allgemeinen Relativit\"atstheorie.''
+\textit{Annalen der Physik}, \textbf{354}(7), 769--822.
+
+\bibitem{Gordon1923}
+Gordon, W. (1923).
+``Zur Lichtfortpflanzung nach der Relativit\"atstheorie.''
+\textit{Annalen der Physik}, \textbf{377}(22), 421--456.
+
+\bibitem{Labbe2023}
+Labb\'e, I., et al. (2023).
+``A population of red candidate massive galaxies $\sim$600 Myr after the Big Bang.''
+\textit{Nature}, \textbf{616}, 266--269.
+
+\bibitem{Minkowski1909}
+Minkowski, H. (1909).
+``Raum und Zeit.''
+\textit{Physikalische Zeitschrift}, \textbf{10}, 104--111.
+(Address delivered at the 80th Assembly of German Natural Scientists and Physicians, Cologne, 1908).
+
+\bibitem{Planck2018}
+Planck Collaboration (2020).
+``Planck 2018 results. VI. Cosmological parameters.''
+\textit{Astronomy \& Astrophysics}, \textbf{641}, A6.
+
+\bibitem{Poisson2004}
+Poisson, E. (2004).
+\textit{A Relativist's Toolkit: The Mathematics of Black-Hole Mechanics}.
+Cambridge University Press.
+
+\bibitem{Poisson2014}
+Poisson, E., \& Will, C. M. (2014).
+\textit{Gravity: Newtonian, Post-Newtonian, Relativistic}.
+Cambridge University Press.
+
+\bibitem{Pound1960}
+Pound, R. V., \& Rebka, G. A., Jr. (1960).
+``Apparent Weight of Photons.''
+\textit{Physical Review Letters}, \textbf{4}(7), 337--341.
+
+\bibitem{SHOES2022}
+Riess, A. G., et al. (2022).
+``A Comprehensive Measurement of the Local Value of the Hubble Constant with 1 km/s/Mpc Uncertainty from the Hubble Space Telescope and the SH0ES Team.''
+\textit{The Astrophysical Journal Letters}, \textbf{934}(1), L7.
+
+\bibitem{Shapiro1964}
+Shapiro, I. I. (1964).
+``Fourth Test of General Relativity.''
+\textit{Physical Review Letters}, \textbf{13}(26), 789--791.
+
+\bibitem{Toepler1864}
+Toepler, A. (1864).
+\textit{Beobachtungen nach einer neuen optischen Methode: Ein Beitrag zur Experimental-Physik}.
+Bonn: Max Cohen \& Sohn.
+
+\bibitem{Soldner1801}
+von S\"oldner, J. G. (1801).
+``Ueber die Ablenkung eines Lichtstrals von seiner geradlinigen Bewegung, durch die Attraktion eines Weltk\"orpers, an welchem er nahe vorbei geht.''
+\textit{Berliner Astronomisches Jahrbuch f\"ur das Jahr 1804}, 161--172.
+
+\bibitem{Weinberg1976}
+Weinberg, S. (1976).
+``Apparent luminosities in a locally inhomogeneous universe.''
+\textit{The Astrophysical Journal}, \textbf{208}, L1--L3.
+
+\end{thebibliography}
+
+\end{document}
