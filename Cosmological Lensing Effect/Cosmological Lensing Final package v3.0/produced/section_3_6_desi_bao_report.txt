@@ -1,0 +1,22 @@
+--- SECTION 3.6: OFFICIAL DESI DR1 BAO BENCHMARK (v3.0, 12 DATA POINTS) ---
+1. Calibration-Free Alcock-Paczynski Ratio F_AP = D_M / D_H:
+   LRG1      (z=0.510): obs = 0.649 +/- 0.026 | CLE = 0.650 (+0.05 sigma) | Flat LCDM = 0.594 (-2.10 sigma)
+   LRG2      (z=0.706): obs = 0.839 +/- 0.035 | CLE = 0.978 (+3.97 sigma) | Flat LCDM = 0.877 (+1.10 sigma)
+   LRG3+ELG1 (z=0.930): obs = 1.214 +/- 0.033 | CLE = 1.404 (+5.74 sigma) | Flat LCDM = 1.245 (+0.92 sigma)
+   ELG2      (z=1.317): obs = 2.011 +/- 0.095 | CLE = 2.273 (+2.77 sigma) | Flat LCDM = 1.988 (-0.24 sigma)
+   Lya-QSO   (z=2.330): obs = 4.661 +/- 0.175 | CLE = 5.323 (+3.78 sigma) | Flat LCDM = 4.546 (-0.65 sigma)
+
+2. Matched Acoustic Scale Calibrations (Correlated 2x2 Covariances):
+   [Pantheon+/SH0ES + rd=147.09 Mpc]
+     CLE (K/rd=28.56, DH_true) : z<=1.5 DM(4) chi2=41.23, tot(10)=290.38 | All(12) chi2=344.64, DM(5)= 81.07
+     CLE (K/rd=28.56, DH_opt ) : All(12) chi2=3741.57
+     Flat LCDM (c/H0rd=27.78)  : z<=1.5 DM(4) chi2=67.82, tot(10)=184.33 | All(12) chi2=238.31, DM(5)= 83.49
+   [Planck Acoustic Scale (30.24)]
+     CLE (K/rd=30.24, DH_true) : z<=1.5 DM(4) chi2=16.41, tot(10)= 86.87 | All(12) chi2=247.32, DM(5)=100.58
+     CLE (K/rd=30.24, DH_opt ) : All(12) chi2=4989.51
+     Flat LCDM (c/H0rd=30.24)  : z<=1.5 DM(4) chi2= 7.85, tot(10)= 20.26 | All(12) chi2= 20.70, DM(5)=  8.18
+
+3. Profiled Free Acoustic Scale (Shape-Only Test Across All 12 Points):
+   CLE (DH_true)         : best K/rd     = 29.98 -> chi2(12) = 243.97
+   CLE (DH_opt)          : best K/rd     = 24.26 -> chi2(12) = 2410.38
+   Flat LCDM (Om=0.315)  : best c/(H0rd) = 29.89 -> chi2(12) = 14.63
